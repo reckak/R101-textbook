@@ -76,6 +76,8 @@ Výstup vzniká ve složce `_book/`, úvodní stránka je `_book/index.html`. Pr
 - `quarto/_verification/`: technické kontroly lekce.
 - `quarto/README.md`: autorská dokumentace a záznamy ověření.
 - `docs/provoz.md`: tento provozní návod pro instalaci, kontroly a publikování.
+- `docs/mapa_ucebnice.md`: podrobná osnova všech kapitol (data, nově zavedené balíčky a funkce, oddíly s identifikátory, cvičení, návaznosti) pro plánování dalších lekcí.
+- `docs/terminologie.md`: slovník zavedených pojmů s místem prvního výkladu, konvence zápisu a seznam zjištěných nejednotností. Oba soubory se doplňují při přidání nebo podstatné změně kapitoly; `Rscript --vanilla quarto/_verification/check-dokumentace.R` (spouští jej i `check-r.R`) ověřuje, že v nich uvedené identifikátory oddílů, obrázků a tabulek v knize existují, že odkazy tvaru „L09 · identifikátor“ míří do správné lekce a že mapa obsahuje všechny oddíly popsaných lekcí. Na kapitoly, které v mapě dosud chybějí, kontrola jen upozorní.
 
 ### Opakovací dokument k testům
 

@@ -4,6 +4,13 @@ if (!isTRUE(l10n_info()[["UTF-8"]])) {
        "whole book again before running checks.", call. = FALSE)
 }
 
+# The author documentation in docs/ may name only section, figure and table ids that exist in the chapters.
+status_docs <- system2(
+  file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"),
+  c("--vanilla", "quarto/_verification/check-dokumentace.R")
+)
+stopifnot(status_docs == 0L)
+
 lines <- c(readLines("quarto/lekce_01.qmd", encoding = "UTF-8"),
            readLines("quarto/lekce_02.qmd", encoding = "UTF-8"))
 starts <- which(grepl("^```\\{r\\}", lines))
