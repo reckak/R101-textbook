@@ -2,3 +2,5 @@
 data/raw/students.txt -text
 # Deliberate Windows-1250 fixture for the encoding lesson.
 data/raw/ceske_odpovedi.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
+# Lesson 12 teaching file: keep the supplied bytes (UTF-8 with BOM, CRLF) so the pinned URL download matches the local copy.
+data/raw/Garcia_v5_2026.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
