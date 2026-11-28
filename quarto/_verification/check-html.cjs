@@ -34,9 +34,9 @@ function check(condition, message) { if (!condition) throw new Error(message); }
     const homeLink = page.locator('#quarto-sidebar a.sidebar-link').first();
     check(['/', '/index.html'].includes(new URL(await homeLink.getAttribute('href'), page.url()).pathname), 'Home navigation missing');
     check((await page.locator('h1 .chapter-number').innerText()).trim() === '1', 'First lesson must be chapter 1');
-    for (const chapterNumber of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+    for (const chapterNumber of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
       await page.setViewportSize({ width: 1440, height: 1000 });
-      const titles = { 1: 'První kroky', 2: 'Základy tvorby', 3: 'Úpravy dat', 4: 'Vektory, faktory', 5: 'Import dat', 6: 'Práce se skóry', 7: 'Základní statistické', 8: 'Čtecí týden', 9: 'Lineární regrese', 10: 'Sloučení a změna struktury', 11: 'Analýza rozptylu' };
+      const titles = { 1: 'První kroky', 2: 'Základy tvorby', 3: 'Úpravy dat', 4: 'Vektory, faktory', 5: 'Import dat', 6: 'Práce se skóry', 7: 'Základní statistické', 8: 'Čtecí týden', 9: 'Lineární regrese', 10: 'Sloučení a změna struktury', 11: 'Analýza rozptylu', 12: 'Moderace v lineární' };
       // Chapters without their own lesson text: short pages with links only.
       const shortChapter = [8, 10].includes(chapterNumber);
       await page.locator('#quarto-sidebar a.sidebar-link').filter({ hasText: titles[chapterNumber] }).click();
@@ -51,7 +51,7 @@ function check(condition, message) { if (!condition) throw new Error(message); }
       const mainBox = await page.locator('main').boundingBox();
       check(tocBox.x >= mainBox.x + mainBox.width - 1 && tocBox.y < 180, 'TOC not at top right');
       check(await toc.locator('a[data-scroll-target]').count() > (shortChapter ? 1 : 5), 'TOC incomplete');
-      const tocTarget = { 1: '#sec-balicky', 2: '#sec-vztahy', 3: '#sec-upravy-souhrny', 4: '#sec-struktury-faktory', 5: '#sec-import-labelled', 6: '#sec-skory-rozdeleni', 7: '#sec-testy-ttest', 8: '#sec-cteni-opakovani', 9: '#sec-regrese-diagnostika', 10: '#sec-datacamp-reshape', 11: '#sec-anova-podminene' }[chapterNumber];
+      const tocTarget = { 1: '#sec-balicky', 2: '#sec-vztahy', 3: '#sec-upravy-souhrny', 4: '#sec-struktury-faktory', 5: '#sec-import-labelled', 6: '#sec-skory-rozdeleni', 7: '#sec-testy-ttest', 8: '#sec-cteni-opakovani', 9: '#sec-regrese-diagnostika', 10: '#sec-datacamp-reshape', 11: '#sec-anova-podminene', 12: '#sec-moderace-jn' }[chapterNumber];
       await toc.locator('a[data-scroll-target="' + tocTarget + '"]').click();
       // A short page (the reading week) cannot scroll its last section to the top; reaching the end is enough.
       await page.waitForFunction(id => {
@@ -171,7 +171,7 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         }
         const publicFiles = fs.readdirSync(path.join(root, 'data', 'raw')).sort();
         check(JSON.stringify(publicFiles) === JSON.stringify([
-          'ceske_odpovedi.csv', 'four_countries_teaching.xlsx', 'help_seeking.xlsx', 'international.sav',
+          'Garcia_v5_2026.csv', 'ceske_odpovedi.csv', 'four_countries_teaching.xlsx', 'help_seeking.xlsx', 'international.sav',
           'monitoring_teaching.sav', 'students.txt'
         ]), 'Published data directory contains unexpected files');
       } else if (chapterNumber === 6) {
@@ -196,7 +196,7 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         check(JSON.stringify(fs.readdirSync(path.join(root, 'data')).sort()) === JSON.stringify(['clean', 'raw']),
           'Published data folder contains unexpected subfolders');
         const cleanFiles = fs.readdirSync(path.join(root, 'data', 'clean')).sort();
-        check(JSON.stringify(cleanFiles) === JSON.stringify(['cykliste.rds', 'help_seeking_codebook.rds', 'help_seeking_data.rds', 'vztahy_zavazek.rds']),
+        check(JSON.stringify(cleanFiles) === JSON.stringify(['cykliste.rds', 'help_seeking_codebook.rds', 'help_seeking_data.rds', 'videohry.rds', 'vztahy_zavazek.rds']),
           'Published data/clean directory contains unexpected files');
       } else if (chapterNumber === 7) {
         await screenshot('html-downloads', '#sec-testy-data');
@@ -257,6 +257,44 @@ function check(condition, message) { if (!condition) throw new Error(message); }
           check(await page.locator(id + ' .table-responsive').getAttribute('tabindex') === '0',
             'Lesson 11 table must be keyboard focusable: ' + id);
         }
+      } else if (chapterNumber === 12) {
+        await screenshot('html-downloads', '#sec-moderace-data');
+        await screenshot('html-table', '#sec-moderace-model > .cell:first-of-type');
+        await screenshot('html-graph', '#fig-moderace-predikce');
+        await screenshot('html-jn', '#fig-moderace-jn');
+        await screenshot('html-bins', '#fig-moderace-hry-kvintily');
+        await screenshot('html-solution', '#sec-moderace-samostatne .callout');
+        const downloads = page.locator('main a[download]');
+        check(await downloads.count() === 2, 'Lesson 12 must expose two downloadable files');
+        for (const link of await downloads.all()) {
+          const href = await link.getAttribute('href');
+          const filename = await link.getAttribute('download');
+          // One input is published in data/raw and the other in data/clean; the link says which.
+          const folder = new URL(href, page.url()).pathname.split('/').slice(-2, -1)[0];
+          check(['raw', 'clean'].includes(folder), 'Unexpected download folder: ' + href);
+          const response = await context.request.get(new URL(href, page.url()).href);
+          const bytes = await response.body();
+          const original = fs.readFileSync(path.join(__dirname, '..', '..', 'data', folder, filename));
+          check(response.ok() && bytes.equals(original), 'Download differs from source: ' + filename);
+          const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+          check(await download.failure() === null, 'Download click failed: ' + filename);
+          check(download.suggestedFilename() === filename, 'Wrong download filename');
+        }
+        for (const id of ['#sec-moderace-zapisy', '#sec-moderace-rozhodnuti', '#sec-moderace-potize']) {
+          check(await page.locator(id + ' .table-responsive').getAttribute('tabindex') === '0',
+            'Lesson 12 table must be keyboard focusable: ' + id);
+        }
+        // The interactive 3D plot is an htmlwidget, not an image: it has no lightbox and is checked here.
+        const widget = page.locator('#fig-moderace-hry-3d .js-plotly-plot');
+        check(await page.locator('main .html-widget').count() === 1, 'Lesson 12 must contain exactly one widget');
+        await widget.scrollIntoViewIfNeeded();
+        await widget.locator('canvas').first().waitFor({ state: 'visible' });
+        check(await widget.count() === 1, 'The 3D plot did not initialise');
+        check(await page.locator('#fig-moderace-hry-3d .no-webgl').count() === 0, 'The 3D plot reports missing WebGL');
+        check(await page.locator('.callout .html-widget').count() === 0, 'Widgets must not sit inside collapsed solutions');
+        const widgetBox = await widget.boundingBox();
+        check(widgetBox.width > 300 && widgetBox.height > 300, 'The 3D plot has no usable size');
+        await screenshot('html-3d', '#fig-moderace-hry-3d');
       } else {
         await screenshot('html-downloads', '#sec-regrese-data');
         await screenshot('html-table', '#sec-regrese-lm > .cell:first-of-type');
@@ -284,11 +322,16 @@ function check(condition, message) { if (!condition) throw new Error(message); }
       await page.setViewportSize({ width: 390, height: 844 });
       await screenshot('html-mobile');
       if (chapterNumber >= 5 && !shortChapter) {
-        const downloadSection = { 5: '#sec-import-data', 6: '#sec-skory-data', 7: '#sec-testy-data', 9: '#sec-regrese-data', 11: '#sec-anova-data' }[chapterNumber];
+        const downloadSection = { 5: '#sec-import-data', 6: '#sec-skory-data', 7: '#sec-testy-data', 9: '#sec-regrese-data', 11: '#sec-anova-data', 12: '#sec-moderace-data' }[chapterNumber];
         await screenshot('html-mobile-downloads', downloadSection);
         const downloadTable = page.locator(downloadSection + ' .table-responsive').first();
         check(await downloadTable.evaluate(el => getComputedStyle(el).overflowX === 'auto'),
           'Download table must allow scrolling if wider than its mobile container');
+      }
+      if (chapterNumber === 12) {
+        await screenshot('html-mobile-3d', '#fig-moderace-hry-3d');
+        const mobileWidget = await page.locator('#fig-moderace-hry-3d .html-widget').boundingBox();
+        check(mobileWidget.x >= 0 && mobileWidget.x + mobileWidget.width <= 391, 'The 3D plot overflows the mobile viewport');
       }
       result.mobileWidth = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, viewport: innerWidth }));
       if (result.mobileWidth.page > result.mobileWidth.viewport + 1) {

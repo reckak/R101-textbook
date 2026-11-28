@@ -168,3 +168,10 @@ status_l11 <- system2(
   c("--vanilla", "quarto/_verification/check-lesson-11.R")
 )
 stopifnot(status_l11 == 0L)
+
+# Execute lesson 12 independently, including both moderation analyses, sensitivity checks and the standalone solution.
+status_l12 <- system2(
+  file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"),
+  c("--vanilla", "quarto/_verification/check-lesson-12.R")
+)
+stopifnot(status_l12 == 0L)

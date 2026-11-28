@@ -1,4 +1,4 @@
-# Data k páté až sedmé, deváté a jedenácté lekci
+# Data k páté až sedmé, deváté, jedenácté a dvanácté lekci
 
 Veřejné vstupy lekce jsou výslovně vyjmenované v `_quarto.yml`. Kopírují se do
 `_book/data/raw/`, odkud je lze stáhnout i bez přístupu do IS MUNI. Kapitola
@@ -135,3 +135,56 @@ spouští se z kořene projektu příkazem `Rscript --vanilla scripts/prepare_le
 v UTF-8 locale a ověřuje shodu hodnot i kódů kategorií se zdrojem. Hotový soubor je v Gitu
 jako výjimka z ignorované složky `data/clean/` a je uvedený v `project.resources`. Starší místní
 `data/clean/bicyclists2025.rds` s anglickými názvy a metadaty JASP se nezveřejňuje.
+
+## Vstupy dvanácté lekce
+
+| Soubor | Původ a použití |
+| --- | --- |
+| `raw/Garcia_v5_2026.csv` | Výuková verze dat ze studie: Garcia, D. M., Schmitt, M. T., Branscombe, N. R., & Ellemers, N. (2010). Women's reactions to ingroup members who protest discriminatory treatment: The importance of beliefs about inequality and response appropriateness. *European Journal of Social Psychology, 40*(5), 733–745. <https://doi.org/10.1002/ejsp.644>. Soubor dodal vyučující a zveřejňuje se beze změny. |
+| `clean/videohry.rds` | Výuková verze místního souboru `raw/video_games.jasp` s fiktivními daty Andyho Fielda o hraní videoher, bezcitnosti a agresivitě (442 osob). |
+
+**`Garcia_v5_2026.csv`** má 130 řádků a 7 sloupců: `id`, `protest` (0 = bez protestu,
+1 = individuální, 2 = kolektivní protest), `sexism`, `anger`, `liking`, `respappr` a `level`.
+Je v UTF-8 s BOM, oddělovačem sloupců je čárka a desetinná čísla jsou v uvozovkách
+s desetinnou čárkou; konce řádků jsou CRLF. `.gitattributes` soubor označuje `-text`, aby Git
+konce řádků nepřeváděl a stažená kopie se shodovala s místní.
+
+Data jsou pro výuku upravena, proto se výsledky s článkem neshodují:
+
+- `level` (pozice ve firmě: 1 = juniorní, 2 = střední management, 3 = vrcholový management)
+  ve studii není. Účastnicemi byly vysokoškolské studentky; proměnná byla doplněna pro starší
+  seminární zadání a vyučující rozhodl ponechat ji v lekci jako kontrolní proměnnou
+  s výslovným upozorněním.
+- U `id` 38 je `protest = 22`, tedy hodnota mimo rozsah. Lekce ji při kontrole dat převádí
+  na `NA`; správnou skupinu z dat určit nelze.
+- Soubor má o jeden případ více než studie (130 proti 129 účastnicím). Podle hodnot, které
+  neleží na mřížce ostatních odpovědí (`sexism` 3,2 a `respappr` 3,15), jde nejspíš o `id` 93;
+  má nejvyšší Cookovu vzdálenost a lekce na něm ukazuje analýzu citlivosti.
+
+Vyučující rozhodl obě zvláštnosti v souboru ponechat, aby je studenti při kontrole dat
+a diagnostice sami odhalili. SHA-256 souboru:
+`f9145d55c69e6ccfb23e30bb4444caff7a3477f7634aba82e3c48382ef7ac973`.
+
+**`videohry.rds`** má 442 řádků a 4 číselné sloupce s českými názvy: `id` (pořadové číslo
+řádku ve zdroji; původní identifikátor má smíšený typ a nepřebírá se), `agresivita`
+(`aggression`), `videohry` (`video_games`, hodiny týdně) a `bezcitnost` (`callous`, rysy
+bezcitnosti a nedostatku emocí). Chybějící hodnoty nemá. Sloupce dopočítané v JASP
+(`callous_cut`, `vg_cen`, `callous_cen`, `callous_21`, `vg_X_call`) a metadata JASP se
+do RDS neukládají; lekce si odvozené proměnné vytváří sama. SHA-256 souboru:
+`200709bcbd8642b6f0fb276bbd8103aae9330320f93b964e1010e0ef51d7208b`.
+
+Data o videohrách jsou fiktivní. Podle vyučujícího pocházejí z výukových materiálů A. Fielda.
+Dokumentace datové sady `video_games` v jeho balíčku
+[discovr](https://github.com/profandyfield/discovr) (licence GPL-3) uvádí stejný rozsah
+(442 řádků, agresivita, hodiny hraní týdně, rysy bezcitnosti), označuje data jako „fictitious“
+a jako zdroj jmenuje knihu Field, A. P. (2026), *Discovering statistics using R and RStudio*
+(2. vydání), Sage; podle ní lekce popisuje škály (agresivita 0–100, bezcitnost 0–72). Shoda
+hodnot místního souboru s balíčkem ověřena nebyla. Výslovné podmínky pro samotná data dohledány
+nebyly; zveřejnění české výukové verze je rozhodnutím vyučujícího.
+
+Generátor `scripts/prepare_lesson_12_data.R` vyžaduje místní `data/raw/video_games.jasp`,
+který se do Gitu neukládá, a balíčky DBI, RSQLite, jsonlite a tibble pro `scripts/read_jasp.R`;
+spouští se z kořene projektu příkazem `Rscript --vanilla scripts/prepare_lesson_12_data.R`
+v UTF-8 locale. Ověřuje shodu hodnot a pořadí řádků se zdrojem, a je-li místně k dispozici
+také `data/raw/Video Games.sav`, i s ním. Hotový soubor je v Gitu jako výjimka z ignorované
+složky `data/clean/`; oba vstupy lekce jsou uvedené v `project.resources`.

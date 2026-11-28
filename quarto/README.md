@@ -1,5 +1,176 @@
 # Autorská dokumentace učebnice R101
 
+## Dvanáctá kapitola: moderace v lineární regresi, 28. 11. 2026
+
+Dvanáctá kapitola nemá podkladový skript. Hlavní analýza vychází ze staršího zadání
+seminárního úkolu pro JASP (`zdroje/garcia_zadani.docx`, místní soubor, SHA-256
+`5e293a7d6a214b5d83c106bd3f938e4b5e200e9666acb1a3de2ac34dbbe27c7a`) a z článku Garcia et al.
+(2010; `zdroje/garcia2009.pdf`). Druhá analýza vychází z uživatelovy místní analýzy fiktivních
+dat o videohrách v JASP (`zdroje/video_games.pdf`, `video_games_2d.png`, `video_games_3d.html`).
+Kapitola má osm průběžných cvičení a samostatně spustitelnou závěrečnou úlohu; všech 9 řešení
+je sbalených. Titulek „Moderace v lineární regresi“ navrhl Claude a uživatel jej schválil v plánu.
+
+### Data a rozhodnutí uživatele
+
+- **Vstupy:** `data/raw/Garcia_v5_2026.csv` (130 × 7, zveřejněn beze změny bajtů) a
+  `data/clean/videohry.rds` (442 × 4), vytvořený generátorem `scripts/prepare_lesson_12_data.R`
+  z místního `data/raw/video_games.jasp` (SHA-256
+  `a3fbdf42d4c34c0b63d5b95634b5e62ba8390cddf095b7fe0243da3102608a24`) pomocí
+  `scripts/read_jasp.R`. Kontrolní součty veřejných souborů a popis úprav jsou v `data/README.md`.
+- **Rozhodnutí uživatele při plánování (28. 11. 2026):**
+  - `level` zůstává v modelu jako kontrolní proměnná. Kapitola uvádí, že data jsou pro výuku
+    upravena, že účastnicemi byly studentky a že si lze představit zaměstnankyně firmy na
+    různých pozicích (formulace uživatele).
+  - Soubor se zveřejňuje beze změny. Hodnotu `protest = 22` (id 38) má odhalit kontrola
+    rozsahu, vlivný případ id 93 diagnostika a analýza citlivosti.
+  - Pro 2D graf u videoher se dělí bezcitnost do kvintilů (zadání zmiňovalo dělení hraní
+    videoher podle kvartilů; skokový efekt je vidět jen při dělení moderátoru).
+  - Slovník pojmů a mapa učebnice vznikají jako samostatná změna v jiné větvi.
+- **Chybná hodnota:** `protest = 22` se převádí na `NA` a účastnice se vyřazuje (*N* = 129,
+  skupiny 42/43/44). Článek uvádí 41/43/45. Po převodu id 38 na skupinu 2 a vyřazení id 93
+  vyjdou počty 41/43/45, kontrast protestu 0,50 (článek 0,49), směrnice ve skupině bez protestu
+  −0,47 (článek −0,47) a interakce 0,90 (článek 0,84), bez proměnné `level`. Odpovídá to
+  domněnce, že id 38 byla původně skupina 2 a id 93 je přidaný případ; kapitola to netvrdí
+  a hodnotu odhadem neopravuje.
+- **Výsledky se s článkem neshodují** (model s pozicí, *N* = 129): protest při průměrném
+  vnímaném sexismu 0,39 (*p* = 0,052), interakce 0,54 (*p* = 0,023), společný test interakce
+  *F*(2, 121) = 2,66, *p* = 0,074. Bez pozice by vyšlo 0,56 a 0,64. Pozice je mezi skupinami
+  nevyvážená (vrcholový management 14/6/2) a souvisí se sympatiemi; kapitola to ukazuje jako
+  důvod pro kontrolní proměnnou a jako varovný signál, který by ve skutečném experimentu
+  vyžadoval prošetření.
+- **Křehkost hlavního výsledku** je záměrně součástí výkladu: s chybami HC3 má rozdíl směrnic
+  interval \[−0,22; 1,30\] (*p* = 0,165), bootstrapový percentilový interval \[−0,11; 1,29\],
+  bez id 93 naopak 0,80 \[0,34; 1,26\]. Hlavní analýzou zůstává předem určený model se všemi
+  platnými osobami a klasickými chybami; ostatní varianty jsou analýzou citlivosti. Zápis
+  výsledků i závěr uvádějí všechny tři.
+- **Kódování skupiny:** nejprve indikátorové proměnné (návaznost na lekci 11 a výklad významu
+  koeficientů při necentrovaném a centrovaném moderátoru), potom dva plánované kontrasty jako
+  číselné proměnné s kódy z článku (−2/3, 1/3, 1/3 a 0, −1/2, 1/2). Číselná podoba je nutná
+  i pro `johnson_neyman()`, která faktor jako hlavní prediktor nepřijme. Kapitola výslovně
+  rozlišuje kódy (hodnoty proměnné) a váhy v `emmeans::contrast()` (−1, 1/2, 1/2).
+- **Nástroje:** podmíněné efekty počítá emmeans (`emtrends()`, `emmeans(at = )`,
+  `contrast()`), protože jej studenti znají z lekce 11; z balíčku interactions se používá jen
+  `johnson_neyman()` pro hranice. Graf oblasti významnosti je vlastní (ggplot2 z výstupu
+  emmeans), protože graf z interactions má anglickou legendu. Balíček marginaleffects použit
+  nebyl (třetí syntaxe, žádná funkce pro Johnsonův–Neymanův interval).
+- **Robustní chyby:** `sandwich::vcovHC(type = "HC3")` předané emmeans argumentem `vcov.`
+  (vzor z lekce 11) a funkci `johnson_neyman()` argumentem `vmat`; nepřibyl tím žádný balíček.
+- **Druhá analýza:** data jsou v kapitole označena jako fiktivní. Proměnné mají české názvy
+  `agresivita`, `videohry`, `bezcitnost`; popis škál (0–100 a 0–72) je převzat z dokumentace
+  datové sady `video_games` v balíčku discovr. Práh 21 odpovídá uživatelově proměnné
+  `callous_21` v souboru JASP. Prahový model v kapitole obsahuje i hlavní efekt indikátoru
+  (`videohry_c * vysoka_bezcitnost + bezcitnost_c`); uživatelův model v JASP měl jen součin
+  a oba centrované prediktory. *R*² obou variant je 0,384 a koeficient součinu 0,62.
+- **Opatrná formulace skokového efektu:** směrnice v kvintilech jsou 0,04; −0,04; −0,06; 0,56
+  a 0,62, ale předpovědi lineární interakce leží uvnitř všech pěti intervalů spolehlivosti,
+  přidání prahových členů k lineárnímu modelu má *F*(2, 436) = 2,31, *p* = 0,10 a prahy 18 a 25
+  dávají stejné *R*² jako práh 21. Kapitola proto říká, že data skok naznačují, ale mezi
+  skokem a postupnou změnou jednoznačně nerozhodnou, a prahový model označuje za explorační.
+- **3D graf** je interaktivní htmlwidget z plotly (body a plocha predikcí), označený jako
+  nepovinný a umístěný mimo sbalená řešení. Nemá lightbox ani alternativní text; popis je
+  v titulku a v textu pod grafem. Pro jistotu má `quarto/lesson.css` pravidlo, které widgetu
+  nedovolí přesáhnout šířku sloupce.
+
+### Odchylky od schváleného plánu
+
+- Závěrečná úloha používá `respappr` místo `anger`: hněv má 72 ze 129 odpovědí na hodnotě 1,
+  takže by diagnostika zjevně selhala a výklad by se musel věnovat jinému modelu.
+- Cvičení: místo změny referenční kategorie pozice jsou zařazena cvičení na centrování jinou
+  hodnotou, bootstrapový interval a korekci Johnsonova–Neymanova intervalu na počet testů.
+  Referenční kategorií pozice zůstává juniorní (nejpočetnější); zadání pro JASP volilo
+  střední management.
+- Graf predikcí modelu pro tři hodnoty bezcitnosti (plánovaný „graf B“) kapitola nemá;
+  nahrazuje jej graf srovnávající směrnice v kvintilech s předpovědí lineární interakce.
+
+### Co kapitola ze zadání nepřevzala
+
+Pokyny k protokolu, zmínky o JASP, dichotomizaci protestu jako hlavní postup (je cvičením 4),
+postupné modely po blocích s Δ*R*² pro pozici a protest (kapitola uvádí Δ*R*² jen pro
+interakci), standardizované koeficienty β, korelační matici a tabulku predikcí pro tři pozice.
+Centrování, význam koeficientu skupiny při moderátoru rovném nule, predikce pro kombinace
+skupiny a vnímaného sexismu a srovnání VIF před centrováním a po něm kapitola obsahuje.
+
+### Pojmy zavedené v kapitole
+
+K doplnění do `docs/terminologie.md` a `docs/mapa_ucebnice.md`, až budou v `main`: moderace,
+moderátor, hlavní prediktor, plánovaný kontrast (zaveden už v lekci 11, zde kódy kontrastů
+v modelu), kód kontrastu × váha kontrastu, podmíněná směrnice (`emtrends()`),
+Johnsonův–Neymanův interval, oblast významnosti, stropový efekt, nepodstatná kolinearita,
+prahový model. Nové funkce: `na_if()`, `emtrends()`, `interactions::johnson_neyman()`,
+`sandwich::vcovHC()`, `cut_number()`, `geom_rug()`, `geom_hline()`, `expand_grid()`,
+`plotly::plot_ly()`, `add_markers()`, `add_surface()`, `layout()` a `config()`.
+
+### Zdroje
+
+Garcia et al. (2010), Swim et al. (1995), Bauer & Curran (2005), Esarey & Sumner (2018),
+Hainmueller et al. (2019) a Dalal & Zickar (2012) ověřeny přes scite 28. 11. 2026 (existence,
+DOI, žádné editoriální poznámky); Zeileis (2004) byl ověřen už pro lekci 11. U knih Aiken &
+West (1991) a Cohen et al. (2003) a u stati Johnson & Neyman (1936) scite dohledalo jen
+záznamy recenzí, proto jsou citovány bez DOI. Z článku Garcia et al. pocházejí popis studie
+a podmínek, směr hypotéz, kódy kontrastů a kontrola, že se skupiny neliší v moderátoru
+(poznámka 2 článku). Kdy účastnice škálu vnímaného sexismu vyplňovaly, článek neuvádí,
+a kapitola to proto netvrdí. Kniha Field (2026) je uvedena podle dokumentace datové sady
+`video_games` v balíčku discovr (staženo 28. 11. 2026); kniha sama čtena nebyla. Tvrzení, že
+Hainmueller et al. při opakování analýz z publikovaných politologických studií zjistili časté
+porušení předpokladu lineární změny efektu, odpovídá abstraktu článku (46 interakcí z 22
+publikací); plný text čten nebyl.
+
+### Ověření
+
+Nový `check-lesson-12.R` (zapojený do `check-r.R`) spouští všechny bloky a řešení v čisté
+relaci bez neočekávaných varování a ověřuje čísla citovaná v textu, mimo jiné: tichou chybu
+importu bez `locale` (487 místo 4,87), počty ve skupinách a na pozicích, popisné statistiky,
+koeficienty a intervaly všech modelů, shodu predikcí čtyř zápisů modelu, kódy kontrastů a jejich
+ortogonalitu, shodu koeficientů modelu s kontrasty z `emtrends()` včetně směrodatných chyb,
+společný test interakce, podmíněné efekty, Johnsonovy–Neymanovy hranice (základní, s korekcí
+FDR, s chybami HC3 a bez id 93), diagnostiku, tabulku citlivosti, VIF, bootstrap se seedem,
+druhou analýzu (směrnice v kvintilech, předpovědi lineární interakce, rohy a orientaci matice
+plochy, typy stop 3D grafu, prahový model, srovnání vnořených modelů, jiné prahy), závěrečnou
+úlohu včetně samostatného spuštění a při místním `.jasp` shodu RDS se zdrojem. Widget se
+v kontrole netiskne; ověřuje se jeho specifikace přes `plotly::plotly_build()`. Při první
+kontrole se šest hodnot v textu lišilo od výstupů zaokrouhlením na druhém desetinném místě
+(například horní mez 0,53 místo 0,54 a dolní mez 0,34 místo 0,35) a bylo opraveno.
+
+Nový `check-lesson-12-downloads.R` po odeslání prvního commitu ověřil, že obě adresy připnuté
+na commit `b34ab67` vracejí data shodná s místními soubory i po stažení (shoda MD5). Soubor
+CSV má konce řádků CRLF a v repozitáři je `core.autocrlf = true`, proto je v `.gitattributes`
+označen `-text` s povoleným `cr-at-eol`; bez toho by se stažené bajty lišily od místních.
+
+`check-html.cjs` rozšířen na dvanáct kapitol: seznam kapitol, názvů a cílů osnovy, výčty
+`_book/data/raw` a `_book/data/clean`, nová větev pro lekci 12 (dva soubory ke stažení se
+složkou odvozenou z odkazu, klávesnicově dostupné tabulky, kontrola widgetu: právě jeden,
+inicializovaný, s plátnem, bez hlášení o chybějícím WebGL, mimo sbalená řešení, s použitelnou
+velikostí a bez přetečení na mobilní šířce, vlastní snímky).
+
+Render celé knihy (Quarto 1.10.19 dodávané s RStudiem, R 4.5.1, UTF-8 locale), `check-r.R`
+(všechny kapitoly) a `check-html.cjs` prošly; kontrola HTML běžela v nainstalovaném Chromu
+přes `CHROME_PATH`. Dvanáctá kapitola: 9 sbalených a rozbalitelných řešení, kopírování 100
+bloků, 7 grafů s lightboxem, 599 místních cílů odkazů, žádná chyba JavaScriptu, mobil
+390/390 px. Všech 7 grafů bylo prohlédnuto a tři alternativní texty byly opraveny podle
+obrázků (označené body v grafu reziduí, průběh přímky v pátém panelu, čárky pozorování
+v grafu oblasti významnosti). 3D graf byl prohlédnut na snímcích z bezhlavého Chromu na
+šířce 1440 a 390 px; po prvním snímku byl upraven výchozí úhel pohledu a počet značek os,
+protože popisky os byly oříznuté. Na mobilní šířce zůstává popisek osy videoher na pravém
+okraji mírně oříznutý. Tvrzení, že v rohu s nízkou bezcitností a mnoha hodinami hraní leží
+plocha pod většinou bodů, data nepodpořila (19 osob, 47 % nad plochou) a z textu bylo
+odstraněno.
+
+Text prošel nezávislou korekturou (jazyk, shoda čísel v textu s výstupy, statistická
+správnost, terminologie, pravidla z `AGENTS.md`, cíle křížových odkazů). Podle ní byly
+opraveny: definice Johnsonova–Neymanova intervalu (rozmezí nemusí být oblastí nevýznamnosti;
+s chybami HC3 a s korekcí FDR je efekt významný naopak uvnitř něj), řádek tabulky potíží
+o nenalezeném intervalu, popis čárek u osy v grafu oblasti významnosti (překryvy čárek se
+tmavěji nezobrazují, graf tedy ukazuje jen to, které hodnoty se v datech vyskytují),
+formulace „neliší se“ u statisticky nevýznamných výsledků, tvrzení o větší síle plánovaného
+kontrastu, význam koeficientů při kontrastním kódování (ke průměru skupin se vztahují konstanta
+a směrnice moderátoru, ne koeficienty pozice) a odkaz na lekci, ze které studenti znají
+rstatix. Sjednoceny byly termíny „statisticky významný“ (místo „průkazný“) a „multikolinearita“.
+Názvy kontrastů v kódu mají obyčejný spojovník místo typografického minus, protože se podle
+nich v kódu vybírá a filtruje. Doplněna byla krátká vysvětlení funkcí použitých poprvé
+(`fitted()`, `coef()`, `.value` v `pivot_longer()`, `geom_hline()`, `inherit.aes`, `plot_ly()`,
+`config()`) a 3D grafu alternativní text. Nové balíčky `interactions` a `plotly` doplněny do instalace a CI. Skutečný běh
+CI na GitHubu, včetně dostupnosti WebGL v prohlížeči Playwrightu, tímto ověřen není.
+
 ## Podklady 11: rozbalené výstupy, jazyková revize a test, 23. 11. 2026
 
 Po prohlédnutí první verze uživatel rozhodl:

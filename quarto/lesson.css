@@ -37,3 +37,5 @@ div.sourceCode pre { padding-top: 2.7rem; }
   body { font-size: 1rem; }
   h1 { font-size: 1.9rem; }
 }
+/* Interactive htmlwidgets (the 3D plot in lesson 12) must never be wider than the text column. */
+.html-widget { max-width: 100%; overflow: hidden; }

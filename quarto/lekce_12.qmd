@@ -1,0 +1,1494 @@
+---
+title: "Moderace v lineární regresi"
+subtitle: "Interakce kategoriálního a spojitého prediktoru, plánované kontrasty, podmíněné efekty a Johnsonův–Neymanův interval na datech o protestu proti diskriminaci; interakce dvou spojitých prediktorů"
+---
+
+## Co se naučíte {#sec-moderace-cile}
+
+V této lekci projdete analýzu **moderace** od kontroly dat po závěr. O moderaci mluvíme tehdy, když efekt jedné proměnné závisí na hodnotě jiné proměnné. Budeme se ptát, zda je právnička, kterou firma nespravedlivě nepovýšila, lidem sympatičtější, když proti diskriminaci protestuje, a zda to závisí na tom, nakolik hodnotitelky věří, že jsou ženy ve společnosti diskriminovány. Experimentální podmínku se třemi skupinami nejprve zařadíme do modelu pomocí indikátorových proměnných a potom pomocí **plánovaných kontrastů**, které odpovídají přímo na výzkumné otázky. Vysvětlíme, co znamenají koeficienty modelu s interakcí a proč pomáhá **centrování**. Interakci rozložíme na **podmíněné efekty**: směrnice moderátoru v jednotlivých skupinách a rozdíl mezi skupinami při různých hodnotách moderátoru. **Johnsonův–Neymanův interval** pak ukáže, od které hodnoty moderátoru je efekt statisticky významný. V diagnostice narazíme na nestejné rozptyly a na jedno vlivné pozorování a ověříme, nakolik na nich závěry závisejí. Ve druhé, kratší analýze se podíváme na interakci dvou spojitých prediktorů, zobrazíme ji ve dvou i ve třech rozměrech a ukážeme, že se efekt prediktoru nemusí s hodnotou moderátoru měnit postupně, jak model předpokládá, ale třeba skokem.
+
+U každého kroku uvádíme, co děláme, proč to děláme a jak výsledek číst. Navážeme hlavně na [devátou lekci](lekce_09.qmd): na funkci `lm()` a čtení koeficientů (oddíly [-@sec-regrese-lm] a [-@sec-regrese-broom]), na srovnání vnořených modelů (oddíl [-@sec-regrese-prirustek]), na centrování (oddíl [-@sec-regrese-roky]), na diagnostiku a vlivná pozorování (oddíly [-@sec-regrese-diagnostika] a [-@sec-regrese-vlivne]) a na analýzu citlivosti (oddíl [-@sec-regrese-citlivost]). Z [jedenácté lekce](lekce_11.qmd) využijeme indikátorové proměnné (oddíl [-@sec-anova-indikatory]), interakci dvou faktorů (oddíl [-@sec-anova-model-helma]), odhadnuté marginální průměry a podmíněné efekty v balíčku emmeans (oddíly [-@sec-anova-emm] a [-@sec-anova-podminene]) a robustní směrodatné chyby předávané argumentem `vcov.` (nepovinný oddíl [-@sec-anova-nw]). Předpokládáme znalost vícenásobné lineární regrese ze statistiky.
+
+## Příprava projektu a dat {#sec-moderace-priprava}
+
+Otevřete projekt `r101` a založte skript `scripts/12_moderace.R`.
+
+### Soubory k této lekci {#sec-moderace-data}
+
+Stáhněte oba soubory. První uložte do složky `data/raw`, druhý do složky `data/clean` svého projektu:
+
+::: table-responsive
+| Soubor ke stažení | Obsah |
+|:-----------------------------------|:-----------------------------------|
+| [Garcia_v5_2026.csv](../data/raw/Garcia_v5_2026.csv){download="Garcia_v5_2026.csv"} | Hlavní analýza. Data z experimentu o tom, jak ženy hodnotí právničku, která protestuje nebo neprotestuje proti diskriminaci: 130 řádků, experimentální skupina, vnímaný sexismus, hněv, sympatie, přiměřenost reakce a pozice ve firmě. |
+| [videohry.rds](../data/clean/videohry.rds){download="videohry.rds"} | Druhá analýza (oddíl [-@sec-moderace-hry]). Fiktivní data 442 osob: agresivita, hraní videoher a rysy bezcitnosti. |
+:::
+
+První soubor vychází ze studie Donny Garcia a jejích kolegů ([Garcia et al., 2010](https://doi.org/10.1002/ejsp.644)), kterou představíme v oddílu [-@sec-moderace-kontext]. **Data jsou pro didaktické účely upravena.** Výsledky proto slouží k nácviku analýzy, s výsledky článku se neshodují a nelze je brát jako zjištění o postojích k diskriminaci. Jednu z úprav je třeba znát předem: účastnicemi studie byly vysokoškolské studentky a proměnná `level`, tedy pozice ve firmě, do dat přibyla až pro výuku. Lze si ale představit, že by na stejné otázky odpovídaly zaměstnankyně firmy na různých pozicích, a s touto představou budeme pracovat.
+
+::: table-responsive
+| Proměnná | Význam |
+|:-----------------------------------|:-----------------------------------|
+| `id` | Pořadové číslo účastnice. |
+| `protest` | Experimentální skupina podle toho, jak příběh končil: `0` = právnička neprotestovala, `1` = individuální protest, `2` = kolektivní protest. |
+| `sexism` | Vnímaný sexismus: průměr položek škály Modern Sexism Scale, rozsah 1–7. Vyšší hodnota znamená silnější přesvědčení, že jsou ženy ve společnosti diskriminovány. |
+| `anger` | Hněv vůči právničce, jedna položka, 1–7. |
+| `liking` | Sympatie k právničce: průměr několika položek, 1–7. Závislá proměnná hlavní analýzy. |
+| `respappr` | Hodnocení, nakolik byla reakce právničky přiměřená: průměr čtyř položek, 1–7. |
+| `level` | Pozice ve firmě: `1` = juniorní, `2` = střední management, `3` = vrcholový management. Proměnná doplněná pro výuku. |
+
+: Proměnné v souboru `Garcia_v5_2026.csv` {#tbl-moderace-promenne}
+:::
+
+### Balíčky a načtení dat {#sec-moderace-balicky}
+
+Nově použijeme dva balíčky. **`interactions`** obsahuje nástroje pro rozbor interakcí; využijeme z něj funkci `johnson_neyman()`. **`plotly`** kreslí interaktivní grafy a poslouží nám v nepovinné části k trojrozměrnému grafu. Pokud je ještě nemáte, nainstalujte je jednorázově v konzoli:
+
+```{r}
+#| label: l12-instalace
+#| eval: false
+install.packages(c("interactions", "plotly"))
+```
+
+Balíčky broom a car znáte z deváté lekce (oddíl [-@sec-regrese-balicky]), rstatix ze sedmé, emmeans a sandwich z jedenácté (oddíl [-@sec-anova-balicky]). Načteme jen ty, jejichž funkce budeme používat často; funkce ostatních voláme s předponou `balicek::funkce()` (oddíl [-@sec-balicky]).
+
+Soubor je textová tabulka s čárkou jako oddělovačem sloupců, takže jej načte `read_csv()` (pátá lekce, oddíl [-@sec-import-csv]). Má ale jednu zvláštnost: desetinná čísla jsou zapsaná **s desetinnou čárkou** a uzavřená v uvozovkách, například `"4,87"`. Funkci to musíme říct argumentem `locale`, který popisuje místní zvyklosti zápisu:
+
+```{r}
+#| label: l12-nacteni
+library(tidyverse)
+library(broom)
+library(emmeans)
+
+theme_set(theme_classic(base_size = 13))
+
+garcia <- read_csv("data/raw/Garcia_v5_2026.csv",
+                   locale = locale(decimal_mark = ","))
+glimpse(garcia)
+```
+
+Tabulka má 130 řádků a 7 sloupců, všechny číselné (`<dbl>`). Hodnoty `sexism`, `liking` a `respappr` mají desetinná místa, jak u průměrů položek čekáme.
+
+**Proč na `locale` záleží.** Bez něj `read_csv()` předpokládá desetinnou tečku a čárku uvnitř čísla považuje za oddělovač tisíců. Chybu přitom neohlásí:
+
+```{r}
+#| label: l12-nacteni-chybne
+read_csv("data/raw/Garcia_v5_2026.csv") |>
+  select(id, sexism, liking) |>
+  slice_head(n = 4)
+```
+
+Z hodnoty 4,87 se stalo 487 a z hodnoty 5,5 se stalo 55. Sloupce zůstaly číselné, takže by s nimi R ochotně počítalo dál a model by se odhadl z nesmyslných čísel. Takovou chybu odhalí jen kontrola rozsahu hodnot: na škále od 1 do 7 nemůže být 487. Proto po každém načtení dat ověřujeme minimum a maximum (oddíl [-@sec-moderace-rozsah]).
+
+### Alternativa: načtení dat z URL {#sec-moderace-url}
+
+Místo ručního stažení můžete soubory načíst přímo z internetu, protože `read_csv()` i `read_rds()` přijímají místo cesty k souboru také URL (devátá lekce, oddíl [-@sec-regrese-url]). Odkazy vedou na pevnou verzi dat v repozitáři učebnice; dlouhý řetězec znaků je identifikátor této verze, takže pozdější změny repozitáře vstupní data příkladu nezmění. Následující kód můžete spustit, máte-li připojení k internetu:
+
+```{r}
+#| label: l12-url-nacteni
+#| eval: false
+adresa_repozitare <- str_c(
+  "https://raw.githubusercontent.com/reckak/R101-textbook/",
+  "b34ab67e663ec4e997c3669e3ca45b106e3f65c5/"
+)
+garcia_url <- str_c(adresa_repozitare, "data/raw/Garcia_v5_2026.csv")
+videohry_url <- str_c(adresa_repozitare, "data/clean/videohry.rds")
+
+garcia <- read_csv(garcia_url, locale = locale(decimal_mark = ","))
+hraci <- read_rds(videohry_url)
+
+glimpse(garcia)
+```
+
+Výsledek je stejný jako při načtení z disku: 130 řádků a 7 sloupců. Argument `locale` je potřeba i zde, protože o způsobu zápisu čísel rozhoduje obsah souboru, ne místo, odkud jej čteme. Adresa musí vést na samotný soubor (`raw.githubusercontent.com`), nikoli na stránku souboru na `github.com`, která vrací webovou stránku v HTML.
+
+Takto načtená data existují jen v aktuální relaci R; po restartu by se stahovala znovu. Trvalou místní kopii vytvoříte funkcí `download.file()` a potom soubory načtete z disku jako v předchozím oddílu. Kód využívá adresy z předchozího bloku:
+
+```{r}
+#| label: l12-url-download
+#| eval: false
+dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
+dir.create("data/clean", recursive = TRUE, showWarnings = FALSE)
+
+download.file(url = garcia_url,
+              destfile = "data/raw/Garcia_v5_2026.csv",
+              mode = "wb")
+download.file(url = videohry_url,
+              destfile = "data/clean/videohry.rds",
+              mode = "wb")
+
+garcia <- read_csv("data/raw/Garcia_v5_2026.csv",
+                   locale = locale(decimal_mark = ","))
+```
+
+`mode = "wb"` zapíše stažené bajty beze změny. U binárních souborů, jako je RDS, je nezbytný a u textových neuškodí, proto jej uvádíme vždy.
+
+## Kontext výzkumu {#sec-moderace-kontext}
+
+### Studie o reakcích na protest proti diskriminaci {#sec-moderace-studie}
+
+Lidé, kteří se stanou terčem diskriminace, si často nestěžují, protože se obávají, že je okolí bude mít za potížisty. Garcia a její kolegové ([2010](https://doi.org/10.1002/ejsp.644)) zkoumali, zda jsou takové obavy oprávněné i uvnitř vlastní skupiny: jak ženy hodnotí jinou ženu, která se proti diskriminaci ozve.
+
+Účastnice četly příběh z právnické firmy. Na pozici partnera byl povýšen muž, přestože jeho kolegyně Catherine měla lepší výsledky: vyhrála více významných případů, přinesla firmě více peněz a odpracovala více hodin. Rozhodnutí bylo zjevně diskriminační. Konec příběhu se lišil podle skupiny, do které byla účastnice náhodně zařazena:
+
+-   **Bez protestu.** Catherine řekla, že s rozhodnutím nic nenadělá a bude ve firmě pracovat dál.
+-   **Individuální protest.** Catherine požádala firmu o přehodnocení a argumentovala vlastními výsledky a tím, že je s ní zacházeno nespravedlivě.
+-   **Kolektivní protest.** Catherine požádala o přehodnocení a argumentovala tím, že firma nespravedlivě zachází se ženami obecně.
+
+Po přečtení účastnice hodnotily mimo jiné, jak je jim Catherine **sympatická** (`liking`). Vyplnily také škálu Modern Sexism Scale ([Swim et al., 1995](https://doi.org/10.1037/0022-3514.68.2.199)), jejíž skór zde vyjadřuje přesvědčení, že diskriminace žen je ve společnosti rozšířená. Budeme mu říkat **vnímaný sexismus** (`sexism`).
+
+Autoři vycházeli z úvahy, že protest ocení hlavně ty ženy, které diskriminaci vnímají jako skutečný a rozšířený problém. Ženám, podle nichž je diskriminace vzácná, se může protest jevit jako nepřiměřené stěžování.
+
+### Co je moderace {#sec-moderace-pojem}
+
+Ptáme-li se, zda protest zvyšuje sympatie, zajímá nás **efekt** protestu. Ptáme-li se, zda je tento efekt u někoho větší a u někoho menší, ptáme se na **moderaci**. Proměnná, na jejíž hodnotě efekt závisí, se nazývá **moderátor**; zde jím je vnímaný sexismus. Proměnné, jejíž efekt nás zajímá především, budeme říkat **hlavní prediktor**; zde jím je experimentální skupina.
+
+V regresním modelu se moderace zapisuje jako **interakce**, kterou znáte z jedenácté lekce: do rovnice přibude součin prediktoru a moderátoru. Pro jeden prediktor *X* a moderátor *M* má model tvar
+
+*Y* = *b*~0~ + *b*~1~*X* + *b*~2~*M* + *b*~3~*XM* + chyba.
+
+Úpravou dostaneme *Y* = *b*~0~ + (*b*~1~ + *b*~3~*M*)*X* + *b*~2~*M* + chyba. Směrnice prediktoru *X* tedy není jedno číslo, ale výraz *b*~1~ + *b*~3~*M*, který se mění s hodnotou moderátoru. Koeficient součinu *b*~3~ říká, o kolik se efekt *X* změní, když moderátor vzroste o jednu jednotku. Je-li *b*~3~ nulové, je efekt *X* pro všechny hodnoty moderátoru stejný a o moderaci nejde.
+
+Tři poznámky, ke kterým se budeme vracet:
+
+-   **Interakce je symetrická.** Stejnou rovnici lze upravit i tak, že se směrnice *M* mění s hodnotou *X*. Model nerozlišuje, která proměnná je moderátorem; to plyne z výzkumné otázky a z designu.
+-   **Moderace není mediace.** Moderátor říká, *kdy* nebo *u koho* efekt nastává. Mediátor by vysvětloval, *jakým mechanismem* efekt vzniká, a analyzuje se jinak.
+-   **Koeficient *b*~1~ přestává být „efektem *X*“.** V modelu s interakcí je to efekt *X* pro *M* = 0. Proto bude záležet na tom, co nula u moderátoru znamená (oddíl [-@sec-moderace-centrovani]).
+
+### Design a výzkumné otázky {#sec-moderace-design}
+
+**Jednotkou pozorování** je účastnice. **Design** je experiment s náhodným rozdělením do tří skupin; každá účastnice četla jen jednu verzi příběhu. **Závislou proměnnou** je sympatie k právničce. **Hlavním prediktorem** je experimentální skupina, **moderátorem** vnímaný sexismus a **kontrolní proměnnou** pozice ve firmě.
+
+Pro interpretaci je podstatný rozdíl mezi oběma proměnnými, které tvoří interakci. Skupina byla přidělena náhodně, a rozdíly mezi skupinami proto můžeme číst jako efekt protestu. Vnímaný sexismus byl pouze změřen. Zjistíme-li, že efekt protestu s vnímaným sexismem roste, neznamená to, že tento růst vnímaný sexismus *způsobuje*: ženy s vyšším skórem se mohou lišit i v dalších ohledech, například politickými postoji nebo vlastní zkušeností s diskriminací.
+
+**Výzkumné otázky:**
+
+1.  Je právnička účastnicím sympatičtější, když proti diskriminaci protestuje, než když neprotestuje?
+2.  Závisí efekt protestu na vnímaném sexismu? Očekáváme, že protest zvyšuje sympatie hlavně u žen s vysokým vnímaným sexismem.
+3.  Záleží na tom, zda je protest individuální, nebo kolektivní?
+
+První dvě otázky jsou hlavní. Třetí je doplňková: autoři studie neměli jasné očekávání, kterým směrem by se typy protestu měly lišit.
+
+## Kontrola a příprava dat {#sec-moderace-priprava-dat}
+
+### Rozsah hodnot a chybějící údaje {#sec-moderace-rozsah}
+
+Nejprve ověříme, zda hodnoty odpovídají tomu, co o proměnných víme. U kategoriálních proměnných k tomu slouží četnosti, u škál minimum a maximum:
+
+```{r}
+#| label: l12-kontrola
+garcia |> count(protest)
+garcia |> count(level)
+
+garcia |>
+  summarise(across(c(sexism, anger, liking, respappr),
+                   list(min = min, max = max, chybi = ~ sum(is.na(.x))))) |>
+  pivot_longer(everything(),
+               names_to = c("promenna", ".value"),
+               names_sep = "_")
+```
+
+Zápis `names_to = c("promenna", ".value")` s `names_sep = "_"` rozdělí názvy jako `sexism_min` u podtržítka: první část se stane hodnotou sloupce `promenna`, druhá názvem nového sloupce. Všechny čtyři škály mají hodnoty v rozmezí 1 až 7 a žádná hodnota nechybí. Pozice ve firmě nabývá jen hodnot 1, 2 a 3. V proměnné `protest` je ale kromě očekávaných hodnot 0, 1 a 2 jednou hodnota **22**. Kód skupiny 22 neexistuje; nejspíš jde o překlep při zadávání dat. Podíváme se na celý řádek:
+
+```{r}
+#| label: l12-chybna-hodnota
+garcia |> filter(protest > 2)
+```
+
+Ostatní údaje účastnice s `id` 38 vypadají věrohodně. Z dat ale nelze zjistit, do které skupiny patřila: překlep mohl vzniknout z dvojky stejně dobře jako z jiné hodnoty. Hodnotu proto neopravujeme odhadem a nahradíme ji chybějící hodnotou. Funkce `na_if()` změní na `NA` všechny výskyty zadané hodnoty a ostatní ponechá:
+
+```{r}
+#| label: l12-oprava
+garcia <- garcia |>
+  mutate(protest = na_if(protest, 22))
+
+garcia |> count(protest)
+```
+
+Kdybychom měli k dispozici původní záznamy, správnou hodnotu bychom dohledali. Bez nich je `NA` poctivější než domněnka, protože chybně zařazená účastnice by zkreslila srovnání skupin.
+
+### Faktory s českými názvy {#sec-moderace-faktory}
+
+Skupina i pozice jsou v souboru zapsané čísly, jde ale o kategorie. Převedeme je na faktory s výstižnými úrovněmi (čtvrtá lekce, oddíl [-@sec-struktury-faktory]), aby je `lm()` nechápalo jako spojité proměnné a aby byly výstupy i grafy čitelné:
+
+```{r}
+#| label: l12-faktory
+garcia <- garcia |>
+  mutate(
+    skupina = factor(protest, levels = 0:2,
+                     labels = c("bez protestu",
+                                "individuální protest",
+                                "kolektivní protest")),
+    pozice = factor(level, levels = 1:3,
+                    labels = c("juniorní",
+                               "střední management",
+                               "vrcholový management"))
+  )
+
+garcia |> count(protest, skupina)
+garcia |> count(level, pozice)
+```
+
+Kontrolní tabulky ukazují, že každému kódu odpovídá správná úroveň a že účastnice s chybějící skupinou má `NA` i ve faktoru. Ve skupinách je 42, 43 a 44 účastnic, na juniorních pozicích 93 (včetně účastnice bez známé skupiny), ve středním managementu 15 a ve vrcholovém 22.
+
+Účastnice bez známé skupiny do analýzy vstoupit nemůže. Vytvoříme proto tabulku `analyza`, se kterou budeme dál pracovat. Děláme to výslovně a hned na začátku, aby všechny další výpočty, například průměr použitý k centrování, vycházely ze stejných 129 osob jako model:
+
+```{r}
+#| label: l12-analyza
+analyza <- garcia |>
+  drop_na(skupina)
+
+nrow(analyza)
+```
+
+### Popisné statistiky {#sec-moderace-popis}
+
+Spočítáme počty, průměry a směrodatné odchylky sympatií a vnímaného sexismu ve třech skupinách a potom v celém vzorku:
+
+```{r}
+#| label: l12-popis
+analyza |>
+  summarise(n = n(),
+            M_sympatie = mean(liking), SD_sympatie = sd(liking),
+            M_sexismus = mean(sexism), SD_sexismus = sd(sexism),
+            .by = skupina) |>
+  arrange(skupina)
+
+analyza |>
+  summarise(M_sympatie = mean(liking), SD_sympatie = sd(liking),
+            M_sexismus = mean(sexism), SD_sexismus = sd(sexism),
+            min_sexismus = min(sexism), max_sexismus = max(sexism))
+```
+
+Sympatie jsou celkově vysoké (*M* = 5,62 na škále do 7), což omezuje prostor pro rozdíly směrem nahoru. Právnička, která neprotestovala, je v průměru o něco méně sympatická (*M* = 5,24) než právnička protestující individuálně (5,83) nebo kolektivně (5,78). Skupina bez protestu má také zřetelně větší směrodatnou odchylku (1,37 oproti 0,82 a 0,94): hodnocení neprotestující právničky se mezi účastnicemi liší víc. K tomu se vrátíme v diagnostice (oddíl [-@sec-moderace-rozptyly]).
+
+Vnímaný sexismus má průměr 5,11 a směrodatnou odchylku 0,82. Nejnižší pozorovaná hodnota je 2,87, i když škála začíná jedničkou. Ve vzorku tedy nejsou ženy, které by diskriminaci žen zcela popíraly, a o takových ženách nám data nic neřeknou.
+
+### Je pozice ve firmě ve skupinách zastoupená stejně? {#sec-moderace-vyvazenost}
+
+Při náhodném rozdělení by měly být skupiny podobné ve všem, s čím experiment nemanipuluje. Ověříme to u pozice ve firmě:
+
+```{r}
+#| label: l12-pozice-skupina
+analyza |>
+  count(skupina, pozice) |>
+  pivot_wider(names_from = pozice, values_from = n)
+
+analyza |>
+  summarise(n = n(), M_sympatie = mean(liking), SD_sympatie = sd(liking),
+            .by = pozice) |>
+  arrange(pozice)
+```
+
+Skupiny vyrovnané nejsou. Ve skupině bez protestu je 14 žen z vrcholového managementu (třetina skupiny), ve skupině s individuálním protestem 6 a s kolektivním jen 2. Druhá tabulka ukazuje, proč na tom záleží: ženy z vrcholového managementu hodnotí právničku méně příznivě (*M* = 4,79) než ženy na juniorních pozicích (5,77) a ve středním managementu (5,92). Nižší sympatie ve skupině bez protestu tak mohou být zčásti dány tím, že je v ní více vrcholových manažerek.
+
+To je důvod, proč pozici zařadíme do modelu jako **kontrolní proměnnou**: skupiny pak srovnáváme u žen na stejné pozici. Připomeňme, že pozice byla do dat doplněna pro výuku. Ve skutečném experimentu by takto výrazná nevyváženost byla varovným signálem, že se náhodné rozdělení nepovedlo nebo že s daty není něco v pořádku, a zasloužila by prošetření.
+
+### První pohled na interakci {#sec-moderace-bodovy-graf}
+
+Než odhadneme model, zobrazíme vztah sympatií a vnímaného sexismu zvlášť v každé skupině. Funkce `geom_smooth(method = "lm")` v každém panelu proloží body vlastní regresní přímkou:
+
+```{r}
+#| label: fig-moderace-bodovy
+#| fig-cap: "Sympatie k právničce podle vnímaného sexismu ve třech experimentálních skupinách. Přímka je regresní přímka odhadnutá zvlášť v každé skupině, šedý pás její 95% interval spolehlivosti."
+#| fig-alt: "Tři bodové grafy vedle sebe. Ve skupině bez protestu přímka mírně klesá a body jsou rozptýlené od 1 do 7, s několika velmi nízkými hodnotami sympatií. Ve skupinách s individuálním a kolektivním protestem přímka stoupá přibližně z 5 při vnímaném sexismu 3,5 na 6,5 při vnímaném sexismu 7 a body leží většinou mezi 4 a 7."
+#| fig-width: 8
+#| fig-height: 3.8
+ggplot(analyza, aes(x = sexism, y = liking)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  facet_wrap(~ skupina) +
+  labs(x = "Vnímaný sexismus (1–7)",
+       y = "Sympatie k právničce (1–7)")
+```
+
+@fig-moderace-bodovy ukazuje vzorec, který hypotéza předpovídá. V obou skupinách s protestem přímka stoupá: čím více žena vnímá diskriminaci jako rozšířenou, tím sympatičtější je jí protestující právnička. Ve skupině bez protestu přímka mírně klesá. Kdyby o moderaci nešlo, byly by přímky ve všech panelech přibližně rovnoběžné.
+
+Graf také ukazuje, na co si dát pozor. Ve skupině bez protestu je několik velmi nízkých hodnocení, která v ostatních skupinách nejsou, a jedno z nich leží vlevo dole, daleko od ostatních bodů. Interval kolem přímky je v této skupině široký. Zda se směrnice skupin opravdu liší, nelze z grafu spolehlivě poznat; k tomu potřebujeme model.
+
+### Cvičení 1: Lišily se skupiny ve vnímaném sexismu? {.exercise}
+
+Moderátor by neměl být ovlivněn experimentální manipulací: kdyby četba příběhu změnila to, jak účastnice vnímají sexismus, nešlo by oba vlivy od sebe oddělit. Odhadněte model `lm(sexism ~ skupina, data = analyza)` a funkcí `anova()` otestujte, zda se průměrný vnímaný sexismus mezi skupinami liší. Průměry najdete v tabulce z oddílu [-@sec-moderace-popis]. Co z výsledku plyne a co z něj naopak neplyne?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-sexismus-skupiny
+model_sexismus <- lm(sexism ~ skupina, data = analyza)
+anova(model_sexismus)
+```
+
+Průměry vnímaného sexismu jsou ve skupinách 5,03, 5,21 a 5,08 a rozdíly mezi nimi jsou malé ve srovnání se směrodatnou odchylkou kolem 0,8. Analýza rozptylu rozdíl neprokazuje, *F*(2, 126) = 0,58, *p* = 0,56. Skupiny tedy vstupovaly do srovnání s podobnou úrovní moderátoru a nic nenasvědčuje tomu, že by jej verze příběhu ovlivnila.
+
+Výsledek ale není důkazem, že manipulace na vnímaný sexismus nepůsobila: nevýznamný test jen říká, že data žádný rozdíl neukazují (jedenáctá lekce, oddíl [-@sec-anova-efekty-interpretace]). Stejnou kontrolu uvádějí i autoři studie. Nejsilnější oporu dává design, ve kterém se moderátor měří ještě před manipulací; kde se měří až po ní, je taková kontrola nutná a její výsledek je třeba číst opatrně.
+:::
+
+## Model s indikátorovými proměnnými {#sec-moderace-indikatory}
+
+### Model bez interakce {#sec-moderace-bez-interakce}
+
+Začneme modelem, ve kterém efekt skupiny na vnímaném sexismu nezávisí. Faktor `skupina` do něj vstoupí jako dvě indikátorové proměnné s referenční kategorií „bez protestu“ (jedenáctá lekce, oddíl [-@sec-anova-indikatory]), faktor `pozice` jako další dvě s referenční kategorií „juniorní“:
+
+```{r}
+#| label: l12-model-bez-interakce
+model_bez_interakce <- lm(liking ~ pozice + skupina + sexism, data = analyza)
+tidy(model_bez_interakce, conf.int = TRUE)
+```
+
+Koeficienty čteme jako v deváté lekci, každý při kontrole ostatních prediktorů:
+
+-   `skupinaindividuální protest` = 0,40 a `skupinakolektivní protest` = 0,30: o tolik je protestující právnička sympatičtější než neprotestující u žen na stejné pozici a se stejným vnímaným sexismem. Oba intervaly spolehlivosti zahrnují nulu.
+-   `sexism` = 0,22: s každým bodem vnímaného sexismu rostou sympatie o 0,22 bodu, a to **ve všech skupinách stejně**.
+-   `pozicevrcholový management` = −0,83: vrcholové manažerky hodnotí právničku o 0,83 bodu méně příznivě než ženy na juniorních pozicích.
+
+Tento model odpovídá představě tří rovnoběžných přímek, které se liší jen výškou. @fig-moderace-bodovy ale naznačuje, že přímky rovnoběžné nejsou.
+
+### Model s interakcí {#sec-moderace-s-interakci}
+
+V rovnici nahradíme znaménko plus mezi skupinou a vnímaným sexismem hvězdičkou. Zápis `skupina * sexism` je zkratkou za `skupina + sexism + skupina:sexism` (jedenáctá lekce, oddíl [-@sec-anova-model-helma]):
+
+```{r}
+#| label: l12-model-interakce
+model_interakce <- lm(liking ~ pozice + skupina * sexism, data = analyza)
+tidy(model_interakce, conf.int = TRUE)
+```
+
+Model má osm koeficientů. Jejich význam je jiný než v modelu bez interakce, a to je nejčastější zdroj chyb při čtení moderace. Každá skupina má nyní vlastní přímku:
+
+-   `sexism` = −0,15 je směrnice vnímaného sexismu **v referenční skupině**, tedy bez protestu. Už to není společná směrnice všech skupin.
+-   `skupinaindividuální protest:sexism` = 0,53 je **rozdíl směrnic**: ve skupině s individuálním protestem je směrnice o 0,53 vyšší než ve skupině bez protestu, tedy −0,15 + 0,53 = 0,38. Podobně u kolektivního protestu: −0,15 + 0,55 = 0,40.
+-   `skupinaindividuální protest` = −2,28 je rozdíl mezi skupinou s individuálním protestem a skupinou bez protestu **při vnímaném sexismu rovném nule**.
+
+Poslední bod stojí za zastavení. Hodnota −2,28 vypadá, jako by protest sympatie výrazně snižoval. Vztahuje se ale k ženě s vnímaným sexismem 0, a taková hodnota na škále od 1 do 7 vůbec neexistuje; nejnižší pozorovaná je 2,87. Koeficient vznikl protažením přímek daleko mimo data, a jeho interval spolehlivosti je proto obrovský (od −5,08 do 0,52). Model je v pořádku, jen koeficienty obou skupin (−2,28 a −2,43) odpovídají na otázku, kterou nikdo neklade.
+
+### Centrování moderátoru {#sec-moderace-centrovani}
+
+Řešení znáte z cvičení v deváté lekci (oddíl [-@sec-regrese-roky]): posuneme nulu moderátoru tam, kde dává smysl. **Centrování** odečte od každé hodnoty průměr, takže nula centrované proměnné znamená „průměrný vnímaný sexismus“:
+
+```{r}
+#| label: l12-centrovani
+analyza <- analyza |>
+  mutate(sexism_c = sexism - mean(sexism))
+
+analyza |>
+  summarise(M_sexism = mean(sexism), M_sexism_c = mean(sexism_c),
+            SD_sexism = sd(sexism), SD_sexism_c = sd(sexism_c))
+```
+
+Centrovaná proměnná má průměr nula (R vypíše velmi malé číslo, protože desetinná čísla ukládá s omezenou přesností) a stejnou směrodatnou odchylku jako původní. Průměr počítáme z tabulky `analyza`, tedy z osob, které vstupují do modelu. Odhadneme stejný model s centrovaným moderátorem:
+
+```{r}
+#| label: l12-model-interakce-c
+model_interakce_c <- lm(liking ~ pozice + skupina * sexism_c, data = analyza)
+tidy(model_interakce_c, conf.int = TRUE)
+```
+
+Srovnejte oba výstupy řádek po řádku:
+
+-   **Změnily se** jen konstanta a koeficienty obou skupin. `skupinaindividuální protest` je nyní 0,42 (95% CI \[−0,02; 0,87\]): u žen s **průměrným** vnímaným sexismem je individuálně protestující právnička o 0,42 bodu sympatičtější než neprotestující. U kolektivního protestu je rozdíl 0,36 (95% CI \[−0,10; 0,81\]). To jsou čísla, která lze věcně interpretovat, a jejich intervaly jsou mnohem užší, protože se vztahují k místu, kde je nejvíc dat.
+-   **Nezměnily se** směrnice vnímaného sexismu (−0,15), oba koeficienty interakce (0,53 a 0,55), jejich směrodatné chyby ani koeficienty pozice.
+
+Centrování tedy nemění model, jen místo, ke kterému se vztahují koeficienty skupin. Ověříme to přímo: oba modely dávají pro každou osobu stejnou predikci a mají stejné *R*^2^. Funkce `fitted()` vrátí predikované hodnoty modelu pro všechny osoby.
+
+```{r}
+#| label: l12-centrovani-shoda
+all.equal(fitted(model_interakce), fitted(model_interakce_c))
+
+glance(model_interakce_c) |>
+  select(r.squared, adj.r.squared, sigma, df.residual, nobs)
+```
+
+Model vysvětluje 20,9 % variability sympatií (*R*^2^ = 0,209), odhad vychází ze 129 osob a reziduálních stupňů volnosti je 129 − 8 = 121.
+
+**Co si z toho odnést:** v modelu s interakcí popisují koeficienty prediktorů, které jsou součástí interakce, situaci, kdy je *druhá* proměnná nulová. Centrování spojitého moderátoru zajistí, že touto situací je průměr, a ne hodnota mimo data.
+
+### Cvičení 2: Predikce z koeficientů {.exercise}
+
+Z koeficientů modelu `model_interakce_c` spočítejte ručně predikované sympatie pro ženu na juniorní pozici s vnímaným sexismem 6, a to jednou pro skupinu bez protestu a jednou pro individuální protest. Nezapomeňte, že do rovnice dosazujete centrovanou hodnotu. Výsledek ověřte funkcí `augment()` s argumentem `newdata` (devátá lekce, oddíl [-@sec-regrese-intervaly]). O kolik se obě predikce liší a proč je rozdíl větší než koeficient 0,42?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-predikce
+b <- coef(model_interakce_c)
+sexism_6 <- 6 - mean(analyza$sexism)
+sexism_6
+
+bez_protestu <- b[["(Intercept)"]] + b[["sexism_c"]] * sexism_6
+individualni <- b[["(Intercept)"]] + b[["skupinaindividuální protest"]] +
+  (b[["sexism_c"]] + b[["skupinaindividuální protest:sexism_c"]]) * sexism_6
+
+c(bez_protestu = bez_protestu, individualni = individualni,
+  rozdil = individualni - bez_protestu)
+
+nove_osoby <- tibble(
+  pozice = "juniorní",
+  skupina = c("bez protestu", "individuální protest"),
+  sexism_c = sexism_6
+)
+augment(model_interakce_c, newdata = nove_osoby)
+```
+
+Funkce `coef()` vrátí pojmenovaný vektor koeficientů; jednotlivý koeficient z něj vybereme jménem ve dvojitých hranatých závorkách. Vnímanému sexismu 6 odpovídá centrovaná hodnota 0,89. Juniorní pozice je referenční kategorie, takže se za pozici nic nepřičítá. Pro skupinu bez protestu je predikce 5,45 + (−0,15) × 0,89 = 5,31 (zde i dále počítáno s nezaokrouhlenými koeficienty; se zaokrouhlenými se výsledek může lišit o setinu). Pro individuální protest přičteme koeficient skupiny a použijeme směrnici této skupiny: 5,45 + 0,42 + (−0,15 + 0,53) × 0,89 = 6,21. Funkce `augment()` dává stejné hodnoty ve sloupci `.fitted`.
+
+Rozdíl je 0,90 bodu, tedy více než dvojnásobek koeficientu 0,42. Koeficient skupiny totiž udává rozdíl při průměrném vnímaném sexismu (5,11). Při vnímaném sexismu 6 je rozdíl větší o součin koeficientu interakce a vzdálenosti od průměru: 0,42 + 0,53 × 0,89 = 0,90. To je moderace v číslech: efekt protestu není jeden, ale pro každou hodnotu moderátoru jiný.
+:::
+
+### Cvičení 3: Centrování jinou hodnotou {.exercise}
+
+Centrovat nemusíme jen průměrem. Vytvořte proměnnou `sexism_6 = sexism - 6` a odhadněte model `liking ~ pozice + skupina * sexism_6`. Co nyní znamenají koeficienty obou skupin? Které koeficienty se oproti modelu `model_interakce_c` změnily?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-centrovani-6
+analyza_6 <- analyza |>
+  mutate(sexism_6 = sexism - 6)
+
+model_sexism_6 <- lm(liking ~ pozice + skupina * sexism_6, data = analyza_6)
+tidy(model_sexism_6, conf.int = TRUE)
+```
+
+Nula nové proměnné odpovídá vnímanému sexismu 6. Koeficienty skupin jsou proto rozdíly oproti skupině bez protestu u žen s vnímaným sexismem 6: 0,90 pro individuální protest (95% CI \[0,23; 1,56\]) a 0,84 pro kolektivní (95% CI \[0,17; 1,52\]). Hodnota 0,90 je táž, kterou jsme v předchozím cvičení spočítali ručně, tentokrát i s intervalem spolehlivosti.
+
+Změnily se opět jen konstanta a koeficienty skupin; směrnice, interakce i koeficienty pozice jsou stejné. Posunutím nuly moderátoru se tak můžeme modelu „zeptat“ na rozdíl mezi skupinami při libovolné hodnotě moderátoru. Pohodlnější cestu ke stejným číslům nabídne balíček emmeans v oddílu [-@sec-moderace-efekt-protestu].
+:::
+
+## Plánované kontrasty {#sec-moderace-kontrasty}
+
+### Proč nezůstat u indikátorových proměnných {#sec-moderace-proc-kontrasty}
+
+Indikátorové proměnné jsou nejjednodušší způsob, jak faktor zařadit do modelu, a `lm()` je vytváří samo. Srovnávají ale každou skupinu s referenční: individuální protest se skupinou bez protestu a kolektivní protest se skupinou bez protestu. Naše výzkumné otázky jsou položené jinak. První dvě se ptají na **protest jako takový**, tedy na obě protestní skupiny dohromady oproti skupině bez protestu. Třetí se ptá na rozdíl mezi **typy protestu**. Žádná z nich nemá v modelu s indikátorovými proměnnými vlastní koeficient.
+
+Srovnání, která plynou z výzkumných otázek a jsou určena dřív, než uvidíme data, se nazývají **plánované kontrasty**. V jedenácté lekci jste jeden takový kontrast počítali funkcí `contrast()` z odhadnutých průměrů. Tentokrát kontrasty zabudujeme přímo do modelu: místo faktoru `skupina` použijeme dvě číselné proměnné, které potřebná srovnání vyjadřují. Stejně postupovali autoři studie a číselná podoba se nám bude hodit i později u Johnsonova–Neymanova intervalu.
+
+### Kódy kontrastů {#sec-moderace-kody}
+
+Každé skupině přiřadíme v obou nových proměnných číslo, takzvaný **kód**:
+
+::: table-responsive
+| Skupina | `k_protest`: protest oproti jeho absenci | `k_typ`: kolektivní oproti individuálnímu |
+|:-----------------------|:-----------------------|:-----------------------|
+| bez protestu | −2/3 | 0 |
+| individuální protest | 1/3 | −1/2 |
+| kolektivní protest | 1/3 | 1/2 |
+
+: Kódy dvou plánovaných kontrastů {#tbl-moderace-kody}
+:::
+
+Proč právě tato čísla?
+
+-   U `k_protest` mají obě protestní skupiny stejný kód, model je tedy v tomto srovnání nerozlišuje. Mezi kódem protestních skupin (1/3) a skupiny bez protestu (−2/3) je rozdíl přesně **jedna jednotka**. Regresní koeficient udává změnu závislé proměnné při zvýšení prediktoru o jednotku, a je proto přímo rozdílem mezi průměrem obou protestních skupin a skupinou bez protestu.
+-   U `k_typ` je rozdíl mezi kolektivním (1/2) a individuálním protestem (−1/2) také jedna jednotka, takže koeficient je rozdílem „kolektivní minus individuální“. Skupina bez protestu má nulu a do tohoto srovnání nevstupuje.
+-   Součet kódů je v obou sloupcích nula. Konstanta a směrnice vnímaného sexismu se díky tomu vztahují k (neváženému) průměru všech tří skupin, ne k jedné referenční.
+
+Proměnné vytvoříme funkcí `case_when()` (sedmá lekce, oddíl [-@sec-testy-case-when]). Každou skupinu vyjmenujeme výslovně. Kdybychom poslední řádek nahradili obecným „všechno ostatní“, dostala by kód protestní skupiny i případná chybná hodnota a nevšimli bychom si toho.
+
+```{r}
+#| label: l12-kontrasty
+analyza <- analyza |>
+  mutate(
+    k_protest = case_when(
+      skupina == "bez protestu" ~ -2/3,
+      skupina == "individuální protest" ~ 1/3,
+      skupina == "kolektivní protest" ~ 1/3
+    ),
+    k_typ = case_when(
+      skupina == "bez protestu" ~ 0,
+      skupina == "individuální protest" ~ -1/2,
+      skupina == "kolektivní protest" ~ 1/2
+    )
+  )
+
+analyza |> count(skupina, k_protest, k_typ)
+```
+
+Kontrolní tabulka má tři řádky, každé skupině odpovídá jedna kombinace kódů a žádný kód nechybí. Zlomky R vypisuje jako desetinná čísla (−0,667 a 0,333).
+
+### Model moderace {#sec-moderace-model}
+
+Do rovnice zapíšeme oba kontrasty, centrovaný vnímaný sexismus a jejich součiny. Závorka zajistí, že se hvězdička vztahuje k oběma kontrastům: `(k_protest + k_typ) * sexism_c` je zkratkou za oba kontrasty, vnímaný sexismus a dva součiny. Pro srovnání odhadneme i model bez interakce:
+
+```{r}
+#| label: l12-model-moderace
+model_aditivni <- lm(liking ~ pozice + k_protest + k_typ + sexism_c,
+                     data = analyza)
+model_moderace <- lm(liking ~ pozice + (k_protest + k_typ) * sexism_c,
+                     data = analyza)
+
+tidy(model_moderace, conf.int = TRUE)
+```
+
+Každý koeficient nyní odpovídá na jednu otázku:
+
+-   **`k_protest` = 0,39** (95% CI \[−0,004; 0,78\], *p* = 0,052). U žen s průměrným vnímaným sexismem je protestující právnička o 0,39 bodu sympatičtější než neprotestující. To je odpověď na první otázku. Odhad je kladný, ale interval nulu těsně zahrnuje: data jsou slučitelná s efektem od nulového po zhruba tři čtvrtiny bodu.
+-   **`k_protest:sexism_c` = 0,54** (95% CI \[0,07; 1,00\], *p* = 0,023). S každým bodem vnímaného sexismu se efekt protestu zvětšuje o 0,54 bodu. To je odpověď na druhou otázku a směr odpovídá hypotéze. Interval je široký: zahrnuje moderaci téměř zanedbatelnou i velmi silnou.
+-   **`k_typ` = −0,07** (95% CI \[−0,50; 0,36\]) a **`k_typ:sexism_c` = 0,02** (95% CI \[−0,50; 0,53\]). Odhady rozdílu mezi kolektivním a individuálním protestem jsou blízké nule, a to jak v sympatiích při průměrném vnímaném sexismu, tak v tom, jak se sympatie s vnímaným sexismem mění. Odpověď na třetí otázku je tedy: rozdíl mezi typy protestu data neukazují. Intervaly ale připouštějí rozdíly až půl bodu oběma směry, takže nejde o doklad shody.
+-   **`sexism_c` = 0,21** je průměr směrnic vnímaného sexismu ve třech skupinách. V modelu s interakcí jej nelze číst jako „efekt vnímaného sexismu“: v jedné skupině je směrnice záporná a ve dvou kladná, jak uvidíme v oddílu [-@sec-moderace-smernice].
+-   **`pozicevrcholový management` = −0,75**. Vrcholové manažerky hodnotí právničku o 0,75 bodu méně příznivě než ženy na juniorních pozicích; model předpokládá, že je tento rozdíl ve všech skupinách stejný. Všimněte si, že po zařazení pozice vychází efekt protestu menší, než by odpovídalo prostému rozdílu průměrů z oddílu [-@sec-moderace-popis] (asi 0,56 bodu): část tohoto rozdílu šla na vrub nestejného zastoupení pozic ve skupinách.
+-   **Konstanta** 5,71 je predikce pro ženu na juniorní pozici s průměrným vnímaným sexismem, zprůměrovaná přes tři skupiny.
+
+### Test interakce jako celku {#sec-moderace-test-interakce}
+
+Interakci tvoří dva součiny. Zda oba dohromady model zlepšují, zjistíme srovnáním vnořených modelů (devátá lekce, oddíl [-@sec-regrese-prirustek]):
+
+```{r}
+#| label: l12-test-interakce
+anova(model_aditivni, model_moderace)
+
+bind_rows(
+  "bez interakce" = glance(model_aditivni),
+  "s interakcí" = glance(model_moderace),
+  .id = "model"
+) |>
+  select(model, r.squared, adj.r.squared, sigma, df.residual)
+```
+
+Funkce `bind_rows()` spojí řádky obou výstupů `glance()` pod sebe a argument `.id` přidá sloupec s názvem modelu. Přidání interakce zvýší *R*^2^ z 0,174 na 0,209, tedy o 3,5 procentního bodu. Společný test obou součinů ale není na pětiprocentní hladině statisticky významný, *F*(2, 121) = 2,66, *p* = 0,074, zatímco samotný kontrast `k_protest:sexism_c` významný je (*p* = 0,023). Jak je to možné?
+
+Každý z obou testů odpovídá na jinou otázku. Společný test se ptá, zda se směrnice tří skupin liší **jakkoli**, a má dva stupně volnosti. Jeden z nich připadá na rozdíl mezi typy protestu, který je prakticky nulový, a tím se test „ředí“. Plánovaný kontrast se ptá na jediné, předem určené srovnání, a má proto větší statistickou sílu, pokud skutečný rozdíl leží tam, kam kontrast míří. To je hlavní výhoda plánovaných kontrastů.
+
+Má ale podmínku: kontrast musí být určen předem, z teorie. Kdybychom si nejprve prohlédli tři směrnice a potom vybrali to srovnání, které vyjde nejlépe, byla by *p*-hodnota neoprávněně nízká. Zde je kontrast „protest oproti jeho absenci“ dán hypotézou studie. Poctivé je uvést oba výsledky a neopírat závěr jen o to, že jeden z nich překročil hranici 0,05.
+
+### Jeden model, čtyři zápisy {#sec-moderace-zapisy}
+
+Model s indikátorovými proměnnými a model s kontrasty nejsou dva různé modely. Mají stejné predikce a stejné *R*^2^; liší se jen tím, na co jejich koeficienty odpovídají:
+
+```{r}
+#| label: l12-shoda-modelu
+all.equal(fitted(model_interakce_c), fitted(model_moderace))
+```
+
+::: {.table-responsive tabindex="0" role="region" aria-label="Význam koeficientů podle kódování skupiny a centrování moderátoru"}
+| Skupina v modelu | Vnímaný sexismus | Koeficient skupiny nebo kontrastu | Koeficient vnímaného sexismu |
+|:------------------|:------------------|:------------------|:------------------|
+| indikátorové proměnné | původní | rozdíl oproti skupině bez protestu při vnímaném sexismu 0 | směrnice ve skupině bez protestu |
+| indikátorové proměnné | centrovaný | rozdíl oproti skupině bez protestu při průměrném vnímaném sexismu | směrnice ve skupině bez protestu |
+| kontrasty | centrovaný | plánované srovnání při průměrném vnímaném sexismu | průměr směrnic tří skupin |
+| kontrasty | původní | plánované srovnání při vnímaném sexismu 0 | průměr směrnic tří skupin |
+
+: Co znamenají koeficienty téhož modelu při různém kódování {#tbl-moderace-zapisy}
+:::
+
+Koeficienty interakce na centrování nezávisejí. Pro čtení výsledků je nejvhodnější třetí řádek, tedy `model_moderace`. Čtvrtou podobu použijeme jen jako vstup pro Johnsonův–Neymanův interval (oddíl [-@sec-moderace-jn-vypocet]).
+
+### Cvičení 4: Stačila by jedna proměnná „protestovala, nebo ne“? {.exercise}
+
+Protože se typy protestu neliší, nabízí se jednodušší model. Vytvořte proměnnou `protest_d` s hodnotou 0 pro skupinu bez protestu a 1 pro obě protestní skupiny a odhadněte model `liking ~ pozice + protest_d * sexism_c`. Porovnejte koeficienty s modelem `model_moderace` a funkcí `anova()` otestujte, zda je složitější model lepší. Proč se liší koeficient `sexism_c`?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-dichotomie
+analyza_d <- analyza |>
+  mutate(protest_d = if_else(skupina == "bez protestu", 0, 1))
+
+model_dichotomie <- lm(liking ~ pozice + protest_d * sexism_c, data = analyza_d)
+tidy(model_dichotomie, conf.int = TRUE)
+
+anova(model_dichotomie, model_moderace)
+```
+
+Koeficient `protest_d` je 0,39 (95% CI \[0,001; 0,78\]) a koeficient interakce 0,54 (95% CI \[0,08; 1,00\]), tedy prakticky totéž co `k_protest` a `k_protest:sexism_c` v modelu s kontrasty. Model `model_moderace` má navíc dva koeficienty pro rozdíl mezi typy protestu a ty jej nezlepšují, *F*(2, 121) = 0,05, *p* = 0,95. Jednodušší model by tedy data popsal stejně dobře.
+
+Koeficient `sexism_c` je zde −0,15, kdežto v modelu s kontrasty 0,21. Důvodem je kódování: u proměnné s hodnotami 0 a 1 je nulou skupina bez protestu, a koeficient je tedy směrnicí v této skupině. U kontrastů se součtem nula je průměrem směrnic. Opět platí, že koeficient prediktoru v interakci popisuje situaci, kdy je druhá proměnná nulová.
+
+Přesto má smysl ponechat v hlavní analýze tři skupiny. Otázka na typ protestu byla položena předem a odpověď „rozdíl jsme nenašli“ je výsledek, který do zprávy patří. Sloučit skupiny až poté, co jsme viděli, že se neliší, by znamenalo upravit analýzu podle dat.
+:::
+
+## Podmíněné efekty {#sec-moderace-podminene}
+
+Koeficient interakce říká, že se efekt protestu s vnímaným sexismem mění. Neříká, jak velký je efekt u žen s nízkým a jak velký u žen s vysokým vnímaným sexismem, ani jaká je směrnice v jednotlivých skupinách. Na to odpovídají **podmíněné efekty** (jedenáctá lekce, oddíl [-@sec-anova-podminene]): efekt jedné proměnné při zvolené hodnotě druhé. Interakci můžeme rozložit ze dvou stran, protože je symetrická, a oba pohledy popisují tentýž model.
+
+K výpočtu použijeme balíček emmeans a model s faktorem `skupina` a původním vnímaným sexismem, tedy `model_interakce`. Balíček si potřebné hodnoty dosadí sám, takže centrování ani kódy kontrastů nepotřebuje, a faktor mu umožní pracovat se skupinami podle názvu.
+
+### Směrnice vnímaného sexismu v každé skupině {#sec-moderace-smernice}
+
+Funkce `emtrends()` odhadne směrnici spojité proměnné, zadané argumentem `var`, pro každou úroveň faktoru:
+
+```{r}
+#| label: l12-smernice
+smernice <- emtrends(model_interakce, ~ skupina, var = "sexism")
+summary(smernice, infer = TRUE)
+```
+
+Sloupec `sexism.trend` je směrnice vnímaného sexismu v dané skupině, zprůměrovaná přes pozice (poznámka *Results are averaged over the levels of: pozice*):
+
+-   **Bez protestu:** −0,15 (95% CI \[−0,53; 0,23\]). Odhad je mírně záporný, ale interval sahá daleko na obě strany od nuly. O tom, jak vnímaný sexismus souvisí se sympatiemi k neprotestující právničce, z těchto dat mnoho nevíme.
+-   **Individuální protest:** 0,38 (95% CI \[−0,001; 0,76\]). **Kolektivní protest:** 0,40 (95% CI \[0,05; 0,75\]). Čím vyšší vnímaný sexismus, tím sympatičtější je protestující právnička, v obou skupinách přibližně stejně.
+
+Z těchto tří směrnic vznikl koeficient `sexism_c` = 0,21 v modelu s kontrasty: je jejich průměrem.
+
+Pozor na úsudek, před kterým varovala už devátá lekce: to, že je směrnice v jedné skupině statisticky významná a v jiné ne, neznamená, že se skupiny ve směrnicích liší. Rozdíl směrnic je třeba otestovat přímo. Plánované kontrasty můžeme na směrnice použít funkcí `contrast()`, tentokrát s **vahami** v pořadí úrovní faktoru:
+
+```{r}
+#| label: l12-smernice-kontrasty
+kontrasty <- list(
+  "protest - bez protestu" = c(-1, 1/2, 1/2),
+  "kolektivní - individuální" = c(0, -1, 1)
+)
+
+contrast(smernice, method = kontrasty, infer = TRUE)
+```
+
+Průměrná směrnice obou protestních skupin je o 0,54 vyšší než směrnice ve skupině bez protestu (95% CI \[0,07; 1,00\], *p* = 0,023) a rozdíl směrnic obou typů protestu je prakticky nulový (0,02). Jsou to přesně koeficienty interakce z modelu `model_moderace`, včetně směrodatných chyb. Oba postupy jsou rovnocenné: kontrast lze zabudovat do modelu, nebo jej dopočítat z modelu s faktorem.
+
+**Váhy nejsou kódy.** Váhy v `contrast()` říkají, jak průměry nebo směrnice skupin zkombinovat: (−1, 1/2, 1/2) znamená „průměr druhé a třetí skupiny minus první“. Kódy z tabulky [-@tbl-moderace-kody] jsou hodnoty proměnné v datech. Kdybychom do `contrast()` dosadili kódy (−2/3, 1/3, 1/3), vyšel by rozdíl zmenšený na dvě třetiny; test by byl stejný, ale číslo by nešlo číst jako rozdíl mezi skupinami.
+
+### Efekt protestu při nízkém, průměrném a vysokém vnímaném sexismu {#sec-moderace-efekt-protestu}
+
+Druhý pohled odpovídá přímo na výzkumnou otázku: jak velký je efekt protestu u žen s různým vnímaným sexismem? Protože je moderátor spojitý, musíme zvolit hodnoty, pro které efekt spočítáme. Obvykle se volí průměr a hodnoty o jednu směrodatnou odchylku pod ním a nad ním:
+
+```{r}
+#| label: l12-hodnoty-moderatoru
+hodnoty_sexismu <- mean(analyza$sexism) + c(-1, 0, 1) * sd(analyza$sexism)
+hodnoty_sexismu
+```
+
+Zápis `~ skupina | sexism` znamená „průměry skupin zvlášť pro každou hodnotu vnímaného sexismu“ a argument `at` určuje, které hodnoty to mají být:
+
+```{r}
+#| label: l12-emm-sexism
+emm_sexism <- emmeans(model_interakce, ~ skupina | sexism,
+                      at = list(sexism = hodnoty_sexismu))
+emm_sexism
+```
+
+Výstup má tři části. Při nízkém vnímaném sexismu (4,28) jsou odhadnuté sympatie ve všech skupinách téměř stejné, kolem 5,3 až 5,4. Při vysokém (5,93) je neprotestující právnička hodnocena hůře (5,15) než obě protestující (6,01 a 5,95). Z těchto průměrů spočítáme plánovaný kontrast. Zápis `kontrasty["protest - bez protestu"]` s jednoduchými hranatými závorkami vybere ze seznamu jediný kontrast podle jména a vrátí jej opět jako seznam, jak `contrast()` vyžaduje:
+
+```{r}
+#| label: l12-efekt-protestu
+contrast(emm_sexism, method = kontrasty["protest - bez protestu"], infer = TRUE)
+```
+
+-   Při **nízkém** vnímaném sexismu (4,28) je efekt protestu prakticky nulový: −0,05 bodu (95% CI \[−0,58; 0,47\]).
+-   Při **průměrném** (5,11) je to 0,39 bodu (95% CI \[−0,004; 0,78\]), tedy koeficient `k_protest` z modelu s kontrasty.
+-   Při **vysokém** (5,93) je protestující právnička sympatičtější o 0,83 bodu (95% CI \[0,26; 1,40\], *p* = 0,005). Vzhledem ke směrodatné odchylce sympatií 1,09 jde o věcně významný rozdíl.
+
+U žen, které vnímají diskriminaci jako velmi rozšířenou, tedy protest sympatie zřetelně zvyšuje. U žen s podprůměrným vnímaným sexismem data žádný efekt neukazují; interval ale připouští rozdíl asi půl bodu oběma směry, takže ani zde nejde o doklad, že je protestující a neprotestující právnička stejně sympatická.
+
+### Graf predikovaných hodnot {#sec-moderace-graf-predikci}
+
+Interakci nejlépe ukáže graf predikcí modelu. Necháme emmeans spočítat odhadnuté sympatie každé skupiny pro řadu hodnot vnímaného sexismu od 3 do 7 a výsledek převedeme na tibble:
+
+```{r}
+#| label: fig-moderace-predikce
+#| fig-cap: "Sympatie k právničce predikované modelem podle vnímaného sexismu a experimentální skupiny, zprůměrované přes pozice ve firmě. Pásy jsou 95% intervaly spolehlivosti."
+#| fig-alt: "Čárový graf se třemi přímkami a pásy spolehlivosti. Přímka skupiny bez protestu mírně klesá z 5,6 při vnímaném sexismu 3 na 5,0 při vnímaném sexismu 7. Přímky individuálního a kolektivního protestu téměř splývají a stoupají z přibližně 4,8 na 6,4. Přímky se kříží u vnímaného sexismu kolem 4,4; pásy jsou nejužší kolem hodnoty 5 a k oběma okrajům se rozšiřují."
+predikce <- emmeans(model_interakce, ~ skupina | sexism,
+                    at = list(sexism = seq(3, 7, by = 0.25))) |>
+  as_tibble()
+
+ggplot(predikce, aes(x = sexism, y = emmean,
+                     color = skupina, fill = skupina, linetype = skupina)) +
+  geom_ribbon(aes(ymin = lower.CL, ymax = upper.CL), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 1) +
+  labs(x = "Vnímaný sexismus (1–7)",
+       y = "Predikované sympatie (1–7)",
+       color = NULL, fill = NULL, linetype = NULL) +
+  theme(legend.position = "bottom")
+```
+
+@fig-moderace-predikce shrnuje celou analýzu. Přímky obou protestních skupin téměř splývají (rozdíl mezi typy protestu je zanedbatelný) a stoupají, přímka skupiny bez protestu mírně klesá. Svislá vzdálenost mezi nimi je efekt protestu: vlevo od průsečíku u hodnoty kolem 4,4 je mírně záporný, vpravo kladný a s vnímaným sexismem roste. Pásy spolehlivosti se kolem průměru vnímaného sexismu překrývají jen částečně a směrem k okrajům se rozšiřují, protože je tam méně dat.
+
+Přímky jsou predikce zprůměrované přes tři pozice se stejnou vahou (jedenáctá lekce, oddíl [-@sec-anova-emm-surove]). Vrcholové manažerky, které hodnotí právničku méně příznivě, tak mají v odhadnutých průměrech větší váhu než v datech, a přímky proto leží o něco níže než mraky bodů v grafu [-@fig-moderace-bodovy]. Rozdílů mezi skupinami, o které nám jde, se to netýká.
+
+### Cvičení 5: Efekt protestu při vnímaném sexismu 4 a 6 {.exercise}
+
+Hodnoty „průměr plus minus směrodatná odchylka“ jsou jen zvyklost. Spočítejte efekt protestu (kontrast `"protest - bez protestu"`) u žen s vnímaným sexismem 4 a 6. Který z obou intervalů spolehlivosti je širší a proč?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-efekt-4-6
+emmeans(model_interakce, ~ skupina | sexism, at = list(sexism = c(4, 6))) |>
+  contrast(method = kontrasty["protest - bez protestu"], infer = TRUE)
+```
+
+Při vnímaném sexismu 4 je odhad efektu protestu −0,21 bodu (95% CI \[−0,82; 0,41\]), při vnímaném sexismu 6 je to 0,87 bodu (95% CI \[0,27; 1,47\], *p* = 0,005). Oba intervaly jsou podobně široké, přibližně 1,2 bodu, a oba jsou širší než interval při průměrném vnímaném sexismu (0,79 bodu). Přesnost odhadu podmíněného efektu je největší poblíž průměru moderátoru, kde je nejvíc dat, a se vzdáleností od něj klesá; hodnoty 4 a 6 jsou od průměru 5,11 vzdálené přibližně stejně.
+
+Volba hodnot je na nás, a proto by měla být zdůvodněná a určená předem. Vhodné jsou hodnoty, které mají věcný význam (například střed škály) nebo které popisují rozložení ve vzorku (průměr a směrodatná odchylka, kvartily). Nevhodné je zkoušet různé hodnoty, dokud efekt nevyjde významný. Způsob, jak se volbě jednotlivých bodů vyhnout úplně, ukáže následující oddíl.
+:::
+
+## Johnsonův–Neymanův interval {#sec-moderace-jn}
+
+### Od tří bodů k celému rozsahu moderátoru {#sec-moderace-jn-princip}
+
+Při nízkém vnímaném sexismu efekt protestu statisticky významný není, při vysokém je. Někde mezi tím musí být hodnota, od které interval spolehlivosti efektu přestane zahrnovat nulu. Místo zkoušení jednotlivých bodů ji lze spočítat přímo. Postup navrhli Johnson a Neyman (1936) a jeho výsledkem je **Johnsonův–Neymanův interval**: rozmezí hodnot moderátoru ohraničené hodnotami, na kterých se efekt hlavního prediktoru mění ze statisticky nevýznamného na významný. Podle situace je efekt významný mimo toto rozmezí (tak tomu bude v naší hlavní analýze), nebo naopak jen uvnitř něj; který případ nastal, říká výstup funkce. Hodnoty moderátoru, pro které je efekt významný, tvoří **oblast významnosti**.
+
+Je to nástroj určený právě pro spojitý moderátor. U kategoriálního moderátoru stačí podmíněné efekty pro jednotlivé kategorie, jak jsme je počítali v jedenácté lekci.
+
+### Výpočet {#sec-moderace-jn-vypocet}
+
+Funkce `johnson_neyman()` z balíčku interactions potřebuje model, ve kterém je hlavní prediktor **číselná** proměnná; s faktorem pracovat neumí. Právě k tomu se hodí kontrast `k_protest`. Moderátor zadáme v původních jednotkách, aby hranice vyšla na škále od 1 do 7, a ne jako odchylka od průměru:
+
+```{r}
+#| label: l12-jn
+model_jn <- lm(liking ~ pozice + (k_protest + k_typ) * sexism, data = analyza)
+
+jn <- interactions::johnson_neyman(model_jn, pred = k_protest, modx = sexism,
+                                   plot = FALSE)
+jn
+```
+
+Argument `pred` je hlavní prediktor, `modx` moderátor a `plot = FALSE` potlačí graf, který si nakreslíme sami s českými popisky. Výstup je anglicky a čte se takto:
+
+-   *When sexism is OUTSIDE the interval \[−0.08, 5.11\], the slope of k_protest is p \< .05.* Efekt protestu je statisticky významný pro vnímaný sexismus **mimo** interval od −0,08 do 5,11, tedy pod −0,08 nebo nad 5,11. Slovo *slope* (směrnice) zde označuje koeficient `k_protest`, tedy rozdíl mezi protestem a jeho absencí.
+-   *The range of observed values of sexism is \[2.87, 7.00\].* Pozorované hodnoty moderátoru. Dolní hranice −0,08 leží mimo ně a dokonce mimo škálu, takže nemá žádný význam. Věcně zajímavá je jen horní hranice.
+
+Efekt protestu je tedy statisticky významný u žen s vnímaným sexismem **vyšším než 5,11**. Hranice jsou uložené v prvku `bounds`, takže můžeme spočítat, kolika účastnic se oblast významnosti týká:
+
+```{r}
+#| label: l12-jn-podil
+jn$bounds
+
+analyza |>
+  summarise(nad_hranici = sum(sexism > jn$bounds[["Higher"]]),
+            podil = mean(sexism > jn$bounds[["Higher"]]))
+```
+
+Nad hranicí je 67 ze 129 účastnic, tedy 52 %. Hranice (5,114) leží těsně nad průměrem vnímaného sexismu (5,106); proto měl efekt při průměrném vnímaném sexismu *p* těsně nad 0,05.
+
+### Graf efektu protestu {#sec-moderace-jn-graf}
+
+Názornější než dvě čísla je graf, který ukazuje efekt protestu a jeho interval spolehlivosti pro všechny hodnoty moderátoru. Spočítáme kontrast pro hustou řadu hodnot stejně jako v oddílu [-@sec-moderace-efekt-protestu]:
+
+```{r}
+#| label: fig-moderace-jn
+#| fig-cap: "Efekt protestu na sympatie (rozdíl mezi průměrem obou protestních skupin a skupinou bez protestu) v závislosti na vnímaném sexismu, s 95% intervalem spolehlivosti. Svislá tečkovaná čára je Johnsonova–Neymanova hranice 5,11; čárky u vodorovné osy ukazují pozorované hodnoty vnímaného sexismu."
+#| fig-alt: "Rostoucí přímka s pásem spolehlivosti. Efekt protestu roste z přibližně −0,8 při vnímaném sexismu 2,9 přes nulu u hodnoty 4,4 na 1,4 při vnímaném sexismu 7. Pás je nejužší kolem hodnoty 5 a nulu přestává zahrnovat vpravo od svislé čáry u hodnoty 5,11. Čárky u vodorovné osy vyznačují pozorované hodnoty od 2,9 do 7; pod hodnotou 3,5 jsou jen dvě."
+efekt_protestu <- emmeans(model_interakce, ~ skupina | sexism,
+                          at = list(sexism = seq(2.9, 7, by = 0.1))) |>
+  contrast(method = kontrasty["protest - bez protestu"]) |>
+  summary(infer = TRUE) |>
+  as_tibble()
+
+ggplot(efekt_protestu, aes(x = sexism, y = estimate)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_ribbon(aes(ymin = lower.CL, ymax = upper.CL), alpha = 0.2) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = jn$bounds[["Higher"]], linetype = "dotted") +
+  geom_rug(data = analyza, aes(x = sexism), inherit.aes = FALSE,
+           alpha = 0.5) +
+  labs(x = "Vnímaný sexismus (1–7)",
+       y = "Efekt protestu na sympatie (body)")
+```
+
+Přímka v grafu [-@fig-moderace-jn] je efekt protestu; její sklon je koeficient interakce 0,54. Pás je interval spolehlivosti efektu. Vlevo od tečkované čáry zahrnuje nulu (přerušovaná vodorovná čára), vpravo od ní už ne. `geom_hline()` a `geom_vline()` kreslí vodorovnou a svislou čáru na zadané hodnotě. `geom_rug()` kreslí u vodorovné osy čárku u každé hodnoty vnímaného sexismu, která se v datech vyskytuje; protože čerpá z jiné tabulky než zbytek grafu, má vlastní `data` a `aes()` a `inherit.aes = FALSE` zajistí, že nepřevezme mapování osy *y*. Je tak vidět, kam data sahají: pod hodnotou 3,5 leží jen dvě pozorované hodnoty a pás spolehlivosti je tam velmi široký.
+
+### Co interval říká a co ne {#sec-moderace-jn-omezeni}
+
+Johnsonův–Neymanův interval je užitečné shrnutí, ale snadno se čte chybně.
+
+-   **Hranice není psychologický práh.** Efekt protestu se podle modelu mění plynule: při vnímaném sexismu 5,0 je 0,33 a při 5,2 je 0,44. Na hodnotě 5,11 se neděje nic zvláštního, jen právě tam interval spolehlivosti přestává zahrnovat nulu. Poloha hranice závisí i na velikosti vzorku; s více účastnicemi by byly intervaly užší a hranice by ležela níže.
+-   **„Nevýznamný“ neznamená „nulový“.** Pod hranicí není doloženo, že efekt chybí. U nízkých hodnot moderátoru je interval tak široký, že připouští efekt záporný i kladný.
+-   **Jde o mnoho testů najednou.** Oblast významnosti vzniká posouzením efektu v každém bodě zvlášť, bez korekce na počet srovnání, a pravděpodobnost falešně pozitivního nálezu je proto vyšší než 5 % ([Bauer & Curran, 2005](https://doi.org/10.1207/s15327906mbr4003_5); [Esarey & Sumner, 2018](https://doi.org/10.1177/0010414017730080)). Korekci ukáže cvičení 6.
+-   **Platí jen v pozorovaném rozsahu** a za předpokladu, že se efekt s moderátorem mění lineárně. Tento předpoklad nemusí platit, jak uvidíme ve druhé analýze (oddíl [-@sec-moderace-skok]).
+-   **Závisí na směrodatných chybách.** Pokud nejsou splněny předpoklady modelu, může být hranice jinde. To ověříme v následujícím oddílu.
+
+### Cvičení 6: Interval pro typ protestu a korekce na počet testů {.exercise}
+
+a)  Spočítejte Johnsonův–Neymanův interval pro druhý kontrast, tedy s `pred = k_typ`. Co funkce vypíše a proč?
+b)  Vraťte se ke kontrastu `k_protest` a přidejte argument `control.fdr = TRUE`, který hranici upraví s ohledem na počet testů. Jak se hranice změní?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-jn
+interactions::johnson_neyman(model_jn, pred = k_typ, modx = sexism,
+                             plot = FALSE)
+
+interactions::johnson_neyman(model_jn, pred = k_protest, modx = sexism,
+                             plot = FALSE, control.fdr = TRUE)
+```
+
+a)  Funkce oznámí, že interval nelze najít (*The Johnson-Neyman interval could not be found*), a ptá se, zda je *p*-hodnota interakce pod zvolenou hladinou. Není: interakce `k_typ:sexism` (v modelu `model_moderace` jde o `k_typ:sexism_c`) je prakticky nulová (0,02; *p* = 0,95). Rozdíl mezi kolektivním a individuálním protestem není statisticky významný při žádné hodnotě vnímaného sexismu, takže žádná hranice mezi významnou a nevýznamnou oblastí neexistuje. Neznamená to chybu ve výpočtu.
+
+b)  Výstup má tentokrát podobu *INSIDE the interval \[5.28, 37.91\]*: efekt je významný **uvnitř** uvedeného rozmezí. Horní mez 37,91 leží daleko mimo škálu a nemá význam; podstatné je, že oblast významnosti nyní začíná u hodnoty 5,28 místo 5,11. Poslední řádek výstupu uvádí, že byla použita přísnější kritická hodnota *t* = 2,34 místo obvyklých přibližně 1,98. Korekce tedy oblast významnosti zužuje. Všimněte si také, že funkce střídá formulace *OUTSIDE* a *INSIDE* podle toho, co lze popsat jedním intervalem; je proto nutné číst celou větu, ne jen čísla v závorce.
+:::
+
+## Předpoklady a diagnostika {#sec-moderace-diagnostika}
+
+Model moderace je lineární regrese a platí pro něj předpoklady z deváté lekce (oddíl [-@sec-regrese-predpoklady]). Všechny čtyři zápisy modelu mají stejná rezidua, takže je jedno, který z nich zkoumáme; použijeme `model_moderace`.
+
+### Rezidua {#sec-moderace-rezidua}
+
+Začneme dvěma základními diagnostickými grafy z deváté lekce: rezidui proti predikovaným hodnotám a normálním Q-Q grafem.
+
+```{r}
+#| label: fig-moderace-rvf
+#| fig-cap: "Rezidua modelu moderace proti predikovaným hodnotám. Čísla označují `id` tří účastnic s největšími rezidui."
+#| fig-alt: "Bodový graf reziduí proti predikovaným hodnotám od 4,5 do 6,6. Většina bodů leží mezi −2 a 1,5 a shora je mrak ohraničen klesající šikmou linií. Dva body leží hluboko pod ostatními: účastnice 9 s reziduem −3,6 a účastnice 93 s reziduem −3,4. Třetí označený bod, účastnice 79, má největší kladné reziduum 2,3. Červená vyhlazená čára se drží blízko nuly."
+plot(model_moderace, which = 1, labels.id = analyza$id, id.n = 3)
+```
+
+```{r}
+#| label: fig-moderace-qq
+#| fig-cap: "Normální Q-Q graf standardizovaných reziduí modelu moderace."
+#| fig-alt: "Q-Q graf. Body sledují přímku ve středu a v pravé části, kde se od ní mírně odklánějí dolů. V levé části leží několik bodů výrazně pod přímkou; nejnižší standardizovaná rezidua jsou kolem −3,7 a patří účastnicím 9 a 93."
+plot(model_moderace, which = 2, labels.id = analyza$id, id.n = 3)
+```
+
+Vyhlazená čára v grafu [-@fig-moderace-rvf] se drží u nuly, výraznou nelinearitu tedy nevidíme. Jsou tu ale dva nápadné rysy. Zaprvé je mrak bodů shora ohraničen šikmou linií: sympatie nemohou být vyšší než 7, a proto u vysokých predikcí nemohou být rezidua velká kladná. Tomuto jevu se říká **stropový efekt**. Zadruhé leží několik bodů hluboko pod ostatními; jde o účastnice, které právničku hodnotily mnohem hůře, než model čekal. Q-Q graf ([-@fig-moderace-qq]) ukazuje totéž: levý konec rozdělení reziduí je těžší, než odpovídá normálnímu rozdělení.
+
+Mírná nenormalita reziduí sama o sobě odhady koeficientů nezkresluje a při 129 osobách bývají testy vůči ní poměrně odolné. Závažnější jsou dvě otázky, které graf naznačuje: zda je rozptyl reziduí ve skupinách stejný a zda některé z odlehlých pozorování neovlivňuje výsledek.
+
+### Nestejné rozptyly ve skupinách {#sec-moderace-rozptyly}
+
+Funkcí `augment()` připojíme k datům rezidua a diagnostické míry a porovnáme variabilitu reziduí ve skupinách; Levenův test znáte ze sedmé lekce (oddíl [-@sec-testy-levene]):
+
+```{r}
+#| label: l12-rozptyly
+diagnostika <- augment(model_moderace, data = analyza)
+
+diagnostika |>
+  summarise(n = n(), SD_rezidui = sd(.resid), .by = skupina) |>
+  arrange(skupina)
+
+rstatix::levene_test(diagnostika, .resid ~ skupina)
+```
+
+Ve skupině bez protestu je směrodatná odchylka reziduí 1,26, ve skupině s individuálním protestem 0,66 a s kolektivním 0,92. Největší je tedy skoro dvojnásobkem nejmenší a Levenův test rozdíl potvrzuje, *F*(2, 126) = 4,37, *p* = 0,015. Hodnocení neprotestující právničky se mezi účastnicemi liší víc, a to i po zohlednění pozice a vnímaného sexismu.
+
+Předpoklad shodného rozptylu reziduí tak splněn není. Odhady koeficientů tím zkreslené nejsou, ale jejich směrodatné chyby, intervaly a *p*-hodnoty mohou být nesprávné. Dopad ověříme robustními směrodatnými chybami (oddíl [-@sec-moderace-robustni]).
+
+### Vlivná pozorování {#sec-moderace-vlivne}
+
+**Cookova vzdálenost** shrnuje, nakolik by se predikce modelu změnily, kdybychom dané pozorování vynechali (devátá lekce, oddíl [-@sec-regrese-vlivne]):
+
+```{r}
+#| label: l12-cook
+diagnostika |>
+  slice_max(.cooksd, n = 5) |>
+  select(id, skupina, pozice, sexism, liking,
+         .fitted, .std.resid, .hat, .cooksd)
+```
+
+Všech pět pozorování s největším vlivem patří do skupiny bez protestu. Jedno z nich se vymyká: účastnice s `id` **93** má Cookovu vzdálenost 0,31, dvaapůlkrát vyšší než druhá v pořadí (0,12). Kombinuje se u ní obojí, co vliv zvyšuje. Má vnímaný sexismus 3,2, což je jedna z nejnižších hodnot ve vzorku, a tedy vysokou leverage (0,15; průměr je 8/129 = 0,06). A má velmi nízké sympatie (2,33), ačkoli model pro ni předpovídal 5,73, tedy velké záporné reziduum (−3,71 po standardizaci). V grafu [-@fig-moderace-bodovy] je to bod vlevo dole v panelu skupiny bez protestu.
+
+Proč na jedné účastnici tolik záleží? Směrnice přímky je nejcitlivější na body daleko od průměru prediktoru. Účastnice 93 leží na levém okraji a hluboko pod přímkou, a tím levý konec přímky skupiny bez protestu „stahuje“ dolů. Směrnice této skupiny pak vychází méně záporná, a rozdíl oproti protestním skupinám, tedy interakce, menší.
+
+Účastnice s `id` 9 má podobně velké reziduum (právničku ohodnotila nejnižší možnou hodnotou 1), ale její vnímaný sexismus 5,75 je blízko průměru, takže na směrnici působí málo.
+
+Co s takovým pozorováním? Hodnoty leží v možném rozsahu škál a nic neukazuje na chybu při zadávání. Vyřadit pozorování jen proto, že nezapadá do očekávaného vzorce, by bylo přizpůsobování dat hypotéze. Správný postup je ponechat je v hlavní analýze a **analýzou citlivosti** ukázat, nakolik na něm závěry závisejí (oddíl [-@sec-moderace-citlivost]).
+
+### Robustní směrodatné chyby {#sec-moderace-robustni}
+
+Sendvičové směrodatné chyby HC3 nepředpokládají shodný rozptyl reziduí (devátá lekce, oddíl [-@sec-regrese-beta-hc]). Funkce `vcovHC()` z balíčku sandwich vrátí kovarianční matici koeficientů, tedy tabulku, ze které se směrodatné chyby počítají. Funkcím emmeans ji předáme argumentem `vcov.` (s tečkou na konci), stejně jako v nepovinné části jedenácté lekce (oddíl [-@sec-anova-nw]):
+
+```{r}
+#| label: l12-robustni
+vcov_hc3 <- sandwich::vcovHC(model_interakce, type = "HC3")
+
+smernice_hc3 <- emtrends(model_interakce, ~ skupina, var = "sexism",
+                         vcov. = vcov_hc3)
+summary(smernice_hc3, infer = TRUE)
+
+contrast(smernice_hc3, method = kontrasty, infer = TRUE)
+```
+
+Odhady směrnic jsou stejné jako dříve, mění se jen jejich nejistota, a to pro každou skupinu jinak:
+
+-   Ve skupinách **s protestem** jsou robustní směrodatné chyby menší než klasické (0,11 a 0,14 oproti 0,19 a 0,18). Kladná souvislost vnímaného sexismu se sympatiemi k protestující právničce je s nimi doložena přesvědčivěji: 0,38 (95% CI \[0,16; 0,60\]) a 0,40 (95% CI \[0,13; 0,66\]).
+-   Ve skupině **bez protestu** je robustní chyba téměř dvojnásobná (0,38 oproti 0,19) a interval směrnice sahá od −0,90 do 0,60.
+
+Klasické směrodatné chyby vycházejí z jediného, společného odhadu rozptylu reziduí. Ve skupinách s menším rozptylem proto nejistotu nadhodnocují a ve skupině s větším rozptylem ji podhodnocují.
+
+Pro naši hlavní otázku je rozhodující druhý výstup. Rozdíl směrnic mezi protestem a jeho absencí je stále 0,54, ale jeho robustní směrodatná chyba je 0,38 místo 0,23 a interval spolehlivosti sahá od −0,22 do 1,30 (*p* = 0,165). **S robustními chybami moderace statisticky významná není.** Nejistota odhadu interakce se totiž odvíjí hlavně od nejméně přesně odhadnuté směrnice, a tou je směrnice ve skupině bez protestu.
+
+### Analýza citlivosti bez vlivného pozorování {#sec-moderace-citlivost}
+
+Zopakujeme odhad bez účastnice 93:
+
+```{r}
+#| label: l12-bez93
+analyza_bez93 <- analyza |>
+  filter(id != 93)
+
+model_bez93 <- lm(liking ~ pozice + skupina * sexism, data = analyza_bez93)
+
+smernice_bez93 <- emtrends(model_bez93, ~ skupina, var = "sexism")
+summary(smernice_bez93, infer = TRUE)
+```
+
+Směrnice v protestních skupinách se téměř nezměnily (0,38 a 0,39), protože účastnice 93 do nich nepatří; nepatrný posun plyne jen z toho, že se mírně změnily koeficienty pozice, které jsou všem skupinám společné. Směrnice ve skupině bez protestu se ale změnila z −0,15 na −0,42 (95% CI \[−0,80; −0,03\]): bez tohoto jediného pozorování platí, že čím vyšší vnímaný sexismus, tím méně sympatická je právnička, která neprotestovala.
+
+Všechny tři varianty shrneme do jedné tabulky. Z každé vezmeme kontrast směrnic, převedeme jej na tibble a řádky spojíme funkcí `bind_rows()`:
+
+```{r}
+#| label: l12-citlivost
+citlivost <- bind_rows(
+  "všechny osoby, klasické chyby" = smernice |>
+    contrast(method = kontrasty) |> summary(infer = TRUE) |> as_tibble(),
+  "všechny osoby, robustní chyby HC3" = smernice_hc3 |>
+    contrast(method = kontrasty) |> summary(infer = TRUE) |> as_tibble(),
+  "bez účastnice 93, klasické chyby" = smernice_bez93 |>
+    contrast(method = kontrasty) |> summary(infer = TRUE) |> as_tibble(),
+  .id = "varianta"
+)
+
+citlivost |>
+  filter(contrast == "protest - bez protestu") |>
+  select(varianta, estimate, SE, lower.CL, upper.CL, p.value)
+```
+
+Odhad moderace je ve všech variantách kladný, tedy ve směru hypotézy, ale jeho velikost a přesvědčivost se výrazně liší:
+
+-   V hlavní analýze je 0,54 s intervalem \[0,07; 1,00\].
+-   S robustními chybami zůstává 0,54, ale interval \[−0,22; 1,30\] zahrnuje nulu.
+-   Bez účastnice 93 vzroste na 0,80 s intervalem \[0,34; 1,26\] a *p* \< 0,001.
+
+Jediná účastnice ze 129 tedy mění odhad moderace o polovinu. To je důležitá informace o tom, jak pevně výsledek stojí, a do zprávy patří. Stejně se mění i Johnsonova–Neymanova hranice:
+
+```{r}
+#| label: l12-jn-citlivost
+interactions::johnson_neyman(model_jn, pred = k_protest, modx = sexism,
+                             vmat = sandwich::vcovHC(model_jn, type = "HC3"),
+                             plot = FALSE)
+
+model_jn_bez93 <- lm(liking ~ pozice + (k_protest + k_typ) * sexism,
+                     data = analyza_bez93)
+interactions::johnson_neyman(model_jn_bez93, pred = k_protest, modx = sexism,
+                             plot = FALSE)
+```
+
+S robustními chybami (argument `vmat`) je efekt protestu významný jen **uvnitř** rozmezí 5,27 až 6,35; nad ním je odhad větší, ale kvůli malému počtu žen s tak vysokými hodnotami příliš nejistý. Bez účastnice 93 je efekt významný **mimo** interval 3,94 až 5,21: kladný nad 5,21 a záporný pod 3,94. U žen s nízkým vnímaným sexismem by tedy protest sympatie dokonce snižoval, jak předpokládali autoři studie.
+
+Která varianta je „správná“? Žádnou nelze prohlásit za jedinou pravdivou. Hlavní analýza se všemi osobami a klasickými chybami je ta, kterou jsme určili předem. Robustní chyby jsou vhodnější s ohledem na nestejné rozptyly. Varianta bez účastnice 93 ukazuje, co by platilo, kdyby toto pozorování do dat nepatřilo. Poctivý závěr je, že data jsou s hypotézou moderace v souladu, ale doklad je křehký.
+
+### Multikolinearita a centrování {#sec-moderace-vif}
+
+Zbývá mýtus, se kterým se u moderace setkáte často: prediktory prý *musíme* centrovat, aby model netrpěl multikolinearitou. Podívejme se na VIF (*variance inflation factor*; devátá lekce, oddíl [-@sec-regrese-vif]) v modelu s původním a s centrovaným vnímaným sexismem:
+
+```{r}
+#| label: l12-vif
+car::vif(model_jn)
+car::vif(model_moderace)
+```
+
+Protože je v modelu faktor s více úrovněmi, vypisuje `car::vif()` zobecněnou míru GVIF; čteme první sloupec. Funkce také vypíše zprávu, že model obsahuje interakce, a navrhne volbu `type = 'predictor'`; pro naši ukázku ji nepotřebujeme.
+
+S původním vnímaným sexismem mají kontrasty i jejich součiny VIF kolem 41, což by podle běžných pravidel znamenalo vážný problém. Po centrování jsou všechny hodnoty blízko 1. Přitom víme, že jde o **tentýž model**: stejné predikce, stejné *R*^2^ a stejné koeficienty interakce se stejnými směrodatnými chybami (oddíl [-@sec-moderace-centrovani]).
+
+Vysvětlení je prosté. Součin `k_protest × sexism` je s kontrastem `k_protest` silně korelovaný, protože vnímaný sexismus je vždy kladné číslo kolem 5: součin je tedy přibližně pětinásobkem kontrastu. Tato korelace je důsledkem toho, kde má moderátor nulu, a nenese žádnou informaci o datech. Proto se jí říká **nepodstatná multikolinearita** (*nonessential multicollinearity*; Cohen et al., 2003). Centrování ji odstraní, ale model tím nezlepší ani nezhorší ([Dalal & Zickar, 2012](https://doi.org/10.1177/1094428111430540)).
+
+Centrujeme tedy proto, aby byly koeficienty nižšího řádu interpretovatelné, ne kvůli VIF. U modelu s interakcí nemá smysl posuzovat VIF součinů a jejich složek podle pravidel pro běžné prediktory.
+
+### Cvičení 7: Bootstrapový interval pro moderaci {.exercise}
+
+Další způsob, jak získat interval spolehlivosti bez předpokladu shodného rozptylu a normality, je bootstrap z deváté lekce (oddíl [-@sec-regrese-bootstrap]). Funkcí `car::Boot()` s 5000 opakováními spočítejte percentilové intervaly koeficientů modelu `model_moderace`; před výpočtem nastavte `set.seed(2026)`. Co vychází pro koeficient `k_protest:sexism_c` a se kterou variantou z tabulky citlivosti se výsledek shoduje?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-bootstrap
+set.seed(2026)
+bootstrap_moderace <- car::Boot(model_moderace, R = 5000)
+confint(bootstrap_moderace, type = "perc")
+```
+
+Bootstrapový 95% interval koeficientu `k_protest:sexism_c` sahá přibližně od −0,11 do 1,29. Je širší než klasický interval \[0,07; 1,00\], zahrnuje nulu a je podobný intervalu s robustními chybami HC3 \[−0,22; 1,30\]. Dva postupy, které nepředpokládají shodný rozptyl reziduí, tedy vedou ke stejnému závěru: moderace je odhadnuta ve směru hypotézy, ale s nejistotou, která nulový efekt nevylučuje.
+
+Bootstrap je zde citlivý i na vlivné pozorování. V některých bootstrapových výběrech se účastnice 93 neobjeví vůbec a v jiných vícekrát, a odhad interakce se podle toho mění. I proto je interval tak široký.
+:::
+
+## Zápis výsledků a závěr {#sec-moderace-zaver}
+
+Ve zprávě o moderaci uvádíme, jak byly proměnné kódovány a centrovány, koeficient interakce s intervalem spolehlivosti, podmíněné efekty v jednotkách závislé proměnné a výsledky kontrol, které závěr ovlivňují. Vzorový zápis v češtině podle stylu APA:
+
+> **Analýza.** Ze 130 účastnic jsme vyřadili jednu s neplatným kódem experimentální skupiny (*n* = 129). Sympatie k právničce jsme modelovali lineární regresí. Experimentální skupinu reprezentovaly dva plánované kontrasty: protest oproti jeho absenci (kódy −2/3, 1/3, 1/3) a kolektivní oproti individuálnímu protestu (0, −1/2, 1/2). Vnímaný sexismus jsme centrovali průměrem (*M* = 5,11; *SD* = 0,82) a do modelu zařadili jeho součiny s oběma kontrasty; pozice ve firmě byla kontrolní proměnnou. Podmíněné efekty jsme odhadli pro průměrný vnímaný sexismus a pro hodnoty o jednu směrodatnou odchylku nižší a vyšší, oblast významnosti Johnsonovou–Neymanovou metodou. Protože se rozptyl reziduí mezi skupinami lišil a jedno pozorování mělo výrazný vliv (Cookova vzdálenost 0,31), uvádíme také výsledky se směrodatnými chybami HC3 a po vyřazení tohoto pozorování.
+>
+> **Výsledky.** Model vysvětlil 20,9 % variability sympatií. U žen s průměrným vnímaným sexismem byla protestující právnička sympatičtější o 0,39 bodu (95% CI \[−0,004; 0,78\]), *t*(121) = 1,96, *p* = 0,052. Efekt protestu rostl s vnímaným sexismem, *b* = 0,54, 95% CI \[0,07; 1,00\], *t*(121) = 2,30, *p* = 0,023; společný test obou interakčních členů nebyl statisticky významný, *F*(2, 121) = 2,66, *p* = 0,074, Δ*R*^2^ = 0,035. Při vnímaném sexismu o směrodatnou odchylku pod průměrem jsme rozdíl v sympatiích k protestující a neprotestující právničce nezjistili (−0,05, 95% CI \[−0,58; 0,47\]), o směrodatnou odchylku nad průměrem byla protestující právnička sympatičtější o 0,83 bodu (95% CI \[0,26; 1,40\]). Efekt protestu byl statisticky významný pro vnímaný sexismus vyšší než 5,11 (52 % účastnic). Mezi kolektivním a individuálním protestem jsme nezjistili rozdíl při průměrném vnímaném sexismu (−0,07, 95% CI \[−0,50; 0,36\]) ani v tom, jak se sympatie s vnímaným sexismem měnily (0,02, 95% CI \[−0,50; 0,53\]). Se směrodatnými chybami HC3 byl odhad moderace méně přesný (95% CI \[−0,22; 1,30\], *p* = 0,165); po vyřazení vlivného pozorování naopak vzrostl na 0,80 (95% CI \[0,34; 1,26\], *p* \< 0,001).
+
+**Závěr** odpovídá na výzkumné otázky, uvádí velikost efektů a omezení:
+
+> Protest proti diskriminaci právničce v očích účastnic neuškodil. U žen s průměrným vnímaným sexismem byla protestující právnička sympatičtější asi o 0,4 bodu sedmibodové škály, i když tento rozdíl nebyl odhadnut přesně. Výsledky jsou v souladu s hypotézou, že efekt protestu závisí na vnímaném sexismu: u žen, které diskriminaci vnímají jako velmi rozšířenou, zvyšoval protest sympatie téměř o bod, kdežto u žen s podprůměrným vnímaným sexismem jsme žádný efekt nezjistili. Doklad moderace je ale křehký. Opírá se o klasické směrodatné chyby, ačkoli hodnocení neprotestující právničky bylo výrazně variabilnější než hodnocení protestující; s robustními chybami interval spolehlivosti zahrnoval i nulovou moderaci. Odhad navíc silně závisel na jediné účastnici. Mezi individuálním a kolektivním protestem jsme rozdíl nenašli. Kauzálně lze interpretovat jen efekt protestu, který byl přidělen náhodně; vnímaný sexismus byl pouze změřen a ženy s jeho různou úrovní se mohou lišit i jinak. Sympatie byly celkově vysoké, takže prostor pro jejich zvýšení omezoval strop škály. Data byla pro výuku upravena a výsledky nelze považovat za zjištění o reakcích na protest proti diskriminaci.
+
+Závěr neopakuje celý výstup. Říká, co data ukazují, s jakou jistotou a na čem tato jistota závisí. U moderace je to zvlášť důležité: odhady interakcí bývají méně přesné než odhady hlavních efektů, a o to větší pozornost si zaslouží kontrola předpokladů.
+
+## Druhá analýza: dva spojité prediktory {#sec-moderace-hry}
+
+V hlavní analýze byl prediktor kategoriální a moderátor spojitý. Stejně často jsou spojité obě proměnné. Model se zapisuje stejně, jen je třeba věnovat víc pozornosti tomu, jak interakci zobrazit a zda platí předpoklad, který byl dosud skrytý: že se efekt s moderátorem mění **rovnoměrně**.
+
+### Data a otázka {#sec-moderace-hry-data}
+
+Soubor `videohry.rds` obsahuje **fiktivní data** vytvořená pro výuku; pocházejí z učebnice Andyho Fielda (2026). Představují 442 mladých lidí, u nichž výzkumnice zjišťovala tři údaje:
+
+::: table-responsive
+| Proměnná | Význam |
+|:-----------------------------------|:-----------------------------------|
+| `id` | Pořadové číslo osoby. |
+| `agresivita` | Míra agresivního chování; škála od 0 (žádná agrese) do 100 (extrémní agrese). |
+| `videohry` | Počet hodin týdně strávených hraním videoher. |
+| `bezcitnost` | Rysy bezcitnosti a nedostatku emocí (anglicky *callous-unemotional traits*), například chybějící pocit viny a empatie; škála od 0 do 72. |
+
+: Proměnné v souboru `videohry.rds` {#tbl-moderace-hry-promenne}
+:::
+
+Ptáme se, zda hraní videoher souvisí s agresivitou a zda tato souvislost závisí na rysech bezcitnosti. **Hlavním prediktorem** je hraní videoher, **moderátorem** bezcitnost. Žádná proměnná nebyla manipulována, jde o průřezová data. I kdyby byla skutečná, nedovolila by tvrdit, že hraní agresivitu způsobuje: agresivnější lidé mohou hry vyhledávat a obojí může mít společné příčiny.
+
+```{r}
+#| label: l12-hry-nacteni
+hraci <- read_rds("data/clean/videohry.rds")
+glimpse(hraci)
+
+hraci |>
+  summarise(across(c(agresivita, videohry, bezcitnost),
+                   list(M = mean, SD = sd, min = min, max = max,
+                        chybi = ~ sum(is.na(.x))))) |>
+  pivot_longer(everything(),
+               names_to = c("promenna", ".value"),
+               names_sep = "_")
+
+hraci |>
+  select(agresivita, videohry, bezcitnost) |>
+  rstatix::cor_mat()
+```
+
+Tabulka má 442 řádků a žádná hodnota nechybí (sloupec `chybi`). Hraní videoher se pohybuje od 1 do 38 hodin týdně (*M* = 21,8), bezcitnost od 0 do 43 (*M* = 18,6) a agresivita od 9 do 82 (*M* = 40,1); všechny hodnoty leží v možném rozsahu škál. Agresivita souvisí hlavně s bezcitností (*r* = 0,59), s hraním videoher jen slabě (*r* = 0,13). Oba prediktory spolu téměř nesouvisejí (*r* = 0,05).
+
+### Model s interakcí {#sec-moderace-hry-model}
+
+U dvou spojitých prediktorů centrujeme oba. Koeficient každého z nich se totiž v modelu s interakcí vztahuje k nulové hodnotě toho druhého a nula hodin hraní ani nulová bezcitnost nejsou hodnoty, ke kterým bychom chtěli výsledky vztahovat:
+
+```{r}
+#| label: l12-hry-model
+hraci <- hraci |>
+  mutate(videohry_c = videohry - mean(videohry),
+         bezcitnost_c = bezcitnost - mean(bezcitnost))
+
+model_hry_aditivni <- lm(agresivita ~ videohry_c + bezcitnost_c, data = hraci)
+model_hry <- lm(agresivita ~ videohry_c * bezcitnost_c, data = hraci)
+
+tidy(model_hry, conf.int = TRUE)
+
+anova(model_hry_aditivni, model_hry)
+
+bind_rows(
+  "bez interakce" = glance(model_hry_aditivni),
+  "s interakcí" = glance(model_hry),
+  .id = "model"
+) |>
+  select(model, r.squared, adj.r.squared, sigma, df.residual)
+```
+
+-   **`videohry_c` = 0,17** (95% CI \[0,04; 0,30\]). U osoby s průměrnou bezcitností je každá hodina hraní týdně navíc spojena s agresivitou vyšší o 0,17 bodu.
+-   **`bezcitnost_c` = 0,76** (95% CI \[0,66; 0,86\]). U osoby s průměrným počtem hodin hraní je každý bod bezcitnosti spojen s agresivitou vyšší o 0,76 bodu.
+-   **`videohry_c:bezcitnost_c` = 0,027** (95% CI \[0,013; 0,041\]). S každým bodem bezcitnosti se směrnice hraní videoher zvětšuje o 0,027. Samotné číslo je malé, protože se vztahuje k jedinému bodu na škále s rozpětím přes 40 bodů; na rozpětí deseti bodů bezcitnosti jde o změnu směrnice o 0,27, tedy větší, než je sama směrnice při průměrné bezcitnosti.
+-   Interakce zvyšuje *R*^2^ z 0,356 na 0,377 a je statisticky významná, *F*(1, 438) = 15,03, *p* \< 0,001. Protože ji tvoří jediný součin, je tento test shodný s *t*-testem koeficientu.
+
+Velikost koeficientu součinu sama o síle moderace mnoho neříká, protože závisí na jednotkách obou proměnných. Srozumitelnější jsou podmíněné směrnice, tedy směrnice prediktoru při zvolených hodnotách moderátoru.
+
+### Podmíněné směrnice a Johnsonův–Neymanův interval {#sec-moderace-hry-smernice}
+
+Stejně jako v hlavní analýze použijeme pro emmeans zápis téhož modelu v původních jednotkách. Funkce `emtrends()` spočítá směrnici hraní videoher pro zvolené hodnoty moderátoru:
+
+```{r}
+#| label: l12-hry-smernice
+model_hry_puvodni <- lm(agresivita ~ videohry * bezcitnost, data = hraci)
+
+hodnoty_bezcitnosti <- mean(hraci$bezcitnost) + c(-1, 0, 1) * sd(hraci$bezcitnost)
+hodnoty_bezcitnosti
+
+emtrends(model_hry_puvodni, ~ bezcitnost, var = "videohry",
+         at = list(bezcitnost = hodnoty_bezcitnosti)) |>
+  summary(infer = TRUE)
+```
+
+Při nízké bezcitnosti (9,0) je směrnice hraní videoher blízká nule (−0,09, 95% CI \[−0,29; 0,10\]). Při průměrné (18,6) je směrnice 0,17 a při vysoké (28,2) je 0,43 (95% CI \[0,25; 0,61\]): deset hodin hraní týdně navíc odpovídá agresivitě vyšší o více než čtyři body.
+
+```{r}
+#| label: l12-hry-jn
+jn_hry <- interactions::johnson_neyman(model_hry_puvodni, pred = videohry,
+                                       modx = bezcitnost, plot = FALSE)
+jn_hry
+
+hraci |>
+  summarise(pod_dolni = sum(bezcitnost < jn_hry$bounds[["Lower"]]),
+            nad_horni = sum(bezcitnost > jn_hry$bounds[["Higher"]]))
+```
+
+Tentokrát leží obě hranice v pozorovaném rozsahu. Směrnice hraní videoher je statisticky významná mimo interval 2,48 až 17,38: **kladná** nad hodnotou 17,38, což se týká 226 osob, a **záporná** pod hodnotou 2,48, což se týká 7 osob. Druhý výsledek je zvláštní. Model tvrdí, že u lidí s téměř nulovou bezcitností jde více hraní ruku v ruce s nižší agresivitou. Než takový závěr přijmeme, podíváme se, zda jej podporují data, nebo zda jej vytvořil model.
+
+### Graf po skupinách moderátoru {#sec-moderace-hry-kvintily}
+
+Nejjednodušší způsob, jak zobrazit interakci dvou spojitých proměnných, je rozdělit moderátor do několika skupin a nakreslit vztah prediktoru a závislé proměnné v každé z nich. Funkce `cut_number()` z ggplot2 rozdělí hodnoty do zadaného počtu skupin s přibližně stejným počtem osob; při pěti skupinách jsou hranicemi kvintily:
+
+```{r}
+#| label: l12-hry-skupiny
+hraci |>
+  mutate(skupina_bezcitnosti = cut_number(bezcitnost, n = 5)) |>
+  summarise(n = n(), min = min(bezcitnost), max = max(bezcitnost),
+            .by = skupina_bezcitnosti) |>
+  arrange(skupina_bezcitnosti)
+```
+
+Automatické názvy skupin jsou intervaly: `(9.2,15]` znamená „více než 9,2 a nejvýše 15“. Protože bezcitnost nabývá jen celých čísel, patří do této skupiny hodnoty 10 až 15, jak ukazují sloupce `min` a `max`. Skupiny mají 79 až 104 osob. Vytvoříme je znovu, tentokrát se srozumitelnými názvy v argumentu `labels`, a uložíme do dat:
+
+```{r}
+#| label: fig-moderace-hry-kvintily
+#| fig-cap: "Agresivita podle hraní videoher v pěti skupinách osob rozdělených podle bezcitnosti (kvintily). Přímka je regresní přímka odhadnutá zvlášť v každé skupině, šedý pás její 95% interval spolehlivosti."
+#| fig-alt: "Pět bodových grafů vedle sebe, nadepsaných rozmezím bezcitnosti 0–9, 10–15, 16–21, 22–28 a 29–43. V prvních třech panelech je regresní přímka téměř vodorovná ve výšce přibližně 30, 35 a 41 bodů agresivity. Ve čtvrtém a pátém panelu přímka zřetelně stoupá, zhruba z 38 na 55 a z 38 na 60 bodů."
+#| fig-width: 9
+#| fig-height: 3.8
+hraci <- hraci |>
+  mutate(skupina_bezcitnosti = cut_number(
+    bezcitnost, n = 5,
+    labels = c("0–9", "10–15", "16–21", "22–28", "29–43")
+  ))
+
+ggplot(hraci, aes(x = videohry, y = agresivita)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  facet_wrap(~ skupina_bezcitnosti, nrow = 1) +
+  labs(x = "Hraní videoher (hodiny týdně)",
+       y = "Agresivita")
+```
+
+@fig-moderace-hry-kvintily ukazuje dvě věci. Přímky leží v každém dalším panelu výš, což odpovídá silné souvislosti bezcitnosti s agresivitou. A sklon přímek se mění: v prvních třech skupinách jsou téměř vodorovné, ve dvou skupinách s nejvyšší bezcitností stoupají. Hraní videoher tedy s agresivitou souvisí jen u osob s vyšší bezcitností.
+
+Rozdělení spojité proměnné do skupin se hodí pro **zobrazení** a kontrolu modelu. Jako náhrada spojitého moderátoru v samotné analýze se obecně nedoporučuje: ztrácí informaci a výsledek závisí na tom, kde hranice skupin leží.
+
+### Nepovinně: interakce ve třech rozměrech {#sec-moderace-hry-3d}
+
+Model se dvěma spojitými prediktory předpovídá agresivitu pro každou kombinaci hodin hraní a bezcitnosti. Tyto predikce tvoří plochu nad rovinou obou prediktorů a balíček plotly ji umí nakreslit jako interaktivní graf, kterým lze otáčet myší.
+
+Plocha se zadává jako matice: řádky odpovídají hodnotám na ose *y*, sloupce hodnotám na ose *x*. Připravíme proto mřížku kombinací obou prediktorů funkcí `expand_grid()`, pro každou kombinaci spočítáme predikci a hodnoty uspořádáme do matice:
+
+```{r}
+#| label: fig-moderace-hry-3d
+#| fig-cap: "Interaktivní trojrozměrný graf: body jsou jednotlivé osoby, plocha predikce modelu s interakcí hraní videoher a bezcitnosti. Grafem lze otáčet tažením myši."
+#| fig-alt: "Trojrozměrný graf s osami hraní videoher, bezcitnost a agresivita. Mrakem bodů jednotlivých osob prochází zkroucená plocha predikcí: u nejnižší bezcitnosti s rostoucím hraním klesá z 33 na 20 bodů agresivity, u nejvyšší bezcitnosti stoupá ze 41 na 72 bodů."
+osa_videohry <- seq(min(hraci$videohry), max(hraci$videohry), length.out = 25)
+osa_bezcitnost <- seq(min(hraci$bezcitnost), max(hraci$bezcitnost), length.out = 25)
+
+mrizka <- expand_grid(bezcitnost = osa_bezcitnost, videohry = osa_videohry)
+mrizka <- mrizka |>
+  mutate(predikce = predict(model_hry_puvodni, newdata = mrizka))
+
+plocha <- matrix(mrizka$predikce, nrow = length(osa_bezcitnost), byrow = TRUE)
+
+plotly::plot_ly() |>
+  plotly::add_markers(data = hraci,
+                      x = ~videohry, y = ~bezcitnost, z = ~agresivita,
+                      marker = list(size = 2.5, color = "black", opacity = 0.5)) |>
+  plotly::add_surface(x = osa_videohry, y = osa_bezcitnost, z = plocha,
+                      opacity = 0.7, showscale = FALSE) |>
+  plotly::layout(
+    scene = list(xaxis = list(title = "Videohry (h týdně)", nticks = 5),
+                 yaxis = list(title = "Bezcitnost", nticks = 5),
+                 zaxis = list(title = "Agresivita"),
+                 camera = list(eye = list(x = -2.3, y = -2.3, z = 1.1))),
+    showlegend = FALSE
+  ) |>
+  plotly::config(displaylogo = FALSE, scrollZoom = FALSE)
+```
+
+`expand_grid()` vytvoří všechny kombinace zadaných hodnot, zde 25 × 25 = 625 řádků, a první proměnnou mění nejpomaleji. Funkce `matrix()` s `byrow = TRUE` plní matici po řádcích, takže každý řádek matice odpovídá jedné hodnotě bezcitnosti. Vlnovka v zápisu `x = ~videohry` říká, že jde o sloupec tabulky zadané v `data`. `plot_ly()` založí prázdný graf, `add_markers()` do něj přidá body, `add_surface()` plochu, `layout()` nastavuje popisky os a výchozí úhel pohledu (`camera`) a `config()` skryje logo a vypne přibližování kolečkem myši, aby graf nezachytával posouvání stránky.
+
+Kdyby model interakci neobsahoval, byla by plocha rovnou nakloněnou deskou: sklon ve směru hraní videoher by byl všude stejný. Interakce desku **zkrucuje**. Na okraji s nejnižší bezcitností plocha se vzrůstajícím hraním klesá (z 33 na 20 bodů agresivity), na okraji s nejvyšší bezcitností prudce stoupá (ze 41 na 72 bodů). Řezy plochou při pevné bezcitnosti jsou přímky, jejichž sklon se plynule mění; to jsou podmíněné směrnice z oddílu [-@sec-moderace-hry-smernice]. Zda plocha vystihuje data stejně dobře ve všech svých rozích, se z trojrozměrného pohledu posuzuje obtížně; k tomu se vrátíme v oddílu [-@sec-moderace-skok].
+
+Trojrozměrný graf je efektní, ale čte se hůř než panely v grafu [-@fig-moderace-hry-kvintily] a v tištěné zprávě jej použít nelze. Hodí se hlavně k tomu, abyste si udělali představu, co model s interakcí dvou spojitých proměnných tvrdí.
+
+## Mění se efekt postupně, nebo skokem? {#sec-moderace-skok}
+
+### Co model předpokládá {#sec-moderace-skok-predpoklad}
+
+Model se součinem předpokládá, že se směrnice prediktoru mění s moderátorem **lineárně**: s každým bodem bezcitnosti o stejných 0,027. Z toho plyne i podivný závěr o záporné směrnici u nejnižší bezcitnosti. Je-li směrnice u vysoké bezcitnosti výrazně kladná a má-li klesat rovnoměrně, musí někde projít nulou a pokračovat do záporných hodnot.
+
+@fig-moderace-hry-kvintily ale naznačuje něco jiného: tři skupiny s téměř nulovou směrnicí a dvě se směrnicí zřetelně kladnou. Porovnáme proto směrnice odhadnuté přímo v pěti skupinách s těmi, které pro stejné skupiny předpovídá model s lineární interakcí. Směrnice ve skupinách získáme z modelu, kde je moderátorem faktor `skupina_bezcitnosti`; pro lineární model dosadíme průměrnou bezcitnost každé skupiny:
+
+```{r}
+#| label: l12-hry-smernice-skupin
+model_skupiny <- lm(agresivita ~ videohry * skupina_bezcitnosti, data = hraci)
+
+smernice_skupiny <- emtrends(model_skupiny, ~ skupina_bezcitnosti,
+                             var = "videohry") |>
+  summary(infer = TRUE) |>
+  as_tibble()
+
+stredy_skupin <- hraci |>
+  summarise(bezcitnost = mean(bezcitnost), .by = skupina_bezcitnosti) |>
+  arrange(skupina_bezcitnosti)
+
+smernice_linearni <- emtrends(model_hry_puvodni, ~ bezcitnost, var = "videohry",
+                              at = list(bezcitnost = stredy_skupin$bezcitnost)) |>
+  summary(infer = TRUE) |>
+  as_tibble() |>
+  mutate(skupina_bezcitnosti = stredy_skupin$skupina_bezcitnosti)
+
+srovnani_smernic <- bind_rows(
+  "odhad ve skupině" = smernice_skupiny,
+  "předpověď lineární interakce" = smernice_linearni,
+  .id = "zdroj"
+) |>
+  select(zdroj, skupina_bezcitnosti, videohry.trend, lower.CL, upper.CL)
+
+srovnani_smernic
+```
+
+```{r}
+#| label: fig-moderace-hry-smernice
+#| fig-cap: "Směrnice hraní videoher v pěti skupinách podle bezcitnosti: odhad přímo ve skupině a hodnota, kterou pro průměrnou bezcitnost skupiny předpovídá model s lineární interakcí. Úsečky jsou 95% intervaly spolehlivosti."
+#| fig-alt: "Graf s pěti skupinami bezcitnosti na vodorovné ose a směrnicí hraní videoher na svislé ose. Odhady přímo ve skupinách jsou v prvních třech skupinách u nuly (0,04, −0,04 a −0,06) a ve dvou nejvyšších skupinách 0,56 a 0,62. Předpovědi lineární interakce rostou rovnoměrně: −0,16, 0,01, 0,17, 0,34 a 0,57. Intervaly odhadů ve skupinách jsou širší než intervaly předpovědí modelu."
+ggplot(srovnani_smernic,
+       aes(x = skupina_bezcitnosti, y = videohry.trend,
+           color = zdroj, shape = zdroj)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_pointrange(aes(ymin = lower.CL, ymax = upper.CL),
+                  position = position_dodge(width = 0.4)) +
+  labs(x = "Skupina podle bezcitnosti",
+       y = "Směrnice hraní videoher",
+       color = NULL, shape = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Lineární model předpovídá směrnice, které rostou přibližně rovnoměrně: −0,16, 0,01, 0,17, 0,34 a 0,57. Odhady přímo ve skupinách vypadají jinak: 0,04, −0,04 a −0,06 v prvních třech skupinách a potom 0,56 a 0,62. Místo rovnoměrného růstu vidíme **skok** mezi třetí a čtvrtou skupinou, tedy kolem hodnoty bezcitnosti 21.
+
+Nejvíc se oba pohledy rozcházejí na okrajích. V nejnižší skupině model předpovídá zápornou směrnici, kdežto odhad přímo ve skupině je blízký nule (0,04; interval od −0,28 do 0,37). Záporná oblast z Johnsonova–Neymanova intervalu je tedy nejspíš **artefakt**: vznikla tím, že model protáhl přímku změny směrnic až tam, kde už neplatí.
+
+Je ale třeba vidět i nejistotu. Intervaly odhadů ve skupinách jsou široké, každý vychází jen z 80 až 100 osob, a předpovědi lineárního modelu leží uvnitř všech pěti. Graf skok naznačuje, nedokazuje jej.
+
+### Prahový model {#sec-moderace-prah}
+
+Představu skoku lze zapsat jako model. Místo spojité bezcitnosti bude směrnici hraní videoher moderovat indikátor, zda je bezcitnost **nad prahem**. Práh položíme na hodnotu 21, tedy mezi třetí a čtvrtou skupinu. Spojitou bezcitnost v modelu ponecháme jako prediktor, protože s agresivitou souvisí v celém svém rozsahu:
+
+```{r}
+#| label: l12-hry-prah
+hraci <- hraci |>
+  mutate(vysoka_bezcitnost = if_else(bezcitnost > 21, 1, 0))
+
+hraci |> count(vysoka_bezcitnost)
+
+model_prah <- lm(agresivita ~ videohry_c * vysoka_bezcitnost + bezcitnost_c,
+                 data = hraci)
+tidy(model_prah, conf.int = TRUE)
+```
+
+-   **`videohry_c` = −0,05** (95% CI \[−0,22; 0,12\]) je směrnice hraní videoher u 281 osob s bezcitností nejvýše 21. Je prakticky nulová.
+-   **`videohry_c:vysoka_bezcitnost` = 0,62** (95% CI \[0,34; 0,89\]) říká, o kolik je směrnice vyšší u 161 osob nad prahem. Vychází tam −0,05 + 0,62 = 0,57 bodu agresivity na každou hodinu hraní týdně.
+-   **`vysoka_bezcitnost` = 0,63** s intervalem od −2,91 do 4,16 by znamenal skok v úrovni agresivity na prahu u osoby s průměrným počtem hodin hraní; žádný takový skok data neukazují. Koeficient v modelu přesto necháváme: součin má být v modelu vždy spolu s oběma proměnnými, ze kterých vznikl, jinak by jeho význam závisel na tom, kde má prediktor nulu.
+
+Který model popisuje data lépe? Lineární a prahový model nejsou vnořené, nelze je tedy srovnat přímo funkcí `anova()`. Můžeme ale odhadnout model, který obsahuje **obě** interakce, a ptát se, co každá z nich přidává k té druhé:
+
+```{r}
+#| label: l12-hry-srovnani
+model_oba <- lm(agresivita ~ videohry_c * bezcitnost_c +
+                  videohry_c * vysoka_bezcitnost,
+                data = hraci)
+
+anova(model_prah, model_oba)
+anova(model_hry, model_oba)
+
+bind_rows(
+  "lineární interakce" = glance(model_hry),
+  "prahový model" = glance(model_prah),
+  "obě interakce" = glance(model_oba),
+  .id = "model"
+) |>
+  select(model, r.squared, adj.r.squared, sigma, df.residual)
+```
+
+-   Přidat lineární interakci k prahovému modelu nepřináší nic: *F*(1, 436) = 0,05, *p* = 0,83. Jakmile model zná práh, plynulá změna směrnice už nic nevysvětluje.
+-   Přidat prahové členy k lineárnímu modelu pomáhá jen náznakem: *F*(2, 436) = 2,31, *p* = 0,10.
+-   *R*^2^ prahového modelu (0,384) je o něco vyšší než *R*^2^ modelu s lineární interakcí (0,377), rozdíl je ale malý.
+
+Prahový model tedy popisuje data přinejmenším stejně dobře jako lineární a lépe odpovídá tomu, co ukazují skupiny. Jednoznačně mezi nimi data nerozhodnou.
+
+### Co s tím {#sec-moderace-skok-zaver}
+
+Z příkladu plyne několik doporučení pro každou analýzu moderace se spojitým moderátorem:
+
+-   **Zkontrolujte tvar interakce.** Model se součinem je předpoklad, ne zjištění. Nakreslete vztah po skupinách moderátoru a porovnejte směrnice ve skupinách s předpovědí modelu, jak jsme to udělali výše. Tento postup doporučují Hainmueller et al. ([2019](https://doi.org/10.1017/pan.2018.46)), kteří při opakování analýz z publikovaných politologických studií zjistili, že předpoklad lineární změny efektu často neplatí.
+-   **Nevěřte okrajům.** Podmíněné efekty a Johnsonovy–Neymanovy hranice u krajních hodnot moderátoru stojí nejvíc na předpokladu linearity a nejméně na datech.
+-   **Práh nalezený v datech je hypotéza, ne výsledek.** Hodnotu 21 jsme zvolili poté, co jsme viděli graf. Intervaly a *p*-hodnoty prahového modelu s tím nepočítají a jsou příliš optimistické. Cvičení 8 navíc ukáže, že jiné prahy popisují data podobně dobře. Takové zjištění je třeba označit za explorační a ověřit na nových datech.
+-   **Práh daný předem je v pořádku.** Pokud teorie nebo praxe určuje hranici, například klinický skór, od kterého se rysy považují za významné, lze prahový model naplánovat a testovat stejně jako každý jiný.
+-   Existují i pružnější modely, které tvar interakce odhadují z dat bez předem daného tvaru. Přesahují rámec tohoto kurzu, ale stojí za to vědět, že volba není jen mezi přímkou a skokem.
+
+Připomeňme, že tato data jsou fiktivní. O skutečném vztahu videoher a agresivity neříkají nic a slouží jen k ukázce postupu.
+
+### Cvičení 8: Jiný práh {.exercise}
+
+Odhadněte prahový model ještě dvakrát, s prahem 18 a s prahem 25, a porovnejte *R*^2^ všech tří prahových modelů. Co z výsledku plyne pro tvrzení „efekt hraní videoher se objevuje od hodnoty bezcitnosti 21“? Proč by nebylo správné vybrat práh s nejvyšším *R*^2^ a uvést jej jako výsledek?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-prahy
+hraci_prahy <- hraci |>
+  mutate(nad_18 = if_else(bezcitnost > 18, 1, 0),
+         nad_25 = if_else(bezcitnost > 25, 1, 0))
+
+model_prah_18 <- lm(agresivita ~ videohry_c * nad_18 + bezcitnost_c,
+                    data = hraci_prahy)
+model_prah_25 <- lm(agresivita ~ videohry_c * nad_25 + bezcitnost_c,
+                    data = hraci_prahy)
+
+bind_rows(
+  "práh 18" = glance(model_prah_18),
+  "práh 21" = glance(model_prah),
+  "práh 25" = glance(model_prah_25),
+  .id = "model"
+) |>
+  select(model, r.squared, adj.r.squared)
+
+tidy(model_prah_18) |> filter(str_detect(term, ":"))
+tidy(model_prah_25) |> filter(str_detect(term, ":"))
+```
+
+Poslední dva řádky kódu vyberou z tabulky koeficientů jen řádky interakcí: `str_detect(term, ":")` vrací `TRUE` tam, kde název koeficientu obsahuje dvojtečku. Všechny tři modely vysvětlují prakticky stejný podíl variability: *R*^2^ je 0,386 pro práh 18, 0,384 pro práh 21 a 0,387 pro práh 25. Rozdíl směrnic pod prahem a nad ním je ve všech případech podobný (0,59, 0,62 a 0,68). Data tedy říkají, že někde mezi hodnotami přibližně 18 a 25 se směrnice hraní videoher mění, ale neurčují kde. Tvrzení o hodnotě 21 je přesnější, než data dovolují.
+
+Vybrat práh s nejvyšším *R*^2^ by znamenalo přizpůsobit model náhodným zvláštnostem tohoto vzorku. Rozdíly ve třetím desetinném místě v jiném vzorku nevyjdou stejně a *p*-hodnota takto vybraného modelu nezohledňuje, že jsme zkoušeli více možností. Poctivé je uvést, že směrnice je v dolní části rozsahu bezcitnosti blízká nule a v horní části kladná, že přechod leží někde mezi 18 a 25 a že jde o zjištění vzešlé z prohlížení dat.
+:::
+
+## Závěrečná úloha: přiměřenost reakce {#sec-moderace-samostatne .exercise}
+
+V nové relaci R načtěte `data/raw/Garcia_v5_2026.csv` a zopakujte analýzu moderace s jinou závislou proměnnou: hodnocením, nakolik byla reakce právničky **přiměřená** (`respappr`). Připravte data stejně jako v lekci (chybná hodnota skupiny, faktory, centrování, kontrasty). Odhadněte model s pozicí jako kontrolní proměnnou, otestujte interakci, spočítejte směrnice vnímaného sexismu ve skupinách, efekt protestu při nízkém, průměrném a vysokém vnímaném sexismu a Johnsonův–Neymanův interval. Ověřte, zda závěr o moderaci obstojí s robustními směrodatnými chybami HC3. Výsledky shrňte několika větami a porovnejte je s analýzou sympatií.
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+Následující řešení načítá balíčky i data samo a nepotřebuje objekty z předchozích oddílů.
+
+```{r}
+#| label: l12-reseni-samostatne
+library(tidyverse)
+library(broom)
+library(emmeans)
+
+reakce <- read_csv("data/raw/Garcia_v5_2026.csv",
+                   locale = locale(decimal_mark = ",")) |>
+  mutate(
+    protest = na_if(protest, 22),
+    skupina = factor(protest, levels = 0:2,
+                     labels = c("bez protestu",
+                                "individuální protest",
+                                "kolektivní protest")),
+    pozice = factor(level, levels = 1:3,
+                    labels = c("juniorní",
+                               "střední management",
+                               "vrcholový management"))
+  ) |>
+  drop_na(skupina) |>
+  mutate(
+    sexism_c = sexism - mean(sexism),
+    k_protest = case_when(
+      skupina == "bez protestu" ~ -2/3,
+      skupina == "individuální protest" ~ 1/3,
+      skupina == "kolektivní protest" ~ 1/3
+    ),
+    k_typ = case_when(
+      skupina == "bez protestu" ~ 0,
+      skupina == "individuální protest" ~ -1/2,
+      skupina == "kolektivní protest" ~ 1/2
+    )
+  )
+
+reakce |>
+  summarise(n = n(), M = mean(respappr), SD = sd(respappr), .by = skupina) |>
+  arrange(skupina)
+
+model_r_aditivni <- lm(respappr ~ pozice + k_protest + k_typ + sexism_c,
+                       data = reakce)
+model_r <- lm(respappr ~ pozice + (k_protest + k_typ) * sexism_c,
+              data = reakce)
+
+tidy(model_r, conf.int = TRUE)
+anova(model_r_aditivni, model_r)
+glance(model_r) |> select(r.squared, adj.r.squared, df.residual)
+
+kontrasty_r <- list(
+  "protest - bez protestu" = c(-1, 1/2, 1/2),
+  "kolektivní - individuální" = c(0, -1, 1)
+)
+
+model_r_faktor <- lm(respappr ~ pozice + skupina * sexism, data = reakce)
+
+smernice_r <- emtrends(model_r_faktor, ~ skupina, var = "sexism")
+summary(smernice_r, infer = TRUE)
+
+hodnoty_r <- mean(reakce$sexism) + c(-1, 0, 1) * sd(reakce$sexism)
+emmeans(model_r_faktor, ~ skupina | sexism, at = list(sexism = hodnoty_r)) |>
+  contrast(method = kontrasty_r["protest - bez protestu"], infer = TRUE)
+
+model_r_jn <- lm(respappr ~ pozice + (k_protest + k_typ) * sexism,
+                 data = reakce)
+interactions::johnson_neyman(model_r_jn, pred = k_protest, modx = sexism,
+                             plot = FALSE)
+
+augment(model_r, data = reakce) |>
+  summarise(SD_rezidui = sd(.resid), .by = skupina) |>
+  arrange(skupina)
+
+emtrends(model_r_faktor, ~ skupina, var = "sexism",
+         vcov. = sandwich::vcovHC(model_r_faktor, type = "HC3")) |>
+  contrast(method = kontrasty_r, infer = TRUE)
+```
+
+Po vyřazení účastnice s neplatnou skupinou zůstává 129 osob. Už popisné průměry ukazují velký rozdíl: reakci neprotestující právničky hodnotily účastnice jako méně přiměřenou (*M* = 3,87) než individuální (5,15) a kolektivní protest (5,48).
+
+Model vysvětluje 47,3 % variability. U žen s průměrným vnímaným sexismem je protest hodnocen jako přiměřenější o 1,08 bodu (95% CI \[0,68; 1,48\]), což je výrazně silnější efekt než u sympatií (0,39). Rozdíl mezi kolektivním a individuálním protestem (0,27, 95% CI \[−0,17; 0,70\]) není statisticky významný, interval ale připouští i rozdíl 0,7 bodu. Efekt protestu roste s vnímaným sexismem o 0,63 bodu na každý bod škály (95% CI \[0,16; 1,10\], *p* = 0,009) a tentokrát je významný i společný test obou interakčních členů, *F*(2, 121) = 3,87, *p* = 0,024.
+
+Směrnice vnímaného sexismu mají stejný vzorec jako u sympatií: ve skupině bez protestu je záporná (−0,31, 95% CI \[−0,70; 0,08\]), u individuálního protestu kladná (0,44, 95% CI \[0,06; 0,83\]) a u kolektivního rovněž kladná, ale menší a nejistá (0,20, 95% CI \[−0,15; 0,56\]). Protest je hodnocen jako přiměřenější při všech třech hodnotách vnímaného sexismu: o 0,56 bodu při nízkém (95% CI \[0,03; 1,09\]), o 1,08 při průměrném a o 1,60 při vysokém (95% CI \[1,02; 2,18\]). Johnsonův–Neymanův interval tomu odpovídá: efekt je významný pro vnímaný sexismus vyšší než 4,26, tedy téměř v celém rozsahu, kde je většina dat.
+
+Rozptyl reziduí se mezi skupinami liší méně než u sympatií (směrodatné odchylky 1,08, 0,97 a 0,91). S robustními chybami HC3 zůstává moderace statisticky významná, i když těsně: interval rozdílu směrnic je \[0,01; 1,26\], *p* = 0,047.
+
+Závěr: U hodnocení přiměřenosti je obraz stejný jako u sympatií, ale zřetelnější. Protest je považován za přiměřenější reakci než mlčení a tento rozdíl roste s tím, nakolik ženy vnímají diskriminaci jako rozšířenou. Na rozdíl od sympatií je efekt protestu patrný i u žen s podprůměrným vnímaným sexismem a závěr o moderaci obstojí i s robustními směrodatnými chybami. Autoři studie v hodnocení přiměřenosti viděli mechanismus, kterým protest sympatie ovlivňuje; ověření takové úvahy by vyžadovalo analýzu mediace, která je mimo rámec této lekce. I zde platí, že data byla pro výuku upravena.
+:::
+
+## Rozhodnutí a jejich důvody {#sec-moderace-rozhodnuti}
+
+::: {.table-responsive tabindex="0" role="region" aria-label="Rozhodnutí v analýze moderace a jejich důvody"}
+| Rozhodnutí | Důvod |
+|:-----------------------------------|:-----------------------------------|
+| Data jsme načetli s `locale(decimal_mark = ",")`. | Soubor používá desetinnou čárku; bez tohoto nastavení by se hodnoty načetly chybně a bez varování. |
+| Hodnotu `protest = 22` jsme nahradili `NA` a účastnici vyřadili. | Kód neodpovídá žádné skupině a správnou hodnotu nelze z dat určit. |
+| Tabulku `analyza` jsme vytvořili před centrováním. | Průměr použitý k centrování má vycházet ze stejných osob jako model. |
+| Pozice ve firmě je v modelu jako kontrolní proměnná. | Skupiny se v zastoupení pozic liší a pozice souvisí se sympatiemi. |
+| Vnímaný sexismus jsme centrovali průměrem. | Koeficienty skupiny se pak vztahují k průměrnému vnímanému sexismu, ne k hodnotě 0, která na škále neexistuje. |
+| Skupinu reprezentují dva plánované kontrasty. | Odpovídají přímo na výzkumné otázky: protest oproti jeho absenci a rozdíl mezi typy protestu. |
+| Kontrasty mají kódy s rozdílem jedné jednotky a součtem nula. | Koeficient je pak přímo rozdílem průměrů a konstanta se směrnicí moderátoru se vztahují k průměru skupin. |
+| Uvádíme test plánovaného kontrastu i společný test interakce. | Odpovídají na různé otázky a liší se silou; výběr jen jednoho z nich by zkresloval obraz. |
+| Podmíněné efekty počítáme balíčkem emmeans z modelu s faktorem. | Pracuje se skupinami podle názvu a nevyžaduje centrování ani ruční dosazování. |
+| Efekt protestu uvádíme pro průměr a ± 1 směrodatnou odchylku moderátoru a doplňujeme Johnsonovým–Neymanovým intervalem. | Tři body jsou zvyklost a popisují rozložení vzorku; interval ukazuje celý rozsah moderátoru. |
+| Graf oblasti významnosti jsme nakreslili sami z výstupu emmeans. | Má české popisky a ukazuje i rozložení pozorovaných hodnot moderátoru. |
+| Vlivné pozorování jsme z hlavní analýzy nevyřadili. | Hodnoty jsou možné a není důvod považovat je za chybu; jeho vliv ukazuje analýza citlivosti. |
+| Výsledky jsme ověřili robustními směrodatnými chybami HC3. | Rozptyl reziduí se mezi skupinami liší, a klasické směrodatné chyby proto mohou být nesprávné. |
+| VIF součinů nepovažujeme za problém. | Jde o nepodstatnou multikolinearitu danou polohou nuly moderátoru; centrování ji odstraní, aniž změní model. |
+| U dat o videohrách jsme centrovali oba prediktory. | V modelu s interakcí se koeficient každého prediktoru vztahuje k nulové hodnotě druhého. |
+| Bezcitnost jsme rozdělili do pěti skupin jen pro graf a kontrolu modelu. | Skupiny ukážou tvar interakce; jako náhrada spojitého moderátoru v analýze by ztrácely informaci. |
+| Prahový model uvádíme jako explorační. | Práh byl zvolen podle dat a jiné prahy popisují data podobně dobře. |
+:::
+
+## Časté potíže {#sec-moderace-potize}
+
+::: {.table-responsive tabindex="0" role="region" aria-label="Časté potíže při analýze moderace"}
+| Projev | Co ověřit |
+|:-----------------------------------|:-----------------------------------|
+| Škály mají hodnoty jako 487 nebo 55 místo 4,87 a 5,5. | Chybí `locale = locale(decimal_mark = ",")`; `read_csv()` považuje čárku za oddělovač tisíců. |
+| Model má pro skupinu jediný koeficient místo dvou. | Zda je skupina faktor; číselný kód 0, 1, 2 chápe `lm()` jako spojitý prediktor. |
+| Koeficient skupiny je obrovský a má velmi široký interval. | Moderátor není centrovaný; koeficient se vztahuje k hodnotě moderátoru 0. |
+| Koeficient moderátoru má po přidání interakce opačné znaménko. | V modelu s interakcí jde o směrnici v referenční skupině nebo o průměr směrnic, ne o společnou směrnici. |
+| „Hlavní efekt“ vychází jinak s indikátorovými proměnnými a s kontrasty. | Koeficienty odpovídají na různé otázky (tabulka [-@tbl-moderace-zapisy]); predikce modelu jsou stejné. |
+| Centrovaná proměnná má průměr zřetelně odlišný od nuly (ne jen číslo typu `1e-16`). | Průměr byl spočítán z jiných osob, než které vstupují do modelu, například před vyřazením chybějících hodnot. |
+| `contrast()` dává jiné číslo než koeficient modelu s kontrasty. | Zda jsou zadány váhy (−1, 1/2, 1/2), a ne kódy (−2/3, 1/3, 1/3), a zda odpovídají pořadí úrovní faktoru. |
+| `emtrends()` hlásí, že proměnnou nenašla. | Argument `var` se píše v uvozovkách a musí jít o proměnnou z rovnice modelu (`"sexism"`, ne `"sexism_c"`, pokud je v modelu původní proměnná). |
+| `johnson_neyman()` hlásí, že nenašla interakci. | Hlavní prediktor musí být číselná proměnná, ne faktor; použijte kontrast. |
+| Johnsonovy–Neymanovy hranice vycházejí kolem nuly. | Moderátor je v modelu centrovaný; hranice jsou pak odchylky od průměru. |
+| Funkce oznámí, že interval nelze najít. | Efekt prediktoru není statisticky významný při žádné hodnotě moderátoru (interakce pak také významná není); nejde o chybu výpočtu. |
+| Výstup uvádí jednou *OUTSIDE* a jindy *INSIDE*. | Čtěte celou větu: jednou jde o oblast mimo interval, jindy uvnitř něj. |
+| VIF součinů je v desítkách. | Jde o nepodstatnou multikolinearitu; centrování ji odstraní, model je stejný. |
+| Statisticky významný je koeficient interakce, ale společný test ne (nebo naopak). | Testy mají různý počet stupňů volnosti a odpovídají na různé otázky; uveďte oba. |
+| Graf predikcí z emmeans neprochází středem bodů. | Predikce jsou zprůměrované přes úrovně kontrolní proměnné se stejnou vahou. |
+| Trojrozměrná plocha neodpovídá bodům. | Řádky matice musí odpovídat ose *y* a sloupce ose *x*; zkontrolujte pořadí v `expand_grid()` a `byrow = TRUE`. |
+:::
+
+## Co si odnést {#sec-moderace-shrnuti}
+
+Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v regresi se zapisuje jako součin obou proměnných. V modelu s interakcí přestávají být koeficienty jednotlivých prediktorů „hlavními efekty“: každý popisuje situaci, kdy je druhá proměnná v interakci nulová. Centrování spojitých prediktorů proto slouží interpretaci, nikoli odstranění multikolinearity, a nemění predikce, *R*^2^ ani koeficient interakce. Kategoriální prediktor lze do modelu zařadit pomocí indikátorových proměnných nebo plánovaných kontrastů; jde o týž model a kontrasty mají tu výhodu, že jejich koeficienty odpovídají přímo na předem položené otázky a jejich testy mívají větší sílu než souhrnný test. Koeficient interakce sám nestačí: rozložte jej na podmíněné efekty v jednotkách závislé proměnné, tedy na směrnice ve skupinách a na efekt při zvolených hodnotách moderátoru, a ukažte je grafem. Johnsonův–Neymanův interval doplňuje tři obvyklé body pohledem na celý rozsah spojitého moderátoru, jeho hranice ale není prahem v populaci a závisí na velikosti vzorku i na předpokladech modelu. Odhady interakcí bývají nepřesné a citlivé: zkontrolujte rozptyly ve skupinách a vlivná pozorování a ukažte, jak se závěr mění s robustními směrodatnými chybami a bez vlivných pozorování. Model se součinem předpokládá, že se efekt s moderátorem mění lineárně; ověřte to zobrazením po skupinách moderátoru a nevěřte podmíněným efektům na okrajích jeho rozsahu. Vzorce objevené až při prohlížení dat, například práh, uvádějte jako explorační. A konečně: kauzálně lze číst jen efekt proměnné, která byla přidělena náhodně; měřený moderátor říká, u koho je efekt jiný, ne proč.
+
+## Zdroje a další procvičení {#sec-moderace-zdroje}
+
+-   Garcia, D. M., Schmitt, M. T., Branscombe, N. R., & Ellemers, N. (2010). Women's reactions to ingroup members who protest discriminatory treatment: The importance of beliefs about inequality and response appropriateness. *European Journal of Social Psychology, 40*(5), 733–745. <https://doi.org/10.1002/ejsp.644>
+-   Swim, J. K., Aikin, K. J., Hall, W. S., & Hunter, B. A. (1995). Sexism and racism: Old-fashioned and modern prejudices. *Journal of Personality and Social Psychology, 68*(2), 199–214. <https://doi.org/10.1037/0022-3514.68.2.199>
+-   Aiken, L. S., & West, S. G. (1991). *Multiple regression: Testing and interpreting interactions.* Sage. Klasická příručka k interakcím v regresi, centrování a podmíněným směrnicím.
+-   Cohen, J., Cohen, P., West, S. G., & Aiken, L. S. (2003). *Applied multiple regression/correlation analysis for the behavioral sciences* (3. vydání). Lawrence Erlbaum Associates. Kódování kategoriálních prediktorů kontrasty a nepodstatná multikolinearita.
+-   Johnson, P. O., & Neyman, J. (1936). Tests of certain linear hypotheses and their application to some educational problems. *Statistical Research Memoirs, 1*, 57–93.
+-   Bauer, D. J., & Curran, P. J. (2005). Probing interactions in fixed and multilevel regression: Inferential and graphical techniques. *Multivariate Behavioral Research, 40*(3), 373–400. <https://doi.org/10.1207/s15327906mbr4003_5>
+-   Esarey, J., & Sumner, J. L. (2018). Marginal effects in interaction models: Determining and controlling the false positive rate. *Comparative Political Studies, 51*(9), 1144–1176. <https://doi.org/10.1177/0010414017730080>
+-   Hainmueller, J., Mummolo, J., & Xu, Y. (2019). How much should we trust estimates from multiplicative interaction models? Simple tools to improve empirical practice. *Political Analysis, 27*(2), 163–192. <https://doi.org/10.1017/pan.2018.46>
+-   Dalal, D. K., & Zickar, M. J. (2012). Some common myths about centering predictor variables in moderated multiple regression and polynomial regression. *Organizational Research Methods, 15*(3), 339–362. <https://doi.org/10.1177/1094428111430540>
+-   Zeileis, A. (2004). Econometric computing with HC and HAC covariance matrix estimators. *Journal of Statistical Software, 11*(10), 1–17. <https://doi.org/10.18637/jss.v011.i10>
+-   Field, A. P. (2026). *Discovering statistics using R and RStudio* (2. vydání). Sage. Zdroj fiktivních dat o videohrách; data jsou součástí balíčku [discovr](https://github.com/profandyfield/discovr).
+-   Dokumentace balíčků: emmeans [interakce a emtrends](https://rvlenth.github.io/emmeans/articles/interactions.html) a [srovnání a kontrasty](https://rvlenth.github.io/emmeans/articles/comparisons.html); interactions [johnson_neyman](https://interactions.jacob-long.com/reference/johnson_neyman.html) a [úvod k rozboru interakcí](https://interactions.jacob-long.com/articles/interactions.html); sandwich [vcovHC](https://sandwich.r-forge.r-project.org/reference/vcovHC.html); plotly [trojrozměrné plochy v R](https://plotly.com/r/3d-surface-plots/); ggplot2 [cut_number](https://ggplot2.tidyverse.org/reference/cut_interval.html); dplyr [na_if](https://dplyr.tidyverse.org/reference/na_if.html) a [case_when](https://dplyr.tidyverse.org/reference/case_when.html); tidyr [expand_grid](https://tidyr.tidyverse.org/reference/expand_grid.html); readr [locale](https://readr.tidyverse.org/reference/locale.html).
+-   Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. *R for Data Science* (2. vydání): [Data import](https://r4ds.hadley.nz/data-import.html) a [Facets](https://r4ds.hadley.nz/layers.html#facets). Kniha moderaci neprobírá; všechna cvičení této lekce jsou vlastními úlohami.
