@@ -173,11 +173,14 @@ bezcitnosti a nedostatku emocí). Chybějící hodnoty nemá. Sloupce dopočíta
 do RDS neukládají; lekce si odvozené proměnné vytváří sama. SHA-256 souboru:
 `200709bcbd8642b6f0fb276bbd8103aae9330320f93b964e1010e0ef51d7208b`.
 
-Data o videohrách jsou fiktivní. Podle vyučujícího pocházejí z výukových materiálů A. Fielda;
-jeho balíček [discovr](https://github.com/profandyfield/discovr) uvádí datovou sadu
-`video_games` na stejné téma jako „fictitious data“ a má licenci GPL-3 (shoda hodnot
-s balíčkem ověřena nebyla). Výslovné podmínky pro samotná data dohledány nebyly; zveřejnění
-české výukové verze je rozhodnutím vyučujícího.
+Data o videohrách jsou fiktivní. Podle vyučujícího pocházejí z výukových materiálů A. Fielda.
+Dokumentace datové sady `video_games` v jeho balíčku
+[discovr](https://github.com/profandyfield/discovr) (licence GPL-3) uvádí stejný rozsah
+(442 řádků, agresivita, hodiny hraní týdně, rysy bezcitnosti), označuje data jako „fictitious“
+a jako zdroj jmenuje knihu Field, A. P. (2026), *Discovering statistics using R and RStudio*
+(2. vydání), Sage; podle ní lekce popisuje škály (agresivita 0–100, bezcitnost 0–72). Shoda
+hodnot místního souboru s balíčkem ověřena nebyla. Výslovné podmínky pro samotná data dohledány
+nebyly; zveřejnění české výukové verze je rozhodnutím vyučujícího.
 
 Generátor `scripts/prepare_lesson_12_data.R` vyžaduje místní `data/raw/video_games.jasp`,
 který se do Gitu neukládá, a balíčky DBI, RSQLite, jsonlite a tibble pro `scripts/read_jasp.R`;
