@@ -32,6 +32,7 @@ Výstup je v `_book/`, úvodní stránka v `_book/index.html`.
 - `podklady/`: zhuštěné podklady k semináři s kódem pro živou ukázku, mimo knihu (viz [provozní návod](docs/provoz.md)).
 - [AGENTS.md](AGENTS.md): pravidla tvorby a úprav; [quarto/README.md](quarto/README.md): autorská rozhodnutí a záznamy ověření.
 - [docs/provoz.md](docs/provoz.md): podrobná instalace, přehled souborů, kontroly a publikování.
+- [docs/mapa_ucebnice.md](docs/mapa_ucebnice.md) a [docs/terminologie.md](docs/terminologie.md): podrobná osnova kapitol a slovník zavedených pojmů pro tvorbu dalších lekcí; jejich shodu s knihou ověřuje `Rscript --vanilla quarto/_verification/check-dokumentace.R`.
 
 ## Kontroly a publikování
 

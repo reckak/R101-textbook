@@ -13,7 +13,10 @@ vysvětlováním syntaxe a podobou cvičení a řešení. Její délka ani přes
 nejsou povinnou šablonou pro každou kapitolu.
 - Před tvorbou nebo podstatnou úpravou kapitoly zkontroluj její místo v osnově,
 předcházející výklad a návaznosti na další kapitoly. Zachovávej jednotnou
-terminologii a přiměřený postup obtížnosti.
+terminologii a přiměřený postup obtížnosti. Výchozím přehledem je
+`docs/mapa_ucebnice.md` (osnova kapitol s identifikátory oddílů, data, nově zavedené
+balíčky a funkce, návaznosti) a `docs/terminologie.md` (zavedené termíny, jejich
+anglické ekvivalenty a místo prvního výkladu); obojí ověřuj proti zdrojům kapitol.
 - Pozdější kapitoly mohou předpokládat znalosti z předchozích kapitol.
 Předpoklady uveď; již vysvětlené pojmy stručně připomeň a odkaž na příslušný
 oddíl místo opakování celého výkladu. Nové pojmy vysvětli před použitím.
@@ -304,6 +307,12 @@ kam je uložit; nesmí potřebovat neveřejné soubory autora.
 - Kořenové `README.md` udržuj jako stručný rozcestník. Provozní a instalační
 postupy udržuj v `docs/provoz.md`, podrobnosti
 k obsahu a jeho ověření v `quarto/README.md`. V instrukcích je neduplikuj.
+- `docs/terminologie.md` (slovník zavedených pojmů a konvencí zápisu)
+a `docs/mapa_ucebnice.md` (podrobná osnova kapitol) jsou autorská dokumentace
+pro tvorbu dalších kapitol, nikoli studijní text. Při přidání kapitoly nebo při
+změně, která mění osnovu nebo zavádí nový termín, balíček či funkci, je ve stejné
+změně doplň. Kontrola `quarto/_verification/check-dokumentace.R` ověřuje, že
+identifikátory uvedené v obou souborech odpovídají knize.
 
 ## R a Quarto
 - Rozděl kód do logických, přiměřeně krátkých spustitelných bloků

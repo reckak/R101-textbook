@@ -53,6 +53,45 @@ metodu, celý průchod má trvat 30, nejvýše 40 minut a orientační časy jso
   přetečení (po doplnění zalamování inline kódu v `podklady.css`). Kontrola není součástí
   `check-r.R` ani CI, stejně jako kontrola `opakovani/`.
 
+## Slovník pojmů a mapa učebnice, 29. 11. 2026
+
+Na přání uživatele vznikly dva soubory autorské dokumentace pro tvorbu dalších kapitol:
+`docs/terminologie.md` (191 termínů v devíti oblastech s anglickým ekvivalentem a místem
+prvního výkladu, konvence zápisu a seznam nejednotností) a `docs/mapa_ucebnice.md` (přehledová
+tabulka knihy a pro každou lekci data, nově zavedené balíčky a funkce, osnova oddílů
+s identifikátory, cvičení a návaznosti). Popisují stav knihy po jedenácté lekci. Záznam je
+zařazen pod podklady k lekci 11, aby se při sloučení nestřetl se záznamem dvanácté lekce,
+který vzniká souběžně v jiné větvi.
+
+- **Jak vznikly:** z osnovy nadpisů a identifikátorů všech kapitol a z míst, kde text termín
+  zavádí (tučně při prvním výskytu, anglický ekvivalent kurzivou). Lekce 1, 2, 8 a 10
+  a `index.qmd` byly přečteny celé; u lekcí 3 až 7, 9 a 11 úvody, definující pasáže a zadání
+  cvičení, ostatní bylo dohledáno vyhledáváním. Funkce „nově zavedené“ v lekci jsou určeny
+  podle prvního výskytu v textu a přiřazeny lekci, která je vysvětluje.
+- **Meze:** šestnáct termínů první lekce leží v oddílech bez identifikátoru, proto mají ve
+  sloupci „Zavedeno“ jen číslo lekce a název oddílu v poznámce. Kde kniha anglický ekvivalent
+  neuvádí, je doplněn obvyklý termín. Pojmy, které kniha používá, ale nikde nevysvětluje
+  (například položka, medián, kvartil, síla testu), ve slovníku nejsou.
+- **Nejednotnosti:** při sestavování bylo nalezeno dvanáct rozdílů v termínech a čtyři v zápisu
+  (například „kategorická“ × „kategoriální“ proměnná, „skóre“ × „skór“, oddělovač tisíců).
+  Jsou vypsané na konci slovníku s čísly řádků a nebyly opraveny; jejich sjednocení je
+  samostatné rozhodnutí. Před zápisem byly ověřeny proti citovaným řádkům; dva údaje, které se
+  ověřit nepodařilo, do seznamu zařazeny nebyly.
+- **Instrukce:** `AGENTS.md` nově odkazuje na oba soubory (oddíly o návaznosti výkladu
+  a o uspořádání učebnice) a ukládá doplnit je při přidání nebo podstatné změně kapitoly.
+  Odkazy přibyly také do kořenového `README.md` a do `docs/provoz.md`.
+- **Lekce 12** v obou souborech zatím chybí; její pojmy a nové funkce jsou vypsané v jejím
+  záznamu v tomto souboru a doplní se po sloučení obou větví.
+
+### Ověření
+
+Nový `check-dokumentace.R` (zapojený na začátek `check-r.R`) ověřuje, že všech 251
+identifikátorů oddílů, obrázků a tabulek uvedených v obou souborech v knize existuje, že každý
+odkaz tvaru „L09 · identifikátor“ míří do uvedené lekce, že mapa má oddíl pro každou lekci až
+po poslední popsanou a že obsahuje všechny identifikátory oddílů těchto lekcí. Kapitoly novější
+než mapa jen vypíše jako upozornění, aby šlo kapitolu a dokumentaci připravovat v oddělených
+větvích. Kontrola prošla. Kniha se touto změnou nemění, proto nebyla znovu vykreslena.
+
 ## Desátá kapitola (kurzy DataCamp) a jedenáctá kapitola: analýza rozptylu, 22. 11. 2026
 
 Na pokyn uživatele je desátá kapitola jen stránkou „Sloučení a změna struktury dat“
