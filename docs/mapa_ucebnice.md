@@ -661,9 +661,10 @@ Jak mapu číst:
   - Balíčky: interactions a betaselectr (volají se s předponou `::`).
   - Import a příprava: `read_csv2()` (z L05), `na_if()`, převod kódu na faktor pod stejným názvem (`protest`, úrovně „žádný“, „individuální“, „kolektivní“) s upozorněním na opakované spuštění, kontrasty jako číselné proměnné přes `case_when()`.
   - Model a podmíněné efekty: zápis `(k_protest + k_typ) * sexism_c`, `fitted()`, `emtrends()`, `emmeans()` s argumentem `at` (také `~ protest | sexism + pozice`), `contrast()` se seznamem vlastních vah, `interactions::johnson_neyman()` (argumenty `pred`, `modx`, `plot`, `control.fdr`, `vmat`).
-  - Grafy: `geom_ribbon()` (i druhá vrstva s vlastním `data` pro oblast významnosti), `geom_hline()`, `geom_rug()`, argument `inherit.aes`; `geom_vline()` (z L09) a `facet_wrap(labeller = label_both)` (z L07) jsou připomenuty.
+  - Grafy: `geom_ribbon()` (i druhá vrstva s vlastním `data` pro oblast významnosti), `geom_hline()`, `geom_rug()` s `position_jitter()` (z L06), argument `inherit.aes`, `annotate("text", ...)` pro popisky svislých čar; `geom_vline()` (z L09) a `facet_wrap(labeller = label_both)` (z L07) jsou připomenuty.
   - Diagnostika: `sandwich::vcovHC(type = "HC3")` předané argumentem `vcov.`; `IQR()` reziduí a `slice_min()` nejnižších standardizovaných reziduí; Cookova vzdálenost, `car::vif()` a `car::Boot()` jsou připomenuty z L09. Volba `car::vif(type = "predictor")` je výslovně nedoporučena.
   - Standardizované koeficienty: `betaselectr::lm_betaselect()` (argumenty `to_standardize`, `bootstrap`, `iseed`, `progress`) se standardizací jen závislé proměnné a moderátoru a bootstrapovými intervaly; `betaDelta::BetaDelta()` z L09 jen zmíněna jako nevhodná pro model s interakcí.
+  - Nepovinně (různorodost hodnocení): `cut_number()` (tercily moderátoru), absolutní rezidua `abs(.resid)` v grafu s `geom_smooth(method = "loess", se = FALSE)` a jako závislá proměnná modelu se stejnými prediktory (rozšíření Levenova testu na spojitý moderátor), analýza citlivosti bez id 93; modely polohy a měřítka (GAMLSS) jen zmíněny.
 - **Osnova:**
   - Co se naučíte — `sec-moderace-cile`
   - Příprava projektu a dat — `sec-moderace-priprava`
@@ -701,7 +702,7 @@ Jak mapu číst:
     - Co interval říká a co ne — `sec-moderace-jn-omezeni`
   - Předpoklady a diagnostika — `sec-moderace-diagnostika`
     - Rezidua — `sec-moderace-rezidua`
-    - Nestejné rozptyly ve skupinách — `sec-moderace-rozptyly`
+    - Rozdílné rozptyly ve skupinách — `sec-moderace-rozptyly`
     - Vlivná pozorování — `sec-moderace-vlivne`
     - Robustní směrodatné chyby — `sec-moderace-robustni`
     - Analýza citlivosti bez vlivného pozorování — `sec-moderace-citlivost`
@@ -709,6 +710,11 @@ Jak mapu číst:
   - Standardizované koeficienty moderace — `sec-moderace-beta`
     - Které proměnné standardizovat — `sec-moderace-beta-vyber`
     - Výpočet — `sec-moderace-beta-vypocet`
+  - Nepovinně: liší se různorodost hodnocení mezi skupinami? — `sec-moderace-variabilita`
+    - Rozptyl sympatií podle skupiny a vnímaného sexismu — `sec-moderace-variabilita-popis`
+    - Graf absolutních reziduí — `sec-moderace-variabilita-graf`
+    - Model velikosti reziduí — `sec-moderace-variabilita-model`
+    - Jak výsledek číst — `sec-moderace-variabilita-cteni`
   - Zápis výsledků a závěr — `sec-moderace-zaver`
   - Závěrečná úloha: přiměřenost reakce — `sec-moderace-samostatne`
   - Rozhodnutí a jejich důvody — `sec-moderace-rozhodnuti`
@@ -725,6 +731,6 @@ Jak mapu číst:
   7. Bootstrapový interval pro moderaci.
   8. Standardizace jen závislé proměnné.
   - Závěrečná úloha: stejná analýza se závislou proměnnou `respappr` (přiměřenost reakce) v nové relaci R.
-- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`, `sec-regrese-beta`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`; dále L09 `sec-regrese-predpoklady`, L07 `sec-testy-uvnitr` (`label_both`) a `sec-testy-cohen` a L02 `sec-boxplot` (IQR). Ze statistiky vícenásobnou lineární regresi.
+- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`, `sec-regrese-beta`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`; dále L09 `sec-regrese-predpoklady`, L07 `sec-testy-uvnitr` (`label_both`), `sec-testy-cohen` a `sec-testy-levene`, L06 `sec-skory-graf` (`position_jitter()`) a L02 `sec-boxplot` (IQR) a `sec-vrstvy` (loess). Ze statistiky vícenásobnou lineární regresi.
 - **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
 - **Odkládá na později / nepokrývá:** analýzu mediace („mimo rámec této lekce“); interakci dvou spojitých prediktorů a ověření, zda se efekt s moderátorem mění lineárně (jen upozornění s odkazem na Hainmueller et al., 2019).

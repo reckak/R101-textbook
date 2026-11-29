@@ -287,6 +287,36 @@ stopifnot(isTRUE(all.equal(unname(bm[, "Estimate"]), unname(coef(rucne)))),
           near(bs["sexism_c", "Estimate"], 0.19), near(bm["sexism_c", "Estimate"], 0.16),
           near(bs["pozicevrcholový management", "Estimate"], -0.69))
 
+# Optional section: spread of ratings by condition and perceived sexism.
+var_tab <- variabilita |>
+  dplyr::summarise(n = dplyr::n(), M = mean(liking), SD = sd(liking), min = min(liking),
+                   max = max(liking), .by = c(protest, sexismus_tercil)) |>
+  dplyr::arrange(protest, sexismus_tercil)
+vysoky <- variabilita[variabilita$protest == "žádný" & variabilita$sexism > 5.5, ]
+vysoky <- vysoky[order(vysoky$liking), ]
+rozptyl_koef <- function(model) {
+  out <- broom::tidy(model, conf.int = TRUE)
+  out[match(c("k_protest", "k_protest:sexism_c"), out$term), c("estimate", "conf.low", "conf.high", "p.value")]
+}
+vr <- rozptyl_koef(model_rozptyl)
+vr93 <- rozptyl_koef(model_rozptyl_bez93)
+stopifnot(identical(levels(variabilita$sexismus_tercil), c("[2.87,4.71]", "(4.71,5.5]", "(5.5,7]")),
+          nrow(var_tab) == 9L, all(var_tab$n >= 11L & var_tab$n <= 18L),
+          identical(var_tab$n[c(1, 3)], c(16L, 11L)),
+          near(var_tab$SD[c(3, 6, 9)], c(2.05, 0.61, 0.51)),
+          near(var_tab$SD[c(1, 4, 7)], c(1.20, 0.94, 0.75)),
+          near(var_tab$min[c(3, 6, 9)], c(1, 5, 5.66)), var_tab$max[3] == 7,
+          near(var_tab$M[c(3, 6, 9)], c(4.65, 6.14, 6.30)),
+          nrow(vysoky) == 11L, sum(vysoky$liking >= 6) == 5L, sum(vysoky$liking <= 3.66) == 4L,
+          near(vysoky$liking[5:6], c(4.66, 4.83)),
+          sum(vysoky$pozice[1:4] == "vrcholový management") == 3L,
+          all(c(9, 122, 99) %in% vysoky$id), !(107 %in% vysoky$id),
+          near(unlist(vr[1, ]), c(-0.27, -0.50, -0.03, 0.025), 0.006),
+          near(unlist(vr[2, 1:3]), c(-0.07, -0.35, 0.21)), near(vr$p.value[2], 0.62, 0.006),
+          near(unlist(vr93[1, 1:3]), c(-0.21, -0.42, -0.01)),
+          near(unlist(vr93[2, ]), c(-0.33, -0.58, -0.07, 0.012), 0.006),
+          nrow(diagnostika_bez93) == 128L)
+
 # Final task: response appropriateness.
 rm_r <- reakce |>
   dplyr::summarise(M = mean(respappr), .by = protest) |>
@@ -327,4 +357,5 @@ unlink(standalone)
 
 cat("PASS lesson 12: all chunks and solutions, csv2 import, data check, descriptives,",
     "indicator and contrast coding, centring, block test, conditional effects, Johnson-Neyman interval,",
-    "diagnostics, robust errors, sensitivity analysis, collinearity, bootstrap, standardized coefficients and standalone final solution.\n")
+    "diagnostics, robust errors, sensitivity analysis, collinearity, bootstrap, standardized coefficients,",
+    "spread of ratings (optional section) and standalone final solution.\n")
