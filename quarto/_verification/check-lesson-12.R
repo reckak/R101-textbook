@@ -18,7 +18,6 @@ stopifnot(!anyDuplicated(names(chunks)),
 
 # Package-build notes from the local R installation are allowed only where packages load.
 loading_chunks <- c("l12-nacteni", "l12-reseni-samostatne")
-widgets <- list()
 grDevices::pdf(file = NULL)
 for (chunk in chunks) {
   if (chunk$skip) next
@@ -28,13 +27,8 @@ for (chunk in chunks) {
     for (expression in parse(text = chunk$code)) {
       value <- withVisible(eval(expression, envir = .GlobalEnv))
       if (!value$visible) next
-      if (inherits(value$value, "htmlwidget")) {
-        # Printing a widget would write an HTML copy and open a viewer; build its specification instead.
-        widgets[[chunk$label]] <- plotly::plotly_build(value$value)
-      } else {
-        # Printing ggplot objects builds and draws them, so plot warnings are checked too.
-        print(value$value)
-      }
+      # Printing ggplot objects builds and draws them, so plot warnings are checked too.
+      print(value$value)
     }
     NULL
   }, warning = function(w) {
@@ -235,75 +229,6 @@ stopifnot(near(vif_puvodni[c("k_protest", "k_typ", "k_protest:sexism", "k_typ:se
           all(vif_centrovany < 1.2),
           near(boot_ci["k_protest:sexism_c", ], c(-0.11, 1.29), 0.01))
 
-# Second analysis: two continuous predictors.
-stopifnot(identical(names(readRDS("data/clean/videohry.rds")),
-                    c("id", "agresivita", "videohry", "bezcitnost")),
-          nrow(hraci) == 442L, !anyNA(hraci),
-          near(c(mean(hraci$videohry), mean(hraci$bezcitnost), mean(hraci$agresivita)),
-               c(21.8, 18.6, 40.1), 0.05),
-          near(range(hraci$videohry), c(1, 38), 1e-8), near(range(hraci$bezcitnost), c(0, 43), 1e-8),
-          near(range(hraci$agresivita), c(9, 82), 1e-8),
-          near(cor(hraci$agresivita, hraci$bezcitnost), 0.59),
-          near(cor(hraci$agresivita, hraci$videohry), 0.13),
-          near(cor(hraci$videohry, hraci$bezcitnost), 0.05),
-          near(koef(model_hry, "videohry_c")[1:3], c(0.17, 0.04, 0.30)),
-          near(koef(model_hry, "bezcitnost_c")[1:3], c(0.76, 0.66, 0.86)),
-          near(koef(model_hry, "videohry_c:bezcitnost_c")[1:3], c(0.027, 0.013, 0.041), 0.0005),
-          near(10 * coef(model_hry)[[4]], 0.27),
-          near(summary(model_hry_aditivni)$r.squared, 0.356, 0.0005),
-          near(summary(model_hry)$r.squared, 0.377, 0.0005),
-          near(anova(model_hry_aditivni, model_hry)$F[2], 15.03), df.residual(model_hry) == 438L,
-          isTRUE(all.equal(fitted(model_hry), fitted(model_hry_puvodni))),
-          near(hodnoty_bezcitnosti, c(9.0, 18.6, 28.2), 0.05))
-sh2 <- emm_df(emmeans::emtrends(model_hry_puvodni, ~ bezcitnost, var = "videohry",
-                                at = list(bezcitnost = hodnoty_bezcitnosti)))
-stopifnot(near(sh2$videohry.trend, c(-0.09, 0.17, 0.43)),
-          near(c(sh2$lower.CL[1], sh2$upper.CL[1]), c(-0.29, 0.10)),
-          near(c(sh2$lower.CL[3], sh2$upper.CL[3]), c(0.25, 0.61)),
-          near(jn_hry$bounds, c(2.48, 17.38)),
-          sum(hraci$bezcitnost < jn_hry$bounds[["Lower"]]) == 7L,
-          sum(hraci$bezcitnost > jn_hry$bounds[["Higher"]]) == 226L)
-
-# Quintile groups, slopes within groups against the linear-interaction model, 3D surface.
-skup <- hraci |>
-  dplyr::summarise(n = dplyr::n(), min = min(bezcitnost), max = max(bezcitnost),
-                   .by = skupina_bezcitnosti) |>
-  dplyr::arrange(skupina_bezcitnosti)
-stopifnot(identical(levels(hraci$skupina_bezcitnosti), c("0–9", "10–15", "16–21", "22–28", "29–43")),
-          identical(skup$n, c(89L, 104L, 88L, 79L, 82L)),
-          near(skup$min, c(0, 10, 16, 22, 29), 1e-8), near(skup$max, c(9, 15, 21, 28, 43), 1e-8),
-          identical(as.character(smernice_linearni$skupina_bezcitnosti), levels(hraci$skupina_bezcitnosti)),
-          near(smernice_skupiny$videohry.trend, c(0.04, -0.04, -0.06, 0.56, 0.62)),
-          near(smernice_linearni$videohry.trend, c(-0.16, 0.01, 0.17, 0.34, 0.57)),
-          nrow(srovnani_smernic) == 10L,
-          sum(smernice_linearni$videohry.trend > smernice_skupiny$lower.CL &
-                smernice_linearni$videohry.trend < smernice_skupiny$upper.CL) == 5L,
-          identical(dim(plocha), c(25L, 25L)), nrow(mrizka) == 625L,
-          near(plocha[1, c(1, 25)], c(33, 20), 0.5), near(plocha[25, c(1, 25)], c(41, 72), 0.5),
-          isTRUE(all.equal(plocha[5, 7], unname(predict(
-            model_hry_puvodni,
-            newdata = data.frame(videohry = osa_videohry[7], bezcitnost = osa_bezcitnost[5]))))))
-widget <- widgets[["fig-moderace-hry-3d"]]
-stopifnot(length(widgets) == 1L, !is.null(widget),
-          identical(vapply(widget$x$data, function(trace) trace$type, character(1)),
-                    c("scatter3d", "surface")),
-          length(widget$x$data[[1]]$x) == 442L)
-
-# Threshold model and its comparison with the linear interaction.
-stopifnot(identical(as.integer(table(hraci$vysoka_bezcitnost)), c(281L, 161L)),
-          near(koef(model_prah, "videohry_c")[1:3], c(-0.05, -0.22, 0.12)),
-          near(koef(model_prah, "videohry_c:vysoka_bezcitnost")[1:3], c(0.62, 0.34, 0.89)),
-          near(koef(model_prah, "vysoka_bezcitnost")[1:3], c(0.63, -2.91, 4.16)),
-          near(sum(coef(model_prah)[c("videohry_c", "videohry_c:vysoka_bezcitnost")]), 0.57),
-          near(summary(model_prah)$r.squared, 0.384, 0.0005),
-          near(anova(model_prah, model_oba)$F[2], 0.05), near(anova(model_prah, model_oba)$`Pr(>F)`[2], 0.83),
-          near(anova(model_hry, model_oba)$F[2], 2.31), near(anova(model_hry, model_oba)$`Pr(>F)`[2], 0.10),
-          identical(anova(model_hry, model_oba)$Res.Df, c(438, 436)),
-          near(summary(model_prah_18)$r.squared, 0.386, 0.0005),
-          near(summary(model_prah_25)$r.squared, 0.387, 0.0005),
-          near(c(coef(model_prah_18)[["videohry_c:nad_18"]], coef(model_prah_25)[["videohry_c:nad_25"]]),
-               c(0.59, 0.68)))
-
 # Final task: response appropriateness.
 rm_r <- reakce |>
   dplyr::summarise(M = mean(respappr), .by = skupina) |>
@@ -340,22 +265,6 @@ stopifnot(is.null(attr(status, "status")) || attr(status, "status") == 0L,
           any(grepl("0.634", status, fixed = TRUE)), any(grepl("4.26", status, fixed = TRUE)))
 unlink(standalone)
 
-# When the local JASP source is available, the public RDS must reproduce its values.
-jasp_packages <- c("DBI", "RSQLite", "jsonlite")
-if (file.exists("data/raw/video_games.jasp") &&
-    all(vapply(jasp_packages, requireNamespace, logical(1), quietly = TRUE))) {
-  source("scripts/read_jasp.R", encoding = "UTF-8")
-  original <- suppressWarnings(read_jasp("data/raw/video_games.jasp"))
-  public <- readRDS("data/clean/videohry.rds")
-  stopifnot(identical(public$id, seq_len(nrow(original))),
-            identical(public$agresivita, as.numeric(original$aggression)),
-            identical(public$videohry, as.numeric(original$video_games)),
-            identical(public$bezcitnost, as.numeric(original$callous)),
-            is.null(attr(public, "jasp")))
-  cat("PASS: public RDS matches the local JASP source.\n")
-}
-
 cat("PASS lesson 12: all chunks and solutions, import with decimal commas, data check, descriptives,",
     "indicator and contrast coding, centring, block test, conditional effects, Johnson-Neyman interval,",
-    "diagnostics, robust errors, sensitivity analysis, collinearity, bootstrap, two continuous predictors,",
-    "binned slopes, 3D surface, threshold model and standalone final solution.\n")
+    "diagnostics, robust errors, sensitivity analysis, collinearity, bootstrap and standalone final solution.\n")

@@ -25,6 +25,7 @@ Jak mapu číst:
 | 09 | Lineární regrese | `data/clean/vztahy_zavazek.rds` | `lm()`, broom, car, performance, betaDelta, betaSandwich, effectsize |
 | 10 | Kurzy DataCamp: sloučení tabulek a změna struktury dat | – | Jen odkazy na kurzy (funkce `*_join()`, `pivot_longer()`, `pivot_wider()`) |
 | 11 | Analýza rozptylu | `data/clean/cykliste.rds` | emmeans, `oneway.test()`, η² a ω² z effectsize, `car::durbinWatsonTest()`, sandwich, ggdist |
+| 12 | Moderace v lineární regresi | `data/raw/Garcia_v5_2026.csv` | interactions (`johnson_neyman()`), `emtrends()`, `sandwich::vcovHC()`, kontrasty jako číselné proměnné |
 
 ## Úvod (index.qmd)
 
@@ -85,7 +86,7 @@ Jak mapu číst:
   - L03: `sec-skript`, `sec-argumenty`, `sec-balicky`.
   - L04: odkaz na kapitolu a `sec-balicky`.
   - L05: `sec-projekt`.
-  - L06, L07, L09, L11: `sec-balicky` (instalace, zápis `::`, maskování).
+  - L06, L07, L09, L11, L12: `sec-balicky` (instalace, zápis `::`, maskování).
 - **Odkládá na později / nepokrývá:** správu verzí a závislostí („budeme řešit později“), podrobnou práci s tabulkami a většinu speciálních znaků z tabulky klávesnice („příslušné postupy vysvětlíme při použití“).
 
 ## Lekce 02: Základy tvorby grafů v ggplot2
@@ -273,6 +274,7 @@ Jak mapu číst:
   - L07: odkaz na kapitolu, `sec-struktury-faktory`, `sec-struktury-recyklace`.
   - L08: odkaz na kapitolu, `sec-struktury-faktory`.
   - L09: odkaz na kapitolu, `sec-struktury-faktory`, `sec-struktury-recyklace`.
+  - L12: `sec-struktury-faktory`.
   - L11: odkaz na kapitolu, `sec-struktury-faktory` (indikátorové proměnné), `sec-struktury-presnost` (`near()`).
 - **Odkládá na později / nepokrývá:** podrobný výklad kontrastů („patří až k regresi“) a další atomické typy, například komplexní čísla.
 
@@ -346,6 +348,7 @@ Jak mapu číst:
   - L06: odkaz na kapitolu (stejná data), `sec-import-across`, `sec-import-excel`, `sec-import-labelled`, `sec-import-ulozeni`.
   - L07: odkaz na kapitolu, `sec-import-spss`, `sec-import-labelled`.
   - L09: odkaz na kapitolu, `sec-import-ulozeni`, `sec-import-labels`, `sec-import-across`.
+  - L12: `sec-import-csv` (desetinná čárka a `locale`).
 - **Odkládá na později / nepokrývá:** obrácení reverzních položek a výpočet celkového skóru („další transformace, kterým se budeme věnovat později“).
 
 ## Lekce 06: Práce se skóry dotazníkových škál
@@ -467,6 +470,7 @@ Jak mapu číst:
   - L09: odkaz na kapitolu, `sec-testy-skor`, `sec-testy-pearson`, `sec-testy-levene` (rovnice modelu), `sec-testy-shapiro`, `sec-testy-ttest`, `sec-testy-cohen`, `sec-testy-kategorie`.
   - L10: odkaz na kapitolu, `sec-testy-skor` (`pivot_longer()`).
   - L11: odkaz na kapitolu, `sec-testy-ttest`, `sec-testy-levene`, `sec-testy-skor`, `sec-testy-shapiro`.
+  - L12: `sec-testy-case-when`, `sec-testy-levene`.
 - **Odkládá na později / nepokrývá:** smíšený (víceúrovňový) lineární model pro závislost pozorování uvnitř tříd a škol („nad rámec této lekce“).
 
 ## Lekce 08: Čtecí týden
@@ -556,6 +560,7 @@ Jak mapu číst:
 - **Předpokládá:** `sec-upravy-filter`, `sec-upravy-mutate`, `sec-upravy-by` (L03); `sec-struktury-faktory` (L04); `sec-import-ulozeni` (L05); `sec-skory-graf`, `sec-skory-rozdeleni` (L06); zápis s vlnovkou, *p*-hodnoty, intervaly spolehlivosti, `sec-testy-skor` a `sec-testy-pearson` (L07). Ze statistiky průměr, směrodatnou odchylku, korelaci a princip testování hypotéz. Opakování před lekcí doporučuje L08.
 - **Navazuje se na ni:**
   - L11: odkaz na kapitolu, `sec-regrese-lm`, `sec-regrese-prirustek`, `sec-regrese-predpoklady`, `sec-regrese-diagnostika`, `sec-regrese-beta-hc`, `sec-regrese-balicky`, `sec-regrese-url`, `sec-regrese-r2-princip`, `sec-regrese-sr2`, `sec-regrese-rvf`, `sec-regrese-qq`, `sec-regrese-vlivne`, `sec-regrese-citlivost`.
+  - L12: odkaz na kapitolu, `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky` (centrování), `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`, `sec-regrese-predpoklady`, `sec-regrese-intervaly`, `sec-regrese-beta-hc`, `sec-regrese-bootstrap`, `sec-regrese-vif`, `sec-regrese-balicky`, `sec-regrese-url`.
 - **Odkládá na později / nepokrývá:** formální srovnání dvou závislých korelací („zde neprovádíme“); Durbinův–Watsonův test jen zmiňuje, protože pořadí řádků nemá věcný význam; interakci uvádí pouze v nepovinném rozšíření závěrečné úlohy.
 
 ## Lekce 10: Sloučení a změna struktury dat
@@ -644,5 +649,77 @@ Jak mapu číst:
   8. Co když řádky zamícháme? Durbinův–Watsonův test závisí na pořadí řádků.
   - Závěrečná úloha: faktoriální model jen pro osobní auta v nové relaci R.
 - **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-prirustek`, `sec-regrese-predpoklady`, `sec-regrese-diagnostika`, `sec-regrese-beta-hc`; z L07 `sec-testy-ttest`, `sec-testy-levene`, `sec-testy-skor`; z L04 `sec-struktury-faktory`. Ze statistiky princip analýzy rozptylu (rozklad variability a *F*-test).
-- **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
+- **Navazuje se na ni:**
+  - L12: odkaz na kapitolu, `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-emm-surove`, `sec-anova-podminene`, `sec-anova-efekty-interpretace`, `sec-anova-nw` (argument `vcov.`), `sec-anova-balicky`.
 - **Odkládá na později / nepokrývá:** smíšený (víceúrovňový) model pro závislá pozorování („přesahuje rámec této kapitoly“).
+
+## Lekce 12: Moderace v lineární regresi
+
+- **Soubor, název, podtitul:** `quarto/lekce_12.qmd` · „Moderace v lineární regresi“ · „Interakce kategoriálního a spojitého prediktoru, plánované kontrasty, podmíněné efekty a Johnsonův–Neymanův interval na datech o protestu proti diskriminaci“. Jedna souvislá analýza: je právnička, která protestuje proti diskriminaci, hodnotitelkám sympatičtější, a závisí to na tom, nakolik vnímají diskriminaci žen jako rozšířenou?
+- **Data:** `data/raw/Garcia_v5_2026.csv` (130 řádků, 7 sloupců; desetinná čárka, proto `locale(decimal_mark = ",")`). Data vycházejí ze studie Garcia et al. (2010); podle kapitoly jsou „pro didaktické účely upravena“ a výsledky se s článkem neshodují. Proměnná `level` (pozice ve firmě) je doplněná pro výuku, jedna hodnota skupiny je chybná (`protest = 22`) a jedno pozorování je vlivné (id 93); obojí má student odhalit sám. Soubor lze načíst i z URL.
+- **Nově zavedené balíčky a funkce:**
+  - Balíčky: interactions (volá se s předponou `::`).
+  - Import a příprava: `locale(decimal_mark = ",")` v `read_csv()`, `na_if()`, kontrasty jako číselné proměnné přes `case_when()`.
+  - Model a podmíněné efekty: zápis `(k_protest + k_typ) * sexism_c`, `fitted()`, `emtrends()`, `emmeans()` s argumentem `at`, `contrast()` se seznamem vlastních vah, `interactions::johnson_neyman()` (argumenty `pred`, `modx`, `plot`, `control.fdr`, `vmat`).
+  - Grafy: `geom_ribbon()`, `geom_hline()`, `geom_rug()`, argument `inherit.aes`.
+  - Diagnostika: `sandwich::vcovHC(type = "HC3")` předané argumentem `vcov.`; Cookova vzdálenost, `car::vif()` a `car::Boot()` jsou připomenuty z L09.
+- **Osnova:**
+  - Co se naučíte — `sec-moderace-cile`
+  - Příprava projektu a dat — `sec-moderace-priprava`
+    - Soubor k této lekci — `sec-moderace-data`
+    - Balíčky a načtení dat — `sec-moderace-balicky`
+    - Alternativa: načtení dat z URL — `sec-moderace-url`
+  - Kontext výzkumu — `sec-moderace-kontext`
+    - Studie o reakcích na protest proti diskriminaci — `sec-moderace-studie`
+    - Co je moderace — `sec-moderace-pojem`
+    - Design a výzkumné otázky — `sec-moderace-design`
+  - Kontrola a příprava dat — `sec-moderace-priprava-dat`
+    - Rozsah hodnot a chybějící údaje — `sec-moderace-rozsah`
+    - Faktory s českými názvy — `sec-moderace-faktory`
+    - Popisné statistiky — `sec-moderace-popis`
+    - Je pozice ve firmě ve skupinách zastoupená stejně? — `sec-moderace-vyvazenost`
+    - První pohled na interakci — `sec-moderace-bodovy-graf`
+  - Model s indikátorovými proměnnými — `sec-moderace-indikatory`
+    - Model bez interakce — `sec-moderace-bez-interakce`
+    - Model s interakcí — `sec-moderace-s-interakci`
+    - Centrování moderátoru — `sec-moderace-centrovani`
+  - Plánované kontrasty — `sec-moderace-kontrasty`
+    - Proč nezůstat u indikátorových proměnných — `sec-moderace-proc-kontrasty`
+    - Kódy kontrastů — `sec-moderace-kody`
+    - Model moderace — `sec-moderace-model`
+    - Test interakce jako celku — `sec-moderace-test-interakce`
+    - Jeden model, čtyři zápisy — `sec-moderace-zapisy`
+  - Podmíněné efekty — `sec-moderace-podminene`
+    - Směrnice vnímaného sexismu v každé skupině — `sec-moderace-smernice`
+    - Efekt protestu při nízkém, průměrném a vysokém vnímaném sexismu — `sec-moderace-efekt-protestu`
+    - Graf predikovaných hodnot — `sec-moderace-graf-predikci`
+  - Johnsonův–Neymanův interval — `sec-moderace-jn`
+    - Od tří bodů k celému rozsahu moderátoru — `sec-moderace-jn-princip`
+    - Výpočet — `sec-moderace-jn-vypocet`
+    - Graf efektu protestu — `sec-moderace-jn-graf`
+    - Co interval říká a co ne — `sec-moderace-jn-omezeni`
+  - Předpoklady a diagnostika — `sec-moderace-diagnostika`
+    - Rezidua — `sec-moderace-rezidua`
+    - Nestejné rozptyly ve skupinách — `sec-moderace-rozptyly`
+    - Vlivná pozorování — `sec-moderace-vlivne`
+    - Robustní směrodatné chyby — `sec-moderace-robustni`
+    - Analýza citlivosti bez vlivného pozorování — `sec-moderace-citlivost`
+    - Multikolinearita a centrování — `sec-moderace-vif`
+  - Zápis výsledků a závěr — `sec-moderace-zaver`
+  - Závěrečná úloha: přiměřenost reakce — `sec-moderace-samostatne`
+  - Rozhodnutí a jejich důvody — `sec-moderace-rozhodnuti`
+  - Časté potíže — `sec-moderace-potize`
+  - Co si odnést — `sec-moderace-shrnuti`
+  - Zdroje a další procvičení — `sec-moderace-zdroje`
+- **Cvičení:** 7 číslovaných cvičení a závěrečná úloha (8 sbalených řešení).
+  1. Lišily se skupiny ve vnímaném sexismu? Kontrola náhodného rozdělení.
+  2. Predikce z koeficientů: ruční dosazení do rovnice modelu s interakcí.
+  3. Centrování jinou hodnotou: co se v koeficientech změní a co ne.
+  4. Stačila by jedna proměnná „protestovala, nebo ne“? Dichotomický prediktor místo dvou kontrastů.
+  5. Efekt protestu při vnímaném sexismu 4 a 6.
+  6. Interval pro typ protestu a korekce na počet testů (`control.fdr`).
+  7. Bootstrapový interval pro moderaci.
+  - Závěrečná úloha: stejná analýza se závislou proměnnou `respappr` (přiměřenost reakce) v nové relaci R.
+- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`. Ze statistiky vícenásobnou lineární regresi.
+- **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
+- **Odkládá na později / nepokrývá:** analýzu mediace („mimo rámec této lekce“); interakci dvou spojitých prediktorů a ověření, zda se efekt s moderátorem mění lineárně (jen upozornění s odkazem na Hainmueller et al., 2019).

@@ -1,6 +1,6 @@
 # Terminologie učebnice R101
 
-Slovník shrnuje termíny, které kapitoly učebnice (`index.qmd`, `quarto/lekce_01.qmd` až `quarto/lekce_11.qmd`) zavádějí a vysvětlují, aby je další kapitoly používaly ve stejné podobě. Když nová kapitola zavede nový termín, doplňte jej do příslušné tabulky; když změní už zavedený, upravte zde záznam i dřívější kapitoly. Učebnice termín při prvním výskytu vysvětlí česky a tam, kde to pomáhá orientaci v dokumentaci, uvede kurzivou i anglický ekvivalent.
+Slovník shrnuje termíny, které kapitoly učebnice (`index.qmd`, `quarto/lekce_01.qmd` až `quarto/lekce_12.qmd`) zavádějí a vysvětlují, aby je další kapitoly používaly ve stejné podobě. Když nová kapitola zavede nový termín, doplňte jej do příslušné tabulky; když změní už zavedený, upravte zde záznam i dřívější kapitoly. Učebnice termín při prvním výskytu vysvětlí česky a tam, kde to pomáhá orientaci v dokumentaci, uvede kurzivou i anglický ekvivalent.
 
 Jak číst tabulky:
 
@@ -198,7 +198,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | vnořené modely | nested models | L09 · sec-regrese-prirustek | Srovnávají se funkcí `anova()`. |
 | standardizované koeficienty | standardized coefficients | L09 · sec-regrese-beta | Symbol β; protějškem je „nestandardizovaná směrnice“ *b*. |
 | semiparciální *R*² | semipartial *R*² | L09 · sec-regrese-sr2 | Symbol *sr*². |
-| centrování | centering | L09 · sec-regrese-roky | Ve cvičení 6 („centrované“ prediktory). |
+| centrování | centering | L09 · sec-regrese-roky | Ve cvičení 6 („centrované“ prediktory). Centrování moderátoru v modelu s interakcí: L12 · sec-moderace-centrovani. |
 | linearita | linearity | L09 · sec-regrese-predpoklady | |
 | heteroskedasticita | heteroscedasticity | L09 · sec-regrese-predpoklady | |
 | normalita reziduí | normality of residuals | L09 · sec-regrese-predpoklady | |
@@ -235,17 +235,31 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | ω² | omega squared | L11 · sec-anova-velikost-ucinku | Čte se „omega kvadrát“. |
 | Welchova ANOVA | Welch's ANOVA | L11 · sec-anova-welch | |
 | post hoc testy | post hoc tests | L11 · sec-anova-omnibus | |
-| plánované kontrasty | planned contrasts | L11 · sec-anova-omnibus | Kontrast se zadává „vahami“ (cvičení 4). |
+| plánované kontrasty | planned contrasts | L11 · sec-anova-omnibus | Kontrast se zadává „vahami“ (cvičení 4). Jako číselné proměnné přímo v modelu: L12 · sec-moderace-proc-kontrasty. |
 | hlavní efekt | main effect | L11 · sec-anova-model-helma | |
 | interakce | interaction | L11 · sec-anova-model-helma | Poprvé v nepovinném rozšíření závěrečné úlohy L09 · sec-regrese-samostatne. |
 | sekvenční testy | sequential tests (type I) | L11 · sec-anova-sekvencni | |
 | součty čtverců typu III | type III sums of squares | L11 · sec-anova-joint-tests | Též „testy typu III“. |
 | odhadnuté marginální průměry | estimated marginal means (EMM) | L11 · sec-anova-emm-bunky | Krátce „odhadnuté průměry“. |
-| podmíněný efekt | simple effect | L11 · sec-anova-efekt-helmy | Český termín není doslovným překladem anglického. |
+| podmíněný efekt | simple effect | L11 · sec-anova-efekt-helmy | Český termín není doslovným překladem anglického. U spojitého moderátoru: L12 · sec-moderace-podminene. |
 | Holmova korekce | Holm correction | L11 · sec-anova-holm | Srovnána s Bonferroniho korekcí. |
 | autokorelace | autocorrelation | L11 · sec-anova-bloky | |
 | Durbinův–Watsonův test | Durbin–Watson test | L11 · sec-anova-dw | Poprvé zmíněn v L09 · sec-regrese-predpoklady. |
 | Neweyho–Westův odhad | Newey–West estimator (HAC) | L11 · sec-anova-nw | Nepovinný oddíl. |
+
+## Moderace
+
+| Termín | Anglicky | Zavedeno | Poznámka |
+|:---|:---|:---|:---|
+| moderace | moderation | L12 · sec-moderace-pojem | Efekt jedné proměnné závisí na hodnotě jiné; v modelu ji vyjadřuje součin proměnných, tedy „interakce“ (L11). Kniha ji odlišuje od mediace, kterou jen zmiňuje. |
+| moderátor | moderator | L12 · sec-moderace-pojem | Proměnná, na jejíž hodnotě efekt závisí. Která proměnná je moderátorem, plyne z teorie a designu; interakce je symetrická. |
+| hlavní prediktor | focal predictor | L12 · sec-moderace-pojem | Proměnná, jejíž efekt nás zajímá především. Anglický ekvivalent kniha neuvádí. Nezaměňovat s „hlavním efektem“ (L11). |
+| kód (kontrastu) | contrast code | L12 · sec-moderace-kody | Hodnota, kterou má skupina v číselné proměnné kontrastu (například −2/3, 1/3, 1/3). Liší se od „vah“ zadávaných funkci `contrast()`: L12 · sec-moderace-smernice („Váhy nejsou kódy“). |
+| směrnice ve skupině | simple slope | L12 · sec-moderace-smernice | Směrnice moderátoru v jedné skupině, počítaná funkcí `emtrends()`. Kniha používá opis („směrnice vnímaného sexismu v každé skupině“), ne termín „podmíněná směrnice“. |
+| Johnsonův–Neymanův interval | Johnson–Neyman interval | L12 · sec-moderace-jn-princip | Rozmezí hodnot moderátoru ohraničené hodnotami, na kterých se efekt mění ze statisticky nevýznamného na významný; efekt může být významný mimo rozmezí i uvnitř něj. Přídavné jméno „Johnsonův–Neymanův“ s pomlčkou, hranice „Johnsonovy–Neymanovy“. |
+| oblast významnosti | region of significance | L12 · sec-moderace-jn-princip | Hodnoty moderátoru, pro které je efekt statisticky významný. |
+| stropový efekt | ceiling effect | L12 · sec-moderace-rezidua | Odpovědi u horního okraje škály omezují rezidua shora. |
+| nepodstatná multikolinearita | nonessential multicollinearity | L12 · sec-moderace-vif | Korelace součinu s jeho složkami daná polohou nuly moderátoru; centrování ji odstraní, model se nemění. |
 
 ## Zápis a ustálené konvence
 

@@ -1,5 +1,48 @@
 # Autorská dokumentace učebnice R101
 
+## Dvanáctá kapitola: vyřazení druhé analýzy, 29. 11. 2026
+
+Uživatel po sloučení kapitoly rozhodl, že je příliš rozsáhlá, a druhou analýzu (fiktivní data
+o videohrách) z ní úplně vyřadil. Kapitola se zkrátila z 1494 na 1148 řádků zdroje a má sedm
+průběžných cvičení a závěrečnou úlohu (8 sbalených řešení). Záznam z 28. 11. 2026 níže platí
+dál pro hlavní analýzu; jeho části o druhé analýze, prahovém modelu, 3D grafu, balíčku plotly
+a souboru `videohry.rds` už stavu knihy neodpovídají.
+
+- **Odstraněno z kapitoly:** oddíly „Druhá analýza: dva spojité prediktory“
+  (`sec-moderace-hry` a pododdíly včetně interaktivního 3D grafu) a „Mění se efekt postupně,
+  nebo skokem?“ (`sec-moderace-skok`, `sec-moderace-prah`), cvičení 8 o jiném prahu, zmínky
+  v cílech, v podtitulu, v tabulce souborů, v oddílu o balíčcích, v načtení z URL, tři řádky
+  tabulky rozhodnutí, řádek tabulky potíží o trojrozměrné ploše, zdroj Field (2026) a odkazy na
+  dokumentaci plotly, `cut_number()` a `expand_grid()`. Stejná věta vypadla z `index.qmd`.
+- **Upraveno, aby text obstál samostatně:** odrážka o omezeních Johnsonova–Neymanova intervalu
+  odkazovala na druhou analýzu. Nově jednou větou říká, že se efekt může měnit i skokem nebo
+  jen v části rozsahu moderátoru a že to lze orientačně ověřit odhadem efektu ve skupinách
+  moderátoru, s odkazem na Hainmueller et al. (2019); postup sám kapitola už nepředvádí.
+  Ze shrnutí vypadlo doporučení uvádět vzorce nalezené při prohlížení dat jako explorační,
+  protože se opíralo o prahový model. Věta o `mode = "wb"` zmiňuje RDS už jen obecně.
+- **Odstraněno z repozitáře:** `data/clean/videohry.rds`, `scripts/prepare_lesson_12_data.R`,
+  výjimka v `.gitignore`, položka v `project.resources`, balíček plotly v instalačním skriptu
+  a v CI, pravidlo `.html-widget` v `quarto/lesson.css` a příslušné části `data/README.md`
+  a `docs/provoz.md`. Místní `data/raw/video_games.jasp` a soubory ve `zdroje/` zůstávají
+  uživateli a v Gitu nikdy nebyly. Soubor `videohry.rds` zůstává dostupný v historii (commit
+  `b34ab67`, na který je připnuta i adresa souboru CSV v kapitole).
+- **Kontroly:** z `check-lesson-12.R` vypadly kontroly druhé analýzy, widgetu a shody RDS
+  se souborem JASP, z `check-lesson-12-downloads.R` soubor RDS, z `check-html.cjs` kontrola
+  widgetu, snímky 3D grafu a grafu po kvintilech; kapitola má jeden soubor ke stažení
+  a `_book/data/clean` čtyři soubory.
+- **Slovník a mapa:** dvanáctá kapitola byla při této úpravě doplněna do
+  `docs/terminologie.md` (oddíl „Moderace“) a `docs/mapa_ucebnice.md` (přehled, osnova,
+  položky „Navazuje se na ni“ u lekcí 1, 4, 5, 7, 9 a 11). Seznam „Pojmy zavedené v kapitole“
+  v záznamu níže je tím vyřízen; prahový model a funkce plotly, `cut_number()`
+  a `expand_grid()` se nedoplňovaly, protože v kapitole už nejsou.
+- **Ověření (29. 11. 2026):** `check-lesson-12.R` v čisté relaci, render celé knihy,
+  `check-r.R` (všechny kapitoly včetně `check-dokumentace.R`: 298 id, mapa pokrývá lekce 1–12)
+  a `check-html.cjs` prošly. Dvanáctá kapitola: 8 sbalených a rozbalitelných řešení, kopírování
+  77 bloků, 5 grafů s lightboxem, 422 místních cílů odkazů, žádná chyba JavaScriptu, mobil
+  390/390 px. Zbylé grafy se nezměnily, znovu byl prohlédnut jen snímek oddílu se souborem
+  ke stažení. `check-lesson-12-downloads.R` ověřil adresu CSV připnutou na commit `b34ab67`.
+  Běh CI na GitHubu tímto ověřen není.
+
 ## Dvanáctá kapitola: moderace v lineární regresi, 28. 11. 2026
 
 Dvanáctá kapitola nemá podkladový skript. Hlavní analýza vychází ze staršího zadání

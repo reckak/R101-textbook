@@ -1,11 +1,11 @@
 ---
 title: "Moderace v lineární regresi"
-subtitle: "Interakce kategoriálního a spojitého prediktoru, plánované kontrasty, podmíněné efekty a Johnsonův–Neymanův interval na datech o protestu proti diskriminaci; interakce dvou spojitých prediktorů"
+subtitle: "Interakce kategoriálního a spojitého prediktoru, plánované kontrasty, podmíněné efekty a Johnsonův–Neymanův interval na datech o protestu proti diskriminaci"
 ---
 
 ## Co se naučíte {#sec-moderace-cile}
 
-V této lekci projdete analýzu **moderace** od kontroly dat po závěr. O moderaci mluvíme tehdy, když efekt jedné proměnné závisí na hodnotě jiné proměnné. Budeme se ptát, zda je právnička, kterou firma nespravedlivě nepovýšila, lidem sympatičtější, když proti diskriminaci protestuje, a zda to závisí na tom, nakolik hodnotitelky věří, že jsou ženy ve společnosti diskriminovány. Experimentální podmínku se třemi skupinami nejprve zařadíme do modelu pomocí indikátorových proměnných a potom pomocí **plánovaných kontrastů**, které odpovídají přímo na výzkumné otázky. Vysvětlíme, co znamenají koeficienty modelu s interakcí a proč pomáhá **centrování**. Interakci rozložíme na **podmíněné efekty**: směrnice moderátoru v jednotlivých skupinách a rozdíl mezi skupinami při různých hodnotách moderátoru. **Johnsonův–Neymanův interval** pak ukáže, od které hodnoty moderátoru je efekt statisticky významný. V diagnostice narazíme na nestejné rozptyly a na jedno vlivné pozorování a ověříme, nakolik na nich závěry závisejí. Ve druhé, kratší analýze se podíváme na interakci dvou spojitých prediktorů, zobrazíme ji ve dvou i ve třech rozměrech a ukážeme, že se efekt prediktoru nemusí s hodnotou moderátoru měnit postupně, jak model předpokládá, ale třeba skokem.
+V této lekci projdete analýzu **moderace** od kontroly dat po závěr. O moderaci mluvíme tehdy, když efekt jedné proměnné závisí na hodnotě jiné proměnné. Budeme se ptát, zda je právnička, kterou firma nespravedlivě nepovýšila, lidem sympatičtější, když proti diskriminaci protestuje, a zda to závisí na tom, nakolik hodnotitelky věří, že jsou ženy ve společnosti diskriminovány. Experimentální podmínku se třemi skupinami nejprve zařadíme do modelu pomocí indikátorových proměnných a potom pomocí **plánovaných kontrastů**, které odpovídají přímo na výzkumné otázky. Vysvětlíme, co znamenají koeficienty modelu s interakcí a proč pomáhá **centrování**. Interakci rozložíme na **podmíněné efekty**: směrnice moderátoru v jednotlivých skupinách a rozdíl mezi skupinami při různých hodnotách moderátoru. **Johnsonův–Neymanův interval** pak ukáže, od které hodnoty moderátoru je efekt statisticky významný. V diagnostice narazíme na nestejné rozptyly a na jedno vlivné pozorování a ověříme, nakolik na nich závěry závisejí.
 
 U každého kroku uvádíme, co děláme, proč to děláme a jak výsledek číst. Navážeme hlavně na [devátou lekci](lekce_09.qmd): na funkci `lm()` a čtení koeficientů (oddíly [-@sec-regrese-lm] a [-@sec-regrese-broom]), na srovnání vnořených modelů (oddíl [-@sec-regrese-prirustek]), na centrování (oddíl [-@sec-regrese-roky]), na diagnostiku a vlivná pozorování (oddíly [-@sec-regrese-diagnostika] a [-@sec-regrese-vlivne]) a na analýzu citlivosti (oddíl [-@sec-regrese-citlivost]). Z [jedenácté lekce](lekce_11.qmd) využijeme indikátorové proměnné (oddíl [-@sec-anova-indikatory]), interakci dvou faktorů (oddíl [-@sec-anova-model-helma]), odhadnuté marginální průměry a podmíněné efekty v balíčku emmeans (oddíly [-@sec-anova-emm] a [-@sec-anova-podminene]) a robustní směrodatné chyby předávané argumentem `vcov.` (nepovinný oddíl [-@sec-anova-nw]). Předpokládáme znalost vícenásobné lineární regrese ze statistiky.
 
@@ -13,18 +13,17 @@ U každého kroku uvádíme, co děláme, proč to děláme a jak výsledek čí
 
 Otevřete projekt `r101` a založte skript `scripts/12_moderace.R`.
 
-### Soubory k této lekci {#sec-moderace-data}
+### Soubor k této lekci {#sec-moderace-data}
 
-Stáhněte oba soubory. První uložte do složky `data/raw`, druhý do složky `data/clean` svého projektu:
+Stáhněte soubor s daty a uložte jej do složky `data/raw` svého projektu:
 
 ::: table-responsive
 | Soubor ke stažení | Obsah |
 |:-----------------------------------|:-----------------------------------|
-| [Garcia_v5_2026.csv](../data/raw/Garcia_v5_2026.csv){download="Garcia_v5_2026.csv"} | Hlavní analýza. Data z experimentu o tom, jak ženy hodnotí právničku, která protestuje nebo neprotestuje proti diskriminaci: 130 řádků, experimentální skupina, vnímaný sexismus, hněv, sympatie, přiměřenost reakce a pozice ve firmě. |
-| [videohry.rds](../data/clean/videohry.rds){download="videohry.rds"} | Druhá analýza (oddíl [-@sec-moderace-hry]). Fiktivní data 442 osob: agresivita, hraní videoher a rysy bezcitnosti. |
+| [Garcia_v5_2026.csv](../data/raw/Garcia_v5_2026.csv){download="Garcia_v5_2026.csv"} | Data z experimentu o tom, jak ženy hodnotí právničku, která protestuje nebo neprotestuje proti diskriminaci: 130 řádků, experimentální skupina, vnímaný sexismus, hněv, sympatie, přiměřenost reakce a pozice ve firmě. |
 :::
 
-První soubor vychází ze studie Donny Garcia a jejích kolegů ([Garcia et al., 2010](https://doi.org/10.1002/ejsp.644)), kterou představíme v oddílu [-@sec-moderace-kontext]. **Data jsou pro didaktické účely upravena.** Výsledky proto slouží k nácviku analýzy, s výsledky článku se neshodují a nelze je brát jako zjištění o postojích k diskriminaci. Jednu z úprav je třeba znát předem: účastnicemi studie byly vysokoškolské studentky a proměnná `level`, tedy pozice ve firmě, do dat přibyla až pro výuku. Lze si ale představit, že by na stejné otázky odpovídaly zaměstnankyně firmy na různých pozicích, a s touto představou budeme pracovat.
+Soubor vychází ze studie Donny Garcia a jejích kolegů ([Garcia et al., 2010](https://doi.org/10.1002/ejsp.644)), kterou představíme v oddílu [-@sec-moderace-kontext]. **Data jsou pro didaktické účely upravena.** Výsledky proto slouží k nácviku analýzy, s výsledky článku se neshodují a nelze je brát jako zjištění o postojích k diskriminaci. Jednu z úprav je třeba znát předem: účastnicemi studie byly vysokoškolské studentky a proměnná `level`, tedy pozice ve firmě, do dat přibyla až pro výuku. Lze si ale představit, že by na stejné otázky odpovídaly zaměstnankyně firmy na různých pozicích, a s touto představou budeme pracovat.
 
 ::: table-responsive
 | Proměnná | Význam |
@@ -33,7 +32,7 @@ První soubor vychází ze studie Donny Garcia a jejích kolegů ([Garcia et al.
 | `protest` | Experimentální skupina podle toho, jak příběh končil: `0` = právnička neprotestovala, `1` = individuální protest, `2` = kolektivní protest. |
 | `sexism` | Vnímaný sexismus: průměr položek škály Modern Sexism Scale, rozsah 1–7. Vyšší hodnota znamená silnější přesvědčení, že jsou ženy ve společnosti diskriminovány. |
 | `anger` | Hněv vůči právničce, jedna položka, 1–7. |
-| `liking` | Sympatie k právničce: průměr několika položek, 1–7. Závislá proměnná hlavní analýzy. |
+| `liking` | Sympatie k právničce: průměr několika položek, 1–7. Závislá proměnná této lekce. |
 | `respappr` | Hodnocení, nakolik byla reakce právničky přiměřená: průměr čtyř položek, 1–7. |
 | `level` | Pozice ve firmě: `1` = juniorní, `2` = střední management, `3` = vrcholový management. Proměnná doplněná pro výuku. |
 
@@ -42,12 +41,12 @@ První soubor vychází ze studie Donny Garcia a jejích kolegů ([Garcia et al.
 
 ### Balíčky a načtení dat {#sec-moderace-balicky}
 
-Nově použijeme dva balíčky. **`interactions`** obsahuje nástroje pro rozbor interakcí; využijeme z něj funkci `johnson_neyman()`. **`plotly`** kreslí interaktivní grafy a poslouží nám v nepovinné části k trojrozměrnému grafu. Pokud je ještě nemáte, nainstalujte je jednorázově v konzoli:
+Nově použijeme balíček **`interactions`**, který obsahuje nástroje pro rozbor interakcí; využijeme z něj funkci `johnson_neyman()`. Pokud jej ještě nemáte, nainstalujte jej jednorázově v konzoli:
 
 ```{r}
 #| label: l12-instalace
 #| eval: false
-install.packages(c("interactions", "plotly"))
+install.packages("interactions")
 ```
 
 Balíčky broom a car znáte z deváté lekce (oddíl [-@sec-regrese-balicky]), rstatix ze sedmé, emmeans a sandwich z jedenácté (oddíl [-@sec-anova-balicky]). Načteme jen ty, jejichž funkce budeme používat často; funkce ostatních voláme s předponou `balicek::funkce()` (oddíl [-@sec-balicky]).
@@ -82,7 +81,7 @@ Z hodnoty 4,87 se stalo 487 a z hodnoty 5,5 se stalo 55. Sloupce zůstaly číse
 
 ### Alternativa: načtení dat z URL {#sec-moderace-url}
 
-Místo ručního stažení můžete soubory načíst přímo z internetu, protože `read_csv()` i `read_rds()` přijímají místo cesty k souboru také URL (devátá lekce, oddíl [-@sec-regrese-url]). Odkazy vedou na pevnou verzi dat v repozitáři učebnice; dlouhý řetězec znaků je identifikátor této verze, takže pozdější změny repozitáře vstupní data příkladu nezmění. Následující kód můžete spustit, máte-li připojení k internetu:
+Místo ručního stažení můžete soubor načíst přímo z internetu, protože `read_csv()` přijímá místo cesty k souboru také URL (devátá lekce, oddíl [-@sec-regrese-url]). Odkaz vede na pevnou verzi dat v repozitáři učebnice; dlouhý řetězec znaků je identifikátor této verze, takže pozdější změny repozitáře vstupní data příkladu nezmění. Následující kód můžete spustit, máte-li připojení k internetu:
 
 ```{r}
 #| label: l12-url-nacteni
@@ -92,36 +91,30 @@ adresa_repozitare <- str_c(
   "b34ab67e663ec4e997c3669e3ca45b106e3f65c5/"
 )
 garcia_url <- str_c(adresa_repozitare, "data/raw/Garcia_v5_2026.csv")
-videohry_url <- str_c(adresa_repozitare, "data/clean/videohry.rds")
 
 garcia <- read_csv(garcia_url, locale = locale(decimal_mark = ","))
-hraci <- read_rds(videohry_url)
 
 glimpse(garcia)
 ```
 
 Výsledek je stejný jako při načtení z disku: 130 řádků a 7 sloupců. Argument `locale` je potřeba i zde, protože o způsobu zápisu čísel rozhoduje obsah souboru, ne místo, odkud jej čteme. Adresa musí vést na samotný soubor (`raw.githubusercontent.com`), nikoli na stránku souboru na `github.com`, která vrací webovou stránku v HTML.
 
-Takto načtená data existují jen v aktuální relaci R; po restartu by se stahovala znovu. Trvalou místní kopii vytvoříte funkcí `download.file()` a potom soubory načtete z disku jako v předchozím oddílu. Kód využívá adresy z předchozího bloku:
+Takto načtená data existují jen v aktuální relaci R; po restartu by se stahovala znovu. Trvalou místní kopii vytvoříte funkcí `download.file()` a potom soubor načtete z disku jako v předchozím oddílu. Kód využívá adresu z předchozího bloku:
 
 ```{r}
 #| label: l12-url-download
 #| eval: false
 dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
-dir.create("data/clean", recursive = TRUE, showWarnings = FALSE)
 
 download.file(url = garcia_url,
               destfile = "data/raw/Garcia_v5_2026.csv",
-              mode = "wb")
-download.file(url = videohry_url,
-              destfile = "data/clean/videohry.rds",
               mode = "wb")
 
 garcia <- read_csv("data/raw/Garcia_v5_2026.csv",
                    locale = locale(decimal_mark = ","))
 ```
 
-`mode = "wb"` zapíše stažené bajty beze změny. U binárních souborů, jako je RDS, je nezbytný a u textových neuškodí, proto jej uvádíme vždy.
+`mode = "wb"` zapíše stažené bajty beze změny. U binárních souborů, jako je RDS, je nezbytný; u textových neuškodí a uchová soubor přesně v podobě, v jaké je uložen v repozitáři.
 
 ## Kontext výzkumu {#sec-moderace-kontext}
 
@@ -778,7 +771,7 @@ Johnsonův–Neymanův interval je užitečné shrnutí, ale snadno se čte chyb
 -   **Hranice není psychologický práh.** Efekt protestu se podle modelu mění plynule: při vnímaném sexismu 5,0 je 0,33 a při 5,2 je 0,44. Na hodnotě 5,11 se neděje nic zvláštního, jen právě tam interval spolehlivosti přestává zahrnovat nulu. Poloha hranice závisí i na velikosti vzorku; s více účastnicemi by byly intervaly užší a hranice by ležela níže.
 -   **„Nevýznamný“ neznamená „nulový“.** Pod hranicí není doloženo, že efekt chybí. U nízkých hodnot moderátoru je interval tak široký, že připouští efekt záporný i kladný.
 -   **Jde o mnoho testů najednou.** Oblast významnosti vzniká posouzením efektu v každém bodě zvlášť, bez korekce na počet srovnání, a pravděpodobnost falešně pozitivního nálezu je proto vyšší než 5 % ([Bauer & Curran, 2005](https://doi.org/10.1207/s15327906mbr4003_5); [Esarey & Sumner, 2018](https://doi.org/10.1177/0010414017730080)). Korekci ukáže cvičení 6.
--   **Platí jen v pozorovaném rozsahu** a za předpokladu, že se efekt s moderátorem mění lineárně. Tento předpoklad nemusí platit, jak uvidíme ve druhé analýze (oddíl [-@sec-moderace-skok]).
+-   **Platí jen v pozorovaném rozsahu** a za předpokladu, že se efekt s moderátorem mění lineárně. Tento předpoklad nemusí platit: efekt se může měnit i skokem nebo jen v části rozsahu moderátoru. Orientačně jej ověříte tak, že moderátor rozdělíte do několika skupin a efekt odhadnete v každé zvlášť ([Hainmueller et al., 2019](https://doi.org/10.1017/pan.2018.46)).
 -   **Závisí na směrodatných chybách.** Pokud nejsou splněny předpoklady modelu, může být hranice jinde. To ověříme v následujícím oddílu.
 
 ### Cvičení 6: Interval pro typ protestu a korekce na počet testů {.exercise}
@@ -999,340 +992,6 @@ Ve zprávě o moderaci uvádíme, jak byly proměnné kódovány a centrovány, 
 
 Závěr neopakuje celý výstup. Říká, co data ukazují, s jakou jistotou a na čem tato jistota závisí. U moderace je to zvlášť důležité: odhady interakcí bývají méně přesné než odhady hlavních efektů, a o to větší pozornost si zaslouží kontrola předpokladů.
 
-## Druhá analýza: dva spojité prediktory {#sec-moderace-hry}
-
-V hlavní analýze byl prediktor kategoriální a moderátor spojitý. Stejně často jsou spojité obě proměnné. Model se zapisuje stejně, jen je třeba věnovat víc pozornosti tomu, jak interakci zobrazit a zda platí předpoklad, který byl dosud skrytý: že se efekt s moderátorem mění **rovnoměrně**.
-
-### Data a otázka {#sec-moderace-hry-data}
-
-Soubor `videohry.rds` obsahuje **fiktivní data** vytvořená pro výuku; pocházejí z učebnice Andyho Fielda (2026). Představují 442 mladých lidí, u nichž výzkumnice zjišťovala tři údaje:
-
-::: table-responsive
-| Proměnná | Význam |
-|:-----------------------------------|:-----------------------------------|
-| `id` | Pořadové číslo osoby. |
-| `agresivita` | Míra agresivního chování; škála od 0 (žádná agrese) do 100 (extrémní agrese). |
-| `videohry` | Počet hodin týdně strávených hraním videoher. |
-| `bezcitnost` | Rysy bezcitnosti a nedostatku emocí (anglicky *callous-unemotional traits*), například chybějící pocit viny a empatie; škála od 0 do 72. |
-
-: Proměnné v souboru `videohry.rds` {#tbl-moderace-hry-promenne}
-:::
-
-Ptáme se, zda hraní videoher souvisí s agresivitou a zda tato souvislost závisí na rysech bezcitnosti. **Hlavním prediktorem** je hraní videoher, **moderátorem** bezcitnost. Žádná proměnná nebyla manipulována, jde o průřezová data. I kdyby byla skutečná, nedovolila by tvrdit, že hraní agresivitu způsobuje: agresivnější lidé mohou hry vyhledávat a obojí může mít společné příčiny.
-
-```{r}
-#| label: l12-hry-nacteni
-hraci <- read_rds("data/clean/videohry.rds")
-glimpse(hraci)
-
-hraci |>
-  summarise(across(c(agresivita, videohry, bezcitnost),
-                   list(M = mean, SD = sd, min = min, max = max,
-                        chybi = ~ sum(is.na(.x))))) |>
-  pivot_longer(everything(),
-               names_to = c("promenna", ".value"),
-               names_sep = "_")
-
-hraci |>
-  select(agresivita, videohry, bezcitnost) |>
-  rstatix::cor_mat()
-```
-
-Tabulka má 442 řádků a žádná hodnota nechybí (sloupec `chybi`). Hraní videoher se pohybuje od 1 do 38 hodin týdně (*M* = 21,8), bezcitnost od 0 do 43 (*M* = 18,6) a agresivita od 9 do 82 (*M* = 40,1); všechny hodnoty leží v možném rozsahu škál. Agresivita souvisí hlavně s bezcitností (*r* = 0,59), s hraním videoher jen slabě (*r* = 0,13). Oba prediktory spolu téměř nesouvisejí (*r* = 0,05).
-
-### Model s interakcí {#sec-moderace-hry-model}
-
-U dvou spojitých prediktorů centrujeme oba. Koeficient každého z nich se totiž v modelu s interakcí vztahuje k nulové hodnotě toho druhého a nula hodin hraní ani nulová bezcitnost nejsou hodnoty, ke kterým bychom chtěli výsledky vztahovat:
-
-```{r}
-#| label: l12-hry-model
-hraci <- hraci |>
-  mutate(videohry_c = videohry - mean(videohry),
-         bezcitnost_c = bezcitnost - mean(bezcitnost))
-
-model_hry_aditivni <- lm(agresivita ~ videohry_c + bezcitnost_c, data = hraci)
-model_hry <- lm(agresivita ~ videohry_c * bezcitnost_c, data = hraci)
-
-tidy(model_hry, conf.int = TRUE)
-
-anova(model_hry_aditivni, model_hry)
-
-bind_rows(
-  "bez interakce" = glance(model_hry_aditivni),
-  "s interakcí" = glance(model_hry),
-  .id = "model"
-) |>
-  select(model, r.squared, adj.r.squared, sigma, df.residual)
-```
-
--   **`videohry_c` = 0,17** (95% CI \[0,04; 0,30\]). U osoby s průměrnou bezcitností je každá hodina hraní týdně navíc spojena s agresivitou vyšší o 0,17 bodu.
--   **`bezcitnost_c` = 0,76** (95% CI \[0,66; 0,86\]). U osoby s průměrným počtem hodin hraní je každý bod bezcitnosti spojen s agresivitou vyšší o 0,76 bodu.
--   **`videohry_c:bezcitnost_c` = 0,027** (95% CI \[0,013; 0,041\]). S každým bodem bezcitnosti se směrnice hraní videoher zvětšuje o 0,027. Samotné číslo je malé, protože se vztahuje k jedinému bodu na škále s rozpětím přes 40 bodů; na rozpětí deseti bodů bezcitnosti jde o změnu směrnice o 0,27, tedy větší, než je sama směrnice při průměrné bezcitnosti.
--   Interakce zvyšuje *R*^2^ z 0,356 na 0,377 a je statisticky významná, *F*(1, 438) = 15,03, *p* \< 0,001. Protože ji tvoří jediný součin, je tento test shodný s *t*-testem koeficientu.
-
-Velikost koeficientu součinu sama o síle moderace mnoho neříká, protože závisí na jednotkách obou proměnných. Srozumitelnější jsou podmíněné směrnice, tedy směrnice prediktoru při zvolených hodnotách moderátoru.
-
-### Podmíněné směrnice a Johnsonův–Neymanův interval {#sec-moderace-hry-smernice}
-
-Stejně jako v hlavní analýze použijeme pro emmeans zápis téhož modelu v původních jednotkách. Funkce `emtrends()` spočítá směrnici hraní videoher pro zvolené hodnoty moderátoru:
-
-```{r}
-#| label: l12-hry-smernice
-model_hry_puvodni <- lm(agresivita ~ videohry * bezcitnost, data = hraci)
-
-hodnoty_bezcitnosti <- mean(hraci$bezcitnost) + c(-1, 0, 1) * sd(hraci$bezcitnost)
-hodnoty_bezcitnosti
-
-emtrends(model_hry_puvodni, ~ bezcitnost, var = "videohry",
-         at = list(bezcitnost = hodnoty_bezcitnosti)) |>
-  summary(infer = TRUE)
-```
-
-Při nízké bezcitnosti (9,0) je směrnice hraní videoher blízká nule (−0,09, 95% CI \[−0,29; 0,10\]). Při průměrné (18,6) je směrnice 0,17 a při vysoké (28,2) je 0,43 (95% CI \[0,25; 0,61\]): deset hodin hraní týdně navíc odpovídá agresivitě vyšší o více než čtyři body.
-
-```{r}
-#| label: l12-hry-jn
-jn_hry <- interactions::johnson_neyman(model_hry_puvodni, pred = videohry,
-                                       modx = bezcitnost, plot = FALSE)
-jn_hry
-
-hraci |>
-  summarise(pod_dolni = sum(bezcitnost < jn_hry$bounds[["Lower"]]),
-            nad_horni = sum(bezcitnost > jn_hry$bounds[["Higher"]]))
-```
-
-Tentokrát leží obě hranice v pozorovaném rozsahu. Směrnice hraní videoher je statisticky významná mimo interval 2,48 až 17,38: **kladná** nad hodnotou 17,38, což se týká 226 osob, a **záporná** pod hodnotou 2,48, což se týká 7 osob. Druhý výsledek je zvláštní. Model tvrdí, že u lidí s téměř nulovou bezcitností jde více hraní ruku v ruce s nižší agresivitou. Než takový závěr přijmeme, podíváme se, zda jej podporují data, nebo zda jej vytvořil model.
-
-### Graf po skupinách moderátoru {#sec-moderace-hry-kvintily}
-
-Nejjednodušší způsob, jak zobrazit interakci dvou spojitých proměnných, je rozdělit moderátor do několika skupin a nakreslit vztah prediktoru a závislé proměnné v každé z nich. Funkce `cut_number()` z ggplot2 rozdělí hodnoty do zadaného počtu skupin s přibližně stejným počtem osob; při pěti skupinách jsou hranicemi kvintily:
-
-```{r}
-#| label: l12-hry-skupiny
-hraci |>
-  mutate(skupina_bezcitnosti = cut_number(bezcitnost, n = 5)) |>
-  summarise(n = n(), min = min(bezcitnost), max = max(bezcitnost),
-            .by = skupina_bezcitnosti) |>
-  arrange(skupina_bezcitnosti)
-```
-
-Automatické názvy skupin jsou intervaly: `(9.2,15]` znamená „více než 9,2 a nejvýše 15“. Protože bezcitnost nabývá jen celých čísel, patří do této skupiny hodnoty 10 až 15, jak ukazují sloupce `min` a `max`. Skupiny mají 79 až 104 osob. Vytvoříme je znovu, tentokrát se srozumitelnými názvy v argumentu `labels`, a uložíme do dat:
-
-```{r}
-#| label: fig-moderace-hry-kvintily
-#| fig-cap: "Agresivita podle hraní videoher v pěti skupinách osob rozdělených podle bezcitnosti (kvintily). Přímka je regresní přímka odhadnutá zvlášť v každé skupině, šedý pás její 95% interval spolehlivosti."
-#| fig-alt: "Pět bodových grafů vedle sebe, nadepsaných rozmezím bezcitnosti 0–9, 10–15, 16–21, 22–28 a 29–43. V prvních třech panelech je regresní přímka téměř vodorovná ve výšce přibližně 30, 35 a 41 bodů agresivity. Ve čtvrtém a pátém panelu přímka zřetelně stoupá, zhruba z 38 na 55 a z 38 na 60 bodů."
-#| fig-width: 9
-#| fig-height: 3.8
-hraci <- hraci |>
-  mutate(skupina_bezcitnosti = cut_number(
-    bezcitnost, n = 5,
-    labels = c("0–9", "10–15", "16–21", "22–28", "29–43")
-  ))
-
-ggplot(hraci, aes(x = videohry, y = agresivita)) +
-  geom_point(alpha = 0.3) +
-  geom_smooth(method = "lm", formula = y ~ x) +
-  facet_wrap(~ skupina_bezcitnosti, nrow = 1) +
-  labs(x = "Hraní videoher (hodiny týdně)",
-       y = "Agresivita")
-```
-
-@fig-moderace-hry-kvintily ukazuje dvě věci. Přímky leží v každém dalším panelu výš, což odpovídá silné souvislosti bezcitnosti s agresivitou. A sklon přímek se mění: v prvních třech skupinách jsou téměř vodorovné, ve dvou skupinách s nejvyšší bezcitností stoupají. Hraní videoher tedy s agresivitou souvisí jen u osob s vyšší bezcitností.
-
-Rozdělení spojité proměnné do skupin se hodí pro **zobrazení** a kontrolu modelu. Jako náhrada spojitého moderátoru v samotné analýze se obecně nedoporučuje: ztrácí informaci a výsledek závisí na tom, kde hranice skupin leží.
-
-### Nepovinně: interakce ve třech rozměrech {#sec-moderace-hry-3d}
-
-Model se dvěma spojitými prediktory předpovídá agresivitu pro každou kombinaci hodin hraní a bezcitnosti. Tyto predikce tvoří plochu nad rovinou obou prediktorů a balíček plotly ji umí nakreslit jako interaktivní graf, kterým lze otáčet myší.
-
-Plocha se zadává jako matice: řádky odpovídají hodnotám na ose *y*, sloupce hodnotám na ose *x*. Připravíme proto mřížku kombinací obou prediktorů funkcí `expand_grid()`, pro každou kombinaci spočítáme predikci a hodnoty uspořádáme do matice:
-
-```{r}
-#| label: fig-moderace-hry-3d
-#| fig-cap: "Interaktivní trojrozměrný graf: body jsou jednotlivé osoby, plocha predikce modelu s interakcí hraní videoher a bezcitnosti. Grafem lze otáčet tažením myši."
-#| fig-alt: "Trojrozměrný graf s osami hraní videoher, bezcitnost a agresivita. Mrakem bodů jednotlivých osob prochází zkroucená plocha predikcí: u nejnižší bezcitnosti s rostoucím hraním klesá z 33 na 20 bodů agresivity, u nejvyšší bezcitnosti stoupá ze 41 na 72 bodů."
-osa_videohry <- seq(min(hraci$videohry), max(hraci$videohry), length.out = 25)
-osa_bezcitnost <- seq(min(hraci$bezcitnost), max(hraci$bezcitnost), length.out = 25)
-
-mrizka <- expand_grid(bezcitnost = osa_bezcitnost, videohry = osa_videohry)
-mrizka <- mrizka |>
-  mutate(predikce = predict(model_hry_puvodni, newdata = mrizka))
-
-plocha <- matrix(mrizka$predikce, nrow = length(osa_bezcitnost), byrow = TRUE)
-
-plotly::plot_ly() |>
-  plotly::add_markers(data = hraci,
-                      x = ~videohry, y = ~bezcitnost, z = ~agresivita,
-                      marker = list(size = 2.5, color = "black", opacity = 0.5)) |>
-  plotly::add_surface(x = osa_videohry, y = osa_bezcitnost, z = plocha,
-                      opacity = 0.7, showscale = FALSE) |>
-  plotly::layout(
-    scene = list(xaxis = list(title = "Videohry (h týdně)", nticks = 5),
-                 yaxis = list(title = "Bezcitnost", nticks = 5),
-                 zaxis = list(title = "Agresivita"),
-                 camera = list(eye = list(x = -2.3, y = -2.3, z = 1.1))),
-    showlegend = FALSE
-  ) |>
-  plotly::config(displaylogo = FALSE, scrollZoom = FALSE)
-```
-
-`expand_grid()` vytvoří všechny kombinace zadaných hodnot, zde 25 × 25 = 625 řádků, a první proměnnou mění nejpomaleji. Funkce `matrix()` s `byrow = TRUE` plní matici po řádcích, takže každý řádek matice odpovídá jedné hodnotě bezcitnosti. Vlnovka v zápisu `x = ~videohry` říká, že jde o sloupec tabulky zadané v `data`. `plot_ly()` založí prázdný graf, `add_markers()` do něj přidá body, `add_surface()` plochu, `layout()` nastavuje popisky os a výchozí úhel pohledu (`camera`) a `config()` skryje logo a vypne přibližování kolečkem myši, aby graf nezachytával posouvání stránky.
-
-Kdyby model interakci neobsahoval, byla by plocha rovnou nakloněnou deskou: sklon ve směru hraní videoher by byl všude stejný. Interakce desku **zkrucuje**. Na okraji s nejnižší bezcitností plocha se vzrůstajícím hraním klesá (z 33 na 20 bodů agresivity), na okraji s nejvyšší bezcitností prudce stoupá (ze 41 na 72 bodů). Řezy plochou při pevné bezcitnosti jsou přímky, jejichž sklon se plynule mění; to jsou podmíněné směrnice z oddílu [-@sec-moderace-hry-smernice]. Zda plocha vystihuje data stejně dobře ve všech svých rozích, se z trojrozměrného pohledu posuzuje obtížně; k tomu se vrátíme v oddílu [-@sec-moderace-skok].
-
-Trojrozměrný graf je efektní, ale čte se hůř než panely v grafu [-@fig-moderace-hry-kvintily] a v tištěné zprávě jej použít nelze. Hodí se hlavně k tomu, abyste si udělali představu, co model s interakcí dvou spojitých proměnných tvrdí.
-
-## Mění se efekt postupně, nebo skokem? {#sec-moderace-skok}
-
-### Co model předpokládá {#sec-moderace-skok-predpoklad}
-
-Model se součinem předpokládá, že se směrnice prediktoru mění s moderátorem **lineárně**: s každým bodem bezcitnosti o stejných 0,027. Z toho plyne i podivný závěr o záporné směrnici u nejnižší bezcitnosti. Je-li směrnice u vysoké bezcitnosti výrazně kladná a má-li klesat rovnoměrně, musí někde projít nulou a pokračovat do záporných hodnot.
-
-@fig-moderace-hry-kvintily ale naznačuje něco jiného: tři skupiny s téměř nulovou směrnicí a dvě se směrnicí zřetelně kladnou. Porovnáme proto směrnice odhadnuté přímo v pěti skupinách s těmi, které pro stejné skupiny předpovídá model s lineární interakcí. Směrnice ve skupinách získáme z modelu, kde je moderátorem faktor `skupina_bezcitnosti`; pro lineární model dosadíme průměrnou bezcitnost každé skupiny:
-
-```{r}
-#| label: l12-hry-smernice-skupin
-model_skupiny <- lm(agresivita ~ videohry * skupina_bezcitnosti, data = hraci)
-
-smernice_skupiny <- emtrends(model_skupiny, ~ skupina_bezcitnosti,
-                             var = "videohry") |>
-  summary(infer = TRUE) |>
-  as_tibble()
-
-stredy_skupin <- hraci |>
-  summarise(bezcitnost = mean(bezcitnost), .by = skupina_bezcitnosti) |>
-  arrange(skupina_bezcitnosti)
-
-smernice_linearni <- emtrends(model_hry_puvodni, ~ bezcitnost, var = "videohry",
-                              at = list(bezcitnost = stredy_skupin$bezcitnost)) |>
-  summary(infer = TRUE) |>
-  as_tibble() |>
-  mutate(skupina_bezcitnosti = stredy_skupin$skupina_bezcitnosti)
-
-srovnani_smernic <- bind_rows(
-  "odhad ve skupině" = smernice_skupiny,
-  "předpověď lineární interakce" = smernice_linearni,
-  .id = "zdroj"
-) |>
-  select(zdroj, skupina_bezcitnosti, videohry.trend, lower.CL, upper.CL)
-
-srovnani_smernic
-```
-
-```{r}
-#| label: fig-moderace-hry-smernice
-#| fig-cap: "Směrnice hraní videoher v pěti skupinách podle bezcitnosti: odhad přímo ve skupině a hodnota, kterou pro průměrnou bezcitnost skupiny předpovídá model s lineární interakcí. Úsečky jsou 95% intervaly spolehlivosti."
-#| fig-alt: "Graf s pěti skupinami bezcitnosti na vodorovné ose a směrnicí hraní videoher na svislé ose. Odhady přímo ve skupinách jsou v prvních třech skupinách u nuly (0,04, −0,04 a −0,06) a ve dvou nejvyšších skupinách 0,56 a 0,62. Předpovědi lineární interakce rostou rovnoměrně: −0,16, 0,01, 0,17, 0,34 a 0,57. Intervaly odhadů ve skupinách jsou širší než intervaly předpovědí modelu."
-ggplot(srovnani_smernic,
-       aes(x = skupina_bezcitnosti, y = videohry.trend,
-           color = zdroj, shape = zdroj)) +
-  geom_hline(yintercept = 0, linetype = "dashed") +
-  geom_pointrange(aes(ymin = lower.CL, ymax = upper.CL),
-                  position = position_dodge(width = 0.4)) +
-  labs(x = "Skupina podle bezcitnosti",
-       y = "Směrnice hraní videoher",
-       color = NULL, shape = NULL) +
-  theme(legend.position = "bottom")
-```
-
-Lineární model předpovídá směrnice, které rostou přibližně rovnoměrně: −0,16, 0,01, 0,17, 0,34 a 0,57. Odhady přímo ve skupinách vypadají jinak: 0,04, −0,04 a −0,06 v prvních třech skupinách a potom 0,56 a 0,62. Místo rovnoměrného růstu vidíme **skok** mezi třetí a čtvrtou skupinou, tedy kolem hodnoty bezcitnosti 21.
-
-Nejvíc se oba pohledy rozcházejí na okrajích. V nejnižší skupině model předpovídá zápornou směrnici, kdežto odhad přímo ve skupině je blízký nule (0,04; interval od −0,28 do 0,37). Záporná oblast z Johnsonova–Neymanova intervalu je tedy nejspíš **artefakt**: vznikla tím, že model protáhl přímku změny směrnic až tam, kde už neplatí.
-
-Je ale třeba vidět i nejistotu. Intervaly odhadů ve skupinách jsou široké, každý vychází jen z 80 až 100 osob, a předpovědi lineárního modelu leží uvnitř všech pěti. Graf skok naznačuje, nedokazuje jej.
-
-### Prahový model {#sec-moderace-prah}
-
-Představu skoku lze zapsat jako model. Místo spojité bezcitnosti bude směrnici hraní videoher moderovat indikátor, zda je bezcitnost **nad prahem**. Práh položíme na hodnotu 21, tedy mezi třetí a čtvrtou skupinu. Spojitou bezcitnost v modelu ponecháme jako prediktor, protože s agresivitou souvisí v celém svém rozsahu:
-
-```{r}
-#| label: l12-hry-prah
-hraci <- hraci |>
-  mutate(vysoka_bezcitnost = if_else(bezcitnost > 21, 1, 0))
-
-hraci |> count(vysoka_bezcitnost)
-
-model_prah <- lm(agresivita ~ videohry_c * vysoka_bezcitnost + bezcitnost_c,
-                 data = hraci)
-tidy(model_prah, conf.int = TRUE)
-```
-
--   **`videohry_c` = −0,05** (95% CI \[−0,22; 0,12\]) je směrnice hraní videoher u 281 osob s bezcitností nejvýše 21. Je prakticky nulová.
--   **`videohry_c:vysoka_bezcitnost` = 0,62** (95% CI \[0,34; 0,89\]) říká, o kolik je směrnice vyšší u 161 osob nad prahem. Vychází tam −0,05 + 0,62 = 0,57 bodu agresivity na každou hodinu hraní týdně.
--   **`vysoka_bezcitnost` = 0,63** s intervalem od −2,91 do 4,16 by znamenal skok v úrovni agresivity na prahu u osoby s průměrným počtem hodin hraní; žádný takový skok data neukazují. Koeficient v modelu přesto necháváme: součin má být v modelu vždy spolu s oběma proměnnými, ze kterých vznikl, jinak by jeho význam závisel na tom, kde má prediktor nulu.
-
-Který model popisuje data lépe? Lineární a prahový model nejsou vnořené, nelze je tedy srovnat přímo funkcí `anova()`. Můžeme ale odhadnout model, který obsahuje **obě** interakce, a ptát se, co každá z nich přidává k té druhé:
-
-```{r}
-#| label: l12-hry-srovnani
-model_oba <- lm(agresivita ~ videohry_c * bezcitnost_c +
-                  videohry_c * vysoka_bezcitnost,
-                data = hraci)
-
-anova(model_prah, model_oba)
-anova(model_hry, model_oba)
-
-bind_rows(
-  "lineární interakce" = glance(model_hry),
-  "prahový model" = glance(model_prah),
-  "obě interakce" = glance(model_oba),
-  .id = "model"
-) |>
-  select(model, r.squared, adj.r.squared, sigma, df.residual)
-```
-
--   Přidat lineární interakci k prahovému modelu nepřináší nic: *F*(1, 436) = 0,05, *p* = 0,83. Jakmile model zná práh, plynulá změna směrnice už nic nevysvětluje.
--   Přidat prahové členy k lineárnímu modelu pomáhá jen náznakem: *F*(2, 436) = 2,31, *p* = 0,10.
--   *R*^2^ prahového modelu (0,384) je o něco vyšší než *R*^2^ modelu s lineární interakcí (0,377), rozdíl je ale malý.
-
-Prahový model tedy popisuje data přinejmenším stejně dobře jako lineární a lépe odpovídá tomu, co ukazují skupiny. Jednoznačně mezi nimi data nerozhodnou.
-
-### Co s tím {#sec-moderace-skok-zaver}
-
-Z příkladu plyne několik doporučení pro každou analýzu moderace se spojitým moderátorem:
-
--   **Zkontrolujte tvar interakce.** Model se součinem je předpoklad, ne zjištění. Nakreslete vztah po skupinách moderátoru a porovnejte směrnice ve skupinách s předpovědí modelu, jak jsme to udělali výše. Tento postup doporučují Hainmueller et al. ([2019](https://doi.org/10.1017/pan.2018.46)), kteří při opakování analýz z publikovaných politologických studií zjistili, že předpoklad lineární změny efektu často neplatí.
--   **Nevěřte okrajům.** Podmíněné efekty a Johnsonovy–Neymanovy hranice u krajních hodnot moderátoru stojí nejvíc na předpokladu linearity a nejméně na datech.
--   **Práh nalezený v datech je hypotéza, ne výsledek.** Hodnotu 21 jsme zvolili poté, co jsme viděli graf. Intervaly a *p*-hodnoty prahového modelu s tím nepočítají a jsou příliš optimistické. Cvičení 8 navíc ukáže, že jiné prahy popisují data podobně dobře. Takové zjištění je třeba označit za explorační a ověřit na nových datech.
--   **Práh daný předem je v pořádku.** Pokud teorie nebo praxe určuje hranici, například klinický skór, od kterého se rysy považují za významné, lze prahový model naplánovat a testovat stejně jako každý jiný.
--   Existují i pružnější modely, které tvar interakce odhadují z dat bez předem daného tvaru. Přesahují rámec tohoto kurzu, ale stojí za to vědět, že volba není jen mezi přímkou a skokem.
-
-Připomeňme, že tato data jsou fiktivní. O skutečném vztahu videoher a agresivity neříkají nic a slouží jen k ukázce postupu.
-
-### Cvičení 8: Jiný práh {.exercise}
-
-Odhadněte prahový model ještě dvakrát, s prahem 18 a s prahem 25, a porovnejte *R*^2^ všech tří prahových modelů. Co z výsledku plyne pro tvrzení „efekt hraní videoher se objevuje od hodnoty bezcitnosti 21“? Proč by nebylo správné vybrat práh s nejvyšším *R*^2^ a uvést jej jako výsledek?
-
-::: {.callout-note collapse="true" title="Ukázat řešení"}
-```{r}
-#| label: l12-reseni-prahy
-hraci_prahy <- hraci |>
-  mutate(nad_18 = if_else(bezcitnost > 18, 1, 0),
-         nad_25 = if_else(bezcitnost > 25, 1, 0))
-
-model_prah_18 <- lm(agresivita ~ videohry_c * nad_18 + bezcitnost_c,
-                    data = hraci_prahy)
-model_prah_25 <- lm(agresivita ~ videohry_c * nad_25 + bezcitnost_c,
-                    data = hraci_prahy)
-
-bind_rows(
-  "práh 18" = glance(model_prah_18),
-  "práh 21" = glance(model_prah),
-  "práh 25" = glance(model_prah_25),
-  .id = "model"
-) |>
-  select(model, r.squared, adj.r.squared)
-
-tidy(model_prah_18) |> filter(str_detect(term, ":"))
-tidy(model_prah_25) |> filter(str_detect(term, ":"))
-```
-
-Poslední dva řádky kódu vyberou z tabulky koeficientů jen řádky interakcí: `str_detect(term, ":")` vrací `TRUE` tam, kde název koeficientu obsahuje dvojtečku. Všechny tři modely vysvětlují prakticky stejný podíl variability: *R*^2^ je 0,386 pro práh 18, 0,384 pro práh 21 a 0,387 pro práh 25. Rozdíl směrnic pod prahem a nad ním je ve všech případech podobný (0,59, 0,62 a 0,68). Data tedy říkají, že někde mezi hodnotami přibližně 18 a 25 se směrnice hraní videoher mění, ale neurčují kde. Tvrzení o hodnotě 21 je přesnější, než data dovolují.
-
-Vybrat práh s nejvyšším *R*^2^ by znamenalo přizpůsobit model náhodným zvláštnostem tohoto vzorku. Rozdíly ve třetím desetinném místě v jiném vzorku nevyjdou stejně a *p*-hodnota takto vybraného modelu nezohledňuje, že jsme zkoušeli více možností. Poctivé je uvést, že směrnice je v dolní části rozsahu bezcitnosti blízká nule a v horní části kladná, že přechod leží někde mezi 18 a 25 a že jde o zjištění vzešlé z prohlížení dat.
-:::
-
 ## Závěrečná úloha: přiměřenost reakce {#sec-moderace-samostatne .exercise}
 
 V nové relaci R načtěte `data/raw/Garcia_v5_2026.csv` a zopakujte analýzu moderace s jinou závislou proměnnou: hodnocením, nakolik byla reakce právničky **přiměřená** (`respappr`). Připravte data stejně jako v lekci (chybná hodnota skupiny, faktory, centrování, kontrasty). Odhadněte model s pozicí jako kontrolní proměnnou, otestujte interakci, spočítejte směrnice vnímaného sexismu ve skupinách, efekt protestu při nízkém, průměrném a vysokém vnímaném sexismu a Johnsonův–Neymanův interval. Ověřte, zda závěr o moderaci obstojí s robustními směrodatnými chybami HC3. Výsledky shrňte několika větami a porovnejte je s analýzou sympatií.
@@ -1445,9 +1104,6 @@ Závěr: U hodnocení přiměřenosti je obraz stejný jako u sympatií, ale zř
 | Vlivné pozorování jsme z hlavní analýzy nevyřadili. | Hodnoty jsou možné a není důvod považovat je za chybu; jeho vliv ukazuje analýza citlivosti. |
 | Výsledky jsme ověřili robustními směrodatnými chybami HC3. | Rozptyl reziduí se mezi skupinami liší, a klasické směrodatné chyby proto mohou být nesprávné. |
 | VIF součinů nepovažujeme za problém. | Jde o nepodstatnou multikolinearitu danou polohou nuly moderátoru; centrování ji odstraní, aniž změní model. |
-| U dat o videohrách jsme centrovali oba prediktory. | V modelu s interakcí se koeficient každého prediktoru vztahuje k nulové hodnotě druhého. |
-| Bezcitnost jsme rozdělili do pěti skupin jen pro graf a kontrolu modelu. | Skupiny ukážou tvar interakce; jako náhrada spojitého moderátoru v analýze by ztrácely informaci. |
-| Prahový model uvádíme jako explorační. | Práh byl zvolen podle dat a jiné prahy popisují data podobně dobře. |
 :::
 
 ## Časté potíže {#sec-moderace-potize}
@@ -1470,12 +1126,11 @@ Závěr: U hodnocení přiměřenosti je obraz stejný jako u sympatií, ale zř
 | VIF součinů je v desítkách. | Jde o nepodstatnou multikolinearitu; centrování ji odstraní, model je stejný. |
 | Statisticky významný je koeficient interakce, ale společný test ne (nebo naopak). | Testy mají různý počet stupňů volnosti a odpovídají na různé otázky; uveďte oba. |
 | Graf predikcí z emmeans neprochází středem bodů. | Predikce jsou zprůměrované přes úrovně kontrolní proměnné se stejnou vahou. |
-| Trojrozměrná plocha neodpovídá bodům. | Řádky matice musí odpovídat ose *y* a sloupce ose *x*; zkontrolujte pořadí v `expand_grid()` a `byrow = TRUE`. |
 :::
 
 ## Co si odnést {#sec-moderace-shrnuti}
 
-Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v regresi se zapisuje jako součin obou proměnných. V modelu s interakcí přestávají být koeficienty jednotlivých prediktorů „hlavními efekty“: každý popisuje situaci, kdy je druhá proměnná v interakci nulová. Centrování spojitých prediktorů proto slouží interpretaci, nikoli odstranění multikolinearity, a nemění predikce, *R*^2^ ani koeficient interakce. Kategoriální prediktor lze do modelu zařadit pomocí indikátorových proměnných nebo plánovaných kontrastů; jde o týž model a kontrasty mají tu výhodu, že jejich koeficienty odpovídají přímo na předem položené otázky a jejich testy mívají větší sílu než souhrnný test. Koeficient interakce sám nestačí: rozložte jej na podmíněné efekty v jednotkách závislé proměnné, tedy na směrnice ve skupinách a na efekt při zvolených hodnotách moderátoru, a ukažte je grafem. Johnsonův–Neymanův interval doplňuje tři obvyklé body pohledem na celý rozsah spojitého moderátoru, jeho hranice ale není prahem v populaci a závisí na velikosti vzorku i na předpokladech modelu. Odhady interakcí bývají nepřesné a citlivé: zkontrolujte rozptyly ve skupinách a vlivná pozorování a ukažte, jak se závěr mění s robustními směrodatnými chybami a bez vlivných pozorování. Model se součinem předpokládá, že se efekt s moderátorem mění lineárně; ověřte to zobrazením po skupinách moderátoru a nevěřte podmíněným efektům na okrajích jeho rozsahu. Vzorce objevené až při prohlížení dat, například práh, uvádějte jako explorační. A konečně: kauzálně lze číst jen efekt proměnné, která byla přidělena náhodně; měřený moderátor říká, u koho je efekt jiný, ne proč.
+Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v regresi se zapisuje jako součin obou proměnných. V modelu s interakcí přestávají být koeficienty jednotlivých prediktorů „hlavními efekty“: každý popisuje situaci, kdy je druhá proměnná v interakci nulová. Centrování spojitých prediktorů proto slouží interpretaci, nikoli odstranění multikolinearity, a nemění predikce, *R*^2^ ani koeficient interakce. Kategoriální prediktor lze do modelu zařadit pomocí indikátorových proměnných nebo plánovaných kontrastů; jde o týž model a kontrasty mají tu výhodu, že jejich koeficienty odpovídají přímo na předem položené otázky a jejich testy mívají větší sílu než souhrnný test. Koeficient interakce sám nestačí: rozložte jej na podmíněné efekty v jednotkách závislé proměnné, tedy na směrnice ve skupinách a na efekt při zvolených hodnotách moderátoru, a ukažte je grafem. Johnsonův–Neymanův interval doplňuje tři obvyklé body pohledem na celý rozsah spojitého moderátoru, jeho hranice ale není prahem v populaci a závisí na velikosti vzorku i na předpokladech modelu. Odhady interakcí bývají nepřesné a citlivé: zkontrolujte rozptyly ve skupinách a vlivná pozorování a ukažte, jak se závěr mění s robustními směrodatnými chybami a bez vlivných pozorování. Model se součinem předpokládá, že se efekt s moderátorem mění lineárně; nevěřte proto podmíněným efektům na okrajích jeho rozsahu ani mimo něj. A konečně: kauzálně lze číst jen efekt proměnné, která byla přidělena náhodně; měřený moderátor říká, u koho je efekt jiný, ne proč.
 
 ## Zdroje a další procvičení {#sec-moderace-zdroje}
 
@@ -1489,6 +1144,5 @@ Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v 
 -   Hainmueller, J., Mummolo, J., & Xu, Y. (2019). How much should we trust estimates from multiplicative interaction models? Simple tools to improve empirical practice. *Political Analysis, 27*(2), 163–192. <https://doi.org/10.1017/pan.2018.46>
 -   Dalal, D. K., & Zickar, M. J. (2012). Some common myths about centering predictor variables in moderated multiple regression and polynomial regression. *Organizational Research Methods, 15*(3), 339–362. <https://doi.org/10.1177/1094428111430540>
 -   Zeileis, A. (2004). Econometric computing with HC and HAC covariance matrix estimators. *Journal of Statistical Software, 11*(10), 1–17. <https://doi.org/10.18637/jss.v011.i10>
--   Field, A. P. (2026). *Discovering statistics using R and RStudio* (2. vydání). Sage. Zdroj fiktivních dat o videohrách; data jsou součástí balíčku [discovr](https://github.com/profandyfield/discovr).
--   Dokumentace balíčků: emmeans [interakce a emtrends](https://rvlenth.github.io/emmeans/articles/interactions.html) a [srovnání a kontrasty](https://rvlenth.github.io/emmeans/articles/comparisons.html); interactions [johnson_neyman](https://interactions.jacob-long.com/reference/johnson_neyman.html) a [úvod k rozboru interakcí](https://interactions.jacob-long.com/articles/interactions.html); sandwich [vcovHC](https://sandwich.r-forge.r-project.org/reference/vcovHC.html); plotly [trojrozměrné plochy v R](https://plotly.com/r/3d-surface-plots/); ggplot2 [cut_number](https://ggplot2.tidyverse.org/reference/cut_interval.html); dplyr [na_if](https://dplyr.tidyverse.org/reference/na_if.html) a [case_when](https://dplyr.tidyverse.org/reference/case_when.html); tidyr [expand_grid](https://tidyr.tidyverse.org/reference/expand_grid.html); readr [locale](https://readr.tidyverse.org/reference/locale.html).
+-   Dokumentace balíčků: emmeans [interakce a emtrends](https://rvlenth.github.io/emmeans/articles/interactions.html) a [srovnání a kontrasty](https://rvlenth.github.io/emmeans/articles/comparisons.html); interactions [johnson_neyman](https://interactions.jacob-long.com/reference/johnson_neyman.html) a [úvod k rozboru interakcí](https://interactions.jacob-long.com/articles/interactions.html); sandwich [vcovHC](https://sandwich.r-forge.r-project.org/reference/vcovHC.html); dplyr [na_if](https://dplyr.tidyverse.org/reference/na_if.html) a [case_when](https://dplyr.tidyverse.org/reference/case_when.html); readr [locale](https://readr.tidyverse.org/reference/locale.html).
 -   Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. *R for Data Science* (2. vydání): [Data import](https://r4ds.hadley.nz/data-import.html) a [Facets](https://r4ds.hadley.nz/layers.html#facets). Kniha moderaci neprobírá; všechna cvičení této lekce jsou vlastními úlohami.

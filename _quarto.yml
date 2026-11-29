@@ -14,7 +14,6 @@ project:
     - data/clean/vztahy_zavazek.rds
     - data/clean/cykliste.rds
     - data/raw/Garcia_v5_2026.csv
-    - data/clean/videohry.rds
 book:
   title: "R101: Praktický úvod do R"
   page-footer:
