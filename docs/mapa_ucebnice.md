@@ -25,7 +25,7 @@ Jak mapu číst:
 | 09 | Lineární regrese | `data/clean/vztahy_zavazek.rds` | `lm()`, broom, car, performance, betaDelta, betaSandwich, effectsize |
 | 10 | Kurzy DataCamp: sloučení tabulek a změna struktury dat | – | Jen odkazy na kurzy (funkce `*_join()`, `pivot_longer()`, `pivot_wider()`) |
 | 11 | Analýza rozptylu | `data/clean/cykliste.rds` | emmeans, `oneway.test()`, η² a ω² z effectsize, `car::durbinWatsonTest()`, sandwich, ggdist |
-| 12 | Moderace v lineární regresi | `data/raw/Garcia_v5_2026.csv` | interactions (`johnson_neyman()`), `emtrends()`, `sandwich::vcovHC()`, kontrasty jako číselné proměnné |
+| 12 | Moderace v lineární regresi | `data/raw/Garcia_v5_2026.csv` | interactions (`johnson_neyman()`), betaselectr (`lm_betaselect()`), `emtrends()`, `sandwich::vcovHC()`, kontrasty jako číselné proměnné |
 
 ## Úvod (index.qmd)
 
@@ -348,7 +348,7 @@ Jak mapu číst:
   - L06: odkaz na kapitolu (stejná data), `sec-import-across`, `sec-import-excel`, `sec-import-labelled`, `sec-import-ulozeni`.
   - L07: odkaz na kapitolu, `sec-import-spss`, `sec-import-labelled`.
   - L09: odkaz na kapitolu, `sec-import-ulozeni`, `sec-import-labels`, `sec-import-across`.
-  - L12: `sec-import-csv` (desetinná čárka a `locale`).
+  - L12: `sec-import-csv` (`read_csv2()`).
 - **Odkládá na později / nepokrývá:** obrácení reverzních položek a výpočet celkového skóru („další transformace, kterým se budeme věnovat později“).
 
 ## Lekce 06: Práce se skóry dotazníkových škál
@@ -656,13 +656,14 @@ Jak mapu číst:
 ## Lekce 12: Moderace v lineární regresi
 
 - **Soubor, název, podtitul:** `quarto/lekce_12.qmd` · „Moderace v lineární regresi“ · „Interakce kategoriálního a spojitého prediktoru, plánované kontrasty, podmíněné efekty a Johnsonův–Neymanův interval na datech o protestu proti diskriminaci“. Jedna souvislá analýza: je právnička, která protestuje proti diskriminaci, hodnotitelkám sympatičtější, a závisí to na tom, nakolik vnímají diskriminaci žen jako rozšířenou?
-- **Data:** `data/raw/Garcia_v5_2026.csv` (130 řádků, 7 sloupců; desetinná čárka, proto `locale(decimal_mark = ",")`). Data vycházejí ze studie Garcia et al. (2010); podle kapitoly jsou „pro didaktické účely upravena“ a výsledky se s článkem neshodují. Proměnná `level` (pozice ve firmě) je doplněná pro výuku, jedna hodnota skupiny je chybná (`protest = 22`) a jedno pozorování je vlivné (id 93); obojí má student odhalit sám. Soubor lze načíst i z URL.
+- **Data:** `data/raw/Garcia_v5_2026.csv` (130 řádků, 7 sloupců; středník a desetinná čárka, proto `read_csv2()`). Data vycházejí ze studie Garcia et al. (2010); podle kapitoly jsou „pro didaktické účely upravena“ a výsledky se s článkem neshodují. Proměnná `level` (pozice ve firmě) je doplněná pro výuku, jedna hodnota skupiny je chybná (`protest = 22`) a jedno pozorování je vlivné (id 93); obojí má student odhalit sám. Soubor lze načíst i z URL.
 - **Nově zavedené balíčky a funkce:**
-  - Balíčky: interactions (volá se s předponou `::`).
-  - Import a příprava: `locale(decimal_mark = ",")` v `read_csv()`, `na_if()`, převod kódu na faktor pod stejným názvem (`protest`, úrovně „žádný“, „individuální“, „kolektivní“) s upozorněním na opakované spuštění, kontrasty jako číselné proměnné přes `case_when()`.
+  - Balíčky: interactions a betaselectr (volají se s předponou `::`).
+  - Import a příprava: `read_csv2()` (z L05), `na_if()`, převod kódu na faktor pod stejným názvem (`protest`, úrovně „žádný“, „individuální“, „kolektivní“) s upozorněním na opakované spuštění, kontrasty jako číselné proměnné přes `case_when()`.
   - Model a podmíněné efekty: zápis `(k_protest + k_typ) * sexism_c`, `fitted()`, `emtrends()`, `emmeans()` s argumentem `at` (také `~ protest | sexism + pozice`), `contrast()` se seznamem vlastních vah, `interactions::johnson_neyman()` (argumenty `pred`, `modx`, `plot`, `control.fdr`, `vmat`).
   - Grafy: `geom_ribbon()` (i druhá vrstva s vlastním `data` pro oblast významnosti), `geom_hline()`, `geom_rug()`, argument `inherit.aes`; `geom_vline()` (z L09) a `facet_wrap(labeller = label_both)` (z L07) jsou připomenuty.
   - Diagnostika: `sandwich::vcovHC(type = "HC3")` předané argumentem `vcov.`; `IQR()` reziduí a `slice_min()` nejnižších standardizovaných reziduí; Cookova vzdálenost, `car::vif()` a `car::Boot()` jsou připomenuty z L09. Volba `car::vif(type = "predictor")` je výslovně nedoporučena.
+  - Standardizované koeficienty: `betaselectr::lm_betaselect()` (argumenty `to_standardize`, `bootstrap`, `iseed`, `progress`) se standardizací jen závislé proměnné a moderátoru a bootstrapovými intervaly; `betaDelta::BetaDelta()` z L09 jen zmíněna jako nevhodná pro model s interakcí.
 - **Osnova:**
   - Co se naučíte — `sec-moderace-cile`
   - Příprava projektu a dat — `sec-moderace-priprava`
@@ -705,13 +706,16 @@ Jak mapu číst:
     - Robustní směrodatné chyby — `sec-moderace-robustni`
     - Analýza citlivosti bez vlivného pozorování — `sec-moderace-citlivost`
     - Multikolinearita a centrování — `sec-moderace-vif`
+  - Standardizované koeficienty moderace — `sec-moderace-beta`
+    - Které proměnné standardizovat — `sec-moderace-beta-vyber`
+    - Výpočet — `sec-moderace-beta-vypocet`
   - Zápis výsledků a závěr — `sec-moderace-zaver`
   - Závěrečná úloha: přiměřenost reakce — `sec-moderace-samostatne`
   - Rozhodnutí a jejich důvody — `sec-moderace-rozhodnuti`
   - Časté potíže — `sec-moderace-potize`
   - Co si odnést — `sec-moderace-shrnuti`
   - Zdroje a další procvičení — `sec-moderace-zdroje`
-- **Cvičení:** 7 číslovaných cvičení a závěrečná úloha (8 sbalených řešení).
+- **Cvičení:** 8 číslovaných cvičení a závěrečná úloha (9 sbalených řešení).
   1. Lišily se skupiny ve vnímaném sexismu? Kontrola náhodného rozdělení.
   2. Predikce z koeficientů: ruční dosazení do rovnice modelu s interakcí.
   3. Centrování jinou hodnotou: co se v koeficientech změní a co ne.
@@ -719,7 +723,8 @@ Jak mapu číst:
   5. Efekt protestu při vnímaném sexismu 4 a 6.
   6. Interval pro typ protestu a korekce na počet testů (`control.fdr`).
   7. Bootstrapový interval pro moderaci.
+  8. Standardizace jen závislé proměnné.
   - Závěrečná úloha: stejná analýza se závislou proměnnou `respappr` (přiměřenost reakce) v nové relaci R.
-- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`; dále L09 `sec-regrese-predpoklady`, L07 `sec-testy-uvnitr` (`label_both`) a L02 `sec-boxplot` (IQR). Ze statistiky vícenásobnou lineární regresi.
+- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`, `sec-regrese-beta`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`; dále L09 `sec-regrese-predpoklady`, L07 `sec-testy-uvnitr` (`label_both`) a `sec-testy-cohen` a L02 `sec-boxplot` (IQR). Ze statistiky vícenásobnou lineární regresi.
 - **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
 - **Odkládá na později / nepokrývá:** analýzu mediace („mimo rámec této lekce“); interakci dvou spojitých prediktorů a ověření, zda se efekt s moderátorem mění lineárně (jen upozornění s odkazem na Hainmueller et al., 2019).

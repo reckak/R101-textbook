@@ -5,7 +5,7 @@ subtitle: "Interakce kategoriálního a spojitého prediktoru, plánované kontr
 
 ## Co se naučíte {#sec-moderace-cile}
 
-V této lekci projdete analýzu **moderace** od kontroly dat po závěr. O moderaci mluvíme tehdy, když efekt jedné proměnné závisí na hodnotě jiné proměnné. Budeme se ptát, zda je právnička, kterou firma nespravedlivě nepovýšila, lidem sympatičtější, když proti diskriminaci protestuje, a zda to závisí na tom, nakolik hodnotitelky věří, že jsou ženy ve společnosti diskriminovány. Experimentální podmínku se třemi skupinami nejprve zařadíme do modelu pomocí indikátorových proměnných a potom pomocí **plánovaných kontrastů**, které odpovídají přímo na výzkumné otázky. Vysvětlíme, co znamenají koeficienty modelu s interakcí a proč pomáhá **centrování**. Interakci rozdělíme na **podmíněné efekty**: směrnice moderátoru v jednotlivých skupinách a rozdíl mezi skupinami při různých hodnotách moderátoru. **Johnsonův–Neymanův interval** pak ukáže, od které hodnoty moderátoru je efekt statisticky významný. V diagnostice narazíme na heteroskedasticitu a na jedno vlivné pozorování a ověříme, nakolik na nich závěry závisejí.
+V této lekci projdete analýzu **moderace** od kontroly dat po závěr. O moderaci mluvíme tehdy, když efekt jedné proměnné závisí na hodnotě jiné proměnné. Budeme se ptát, zda je právnička, kterou firma nespravedlivě nepovýšila, lidem sympatičtější, když proti diskriminaci protestuje, a zda to závisí na tom, nakolik hodnotitelky věří, že jsou ženy ve společnosti diskriminovány. Experimentální podmínku se třemi skupinami nejprve zařadíme do modelu pomocí indikátorových proměnných a potom pomocí **plánovaných kontrastů**, které odpovídají přímo na výzkumné otázky. Vysvětlíme, co znamenají koeficienty modelu s interakcí a proč pomáhá **centrování**. Interakci rozdělíme na **podmíněné efekty**: směrnice moderátoru v jednotlivých skupinách a rozdíl mezi skupinami při různých hodnotách moderátoru. **Johnsonův–Neymanův interval** pak ukáže, od které hodnoty moderátoru je efekt statisticky významný. Koeficienty vyjádříme i ve směrodatných odchylkách, a to tak, že standardizujeme jen závislou proměnnou a moderátor. V diagnostice narazíme na heteroskedasticitu a na jedno vlivné pozorování a ověříme, nakolik na nich závěry závisejí.
 
 U každého kroku uvádíme, co děláme, proč to děláme a jak výsledek číst. Navážeme hlavně na [devátou lekci](lekce_09.qmd): na funkci `lm()` a interpretaci koeficientů (oddíly [-@sec-regrese-lm] a [-@sec-regrese-broom]), na srovnání vnořených modelů (oddíl [-@sec-regrese-prirustek]), na centrování (oddíl [-@sec-regrese-roky]), na diagnostiku a vlivná pozorování (oddíly [-@sec-regrese-diagnostika] a [-@sec-regrese-vlivne]) a na analýzu citlivosti (oddíl [-@sec-regrese-citlivost]). Z [jedenácté lekce](lekce_11.qmd) využijeme indikátorové proměnné (oddíl [-@sec-anova-indikatory]), interakci dvou faktorů (oddíl [-@sec-anova-model-helma]), odhadnuté marginální průměry a podmíněné efekty v balíčku emmeans (oddíly [-@sec-anova-emm] a [-@sec-anova-podminene]) a robustní směrodatné chyby předávané argumentem `vcov.` (nepovinný oddíl [-@sec-anova-nw]). Předpokládáme znalost vícenásobné lineární regrese ze statistiky.
 
@@ -41,17 +41,17 @@ Soubor vychází ze studie Donny Garciové a jejích kolegů ([Garcia et al., 20
 
 ### Balíčky a načtení dat {#sec-moderace-balicky}
 
-Nově použijeme balíček **`interactions`**, který obsahuje nástroje pro důkladnější rozbor interakcí; využijeme z něj funkci `johnson_neyman()`. Pokud jej ještě nemáte, nainstalujte jej jednorázově v konzoli:
+Nově použijeme dva balíčky. Balíček **`interactions`** obsahuje nástroje pro důkladnější rozbor interakcí; využijeme z něj funkci `johnson_neyman()`. Balíček **`betaselectr`** spočítá standardizované koeficienty modelu s interakcí funkcí `lm_betaselect()`. Pokud balíčky ještě nemáte, nainstalujte je jednorázově v konzoli:
 
 ```{r}
 #| label: l12-instalace
 #| eval: false
-install.packages("interactions")
+install.packages(c("interactions", "betaselectr"))
 ```
 
 Balíčky broom a car znáte z deváté lekce (oddíl [-@sec-regrese-balicky]), rstatix ze sedmé, emmeans a sandwich z jedenácté (oddíl [-@sec-anova-balicky]). Načteme jen ty, jejichž funkce budeme používat často; funkce ostatních voláme s předponou `balicek::funkce()` (oddíl [-@sec-balicky]).
 
-Soubor je textová tabulka s čárkou jako oddělovačem sloupců, takže jej načte `read_csv()` (pátá lekce, oddíl [-@sec-import-csv]). Má ale jednu zvláštnost: desetinná čísla jsou zapsaná **s desetinnou čárkou** a uzavřená v uvozovkách, například `"4,87"`. Funkci to musíme říct argumentem `locale`, který popisuje místní zvyklosti zápisu:
+Soubor je textová tabulka v české podobě formátu CSV: sloupce odděluje středník a desetinná čísla jsou zapsaná s desetinnou čárkou, například `4,87`. Takový soubor načte `read_csv2()` (pátá lekce, oddíl [-@sec-import-csv]):
 
 ```{r}
 #| label: l12-nacteni
@@ -61,43 +61,31 @@ library(emmeans)
 
 theme_set(theme_classic(base_size = 13))
 
-garcia <- read_csv("data/raw/Garcia_v5_2026.csv",
-                   locale = locale(decimal_mark = ","))
+garcia <- read_csv2("data/raw/Garcia_v5_2026.csv")
 glimpse(garcia)
 ```
 
-Tabulka má 130 řádků a 7 sloupců, všechny číselné (`<dbl>`). Hodnoty `sexism`, `liking` a `respappr` mají desetinná místa, jak u průměrů položek čekáme.
-
-**Proč na `locale` záleží.** Bez něj `read_csv()` předpokládá desetinnou tečku a čárku uvnitř čísla považuje za oddělovač tisíců. Chybu přitom neohlásí:
-
-```{r}
-#| label: l12-nacteni-chybne
-read_csv("data/raw/Garcia_v5_2026.csv") |>
-  select(id, sexism, liking) |>
-  slice_head(n = 4)
-```
-
-Z hodnoty 4,87 se stalo 487 a z hodnoty 5,5 se stalo 55. Sloupce zůstaly číselné, takže by s nimi R ochotně počítalo dál a model by se odhadl z nesmyslných čísel. Takovou chybu odhalí jen kontrola rozsahu hodnot: na škále od 1 do 7 nemůže být 487. Proto po každém načtení dat ověřujeme minimum a maximum (oddíl [-@sec-moderace-rozsah]).
+Funkce v hlášení nejprve uvede, že jako desetinný znak použila čárku a jako oddělovač středník (`Delimiter: ";"`). Tabulka má 130 řádků a 7 sloupců, všechny číselné (`<dbl>`). Hodnoty `sexism`, `liking` a `respappr` mají desetinná místa, jak u průměrů položek čekáme. Kdybychom omylem použili `read_csv()`, dostali bychom jediný textový sloupec, jehož název by obsahoval všechny názvy proměnných oddělené středníky. Proto po načtení vždy zkontrolujeme počet sloupců a jejich typy.
 
 ### Alternativa: načtení dat z URL {#sec-moderace-url}
 
-Místo ručního stažení můžete soubor načíst přímo z internetu, protože `read_csv()` přijímá místo cesty k souboru také URL (devátá lekce, oddíl [-@sec-regrese-url]). Odkaz vede na pevnou verzi dat v repozitáři učebnice; dlouhý řetězec znaků je identifikátor této verze, takže pozdější změny repozitáře vstupní data příkladu nezmění. Následující kód můžete spustit, máte-li připojení k internetu:
+Místo ručního stažení můžete soubor načíst přímo z internetu, protože `read_csv2()` přijímá místo cesty k souboru také URL (devátá lekce, oddíl [-@sec-regrese-url]). Odkaz vede na pevnou verzi dat v repozitáři učebnice; dlouhý řetězec znaků je identifikátor této verze, takže pozdější změny repozitáře vstupní data příkladu nezmění. Následující kód můžete spustit, máte-li připojení k internetu:
 
 ```{r}
 #| label: l12-url-nacteni
 #| eval: false
 adresa_repozitare <- str_c(
   "https://raw.githubusercontent.com/reckak/R101-textbook/",
-  "b34ab67e663ec4e997c3669e3ca45b106e3f65c5/"
+  "80cfd7a27782c0dcd80861d348c217b048fc603f/"
 )
 garcia_url <- str_c(adresa_repozitare, "data/raw/Garcia_v5_2026.csv")
 
-garcia <- read_csv(garcia_url, locale = locale(decimal_mark = ","))
+garcia <- read_csv2(garcia_url)
 
 glimpse(garcia)
 ```
 
-Výsledek je stejný jako při načtení z disku: 130 řádků a 7 sloupců. Argument `locale` je potřeba i zde, protože o způsobu zápisu čísel rozhoduje obsah souboru, ne místo, odkud jej čteme. Adresa musí vést na samotný soubor (`raw.githubusercontent.com`), nikoli na stránku souboru na `github.com`, která vrací webovou stránku v HTML.
+Výsledek je stejný jako při načtení z disku: 130 řádků a 7 sloupců. Funkci volíme podle formátu souboru, ne podle místa, odkud jej čteme, takže i zde použijeme `read_csv2()`. Adresa musí vést na samotný soubor (`raw.githubusercontent.com`), nikoli na stránku souboru na `github.com`, která vrací webovou stránku v HTML.
 
 Takto načtená data existují jen v aktuální relaci R; po restartu by se stahovala znovu. Trvalou místní kopii vytvoříte funkcí `download.file()` a potom soubor načtete z disku jako v předchozím oddílu. Kód využívá adresu z předchozího bloku:
 
@@ -110,8 +98,7 @@ download.file(url = garcia_url,
               destfile = "data/raw/Garcia_v5_2026.csv",
               mode = "wb")
 
-garcia <- read_csv("data/raw/Garcia_v5_2026.csv",
-                   locale = locale(decimal_mark = ","))
+garcia <- read_csv2("data/raw/Garcia_v5_2026.csv")
 ```
 
 `mode = "wb"` zapíše stažené bajty beze změny. U binárních souborů, jako je RDS, je nezbytný; u textových neuškodí a uchová soubor přesně v podobě, v jaké je uložen v repozitáři.
@@ -1027,13 +1014,76 @@ Bootstrapový 95% interval koeficientu `k_protest:sexism_c` sahá přibližně o
 Bootstrap je zde citlivý i na vlivné pozorování. V některých bootstrapových výběrech se účastnice 93 neobjeví vůbec a v jiných vícekrát, a odhad interakce se podle toho mění. I proto je interval tak široký.
 :::
 
+## Standardizované koeficienty moderace {#sec-moderace-beta}
+
+Koeficienty modelu jsme dosud četli v bodech sedmibodových škál. Pro tuto studii je to srozumitelné, protože významy obou škál známe. Pro srovnání se studiemi, které měří sympatie nebo vnímaný sexismus jinými škálami, se ale často uvádějí také **standardizované koeficienty** β z deváté lekce (oddíl [-@sec-regrese-beta]). Udávají, o kolik směrodatných odchylek se liší závislá proměnná, když se prediktor liší o jednu směrodatnou odchylku.
+
+### Které proměnné standardizovat {#sec-moderace-beta-vyber}
+
+V modelu moderace nestandardizujeme všechny proměnné, jak to dělá funkce `BetaDelta()` z deváté lekce:
+
+-   **Kontrasty a pozici ponecháme v původních jednotkách.** Rozdíl 1 v kódu `k_protest` odpovídá srovnání protestu s jeho absencí, indikátorová proměnná pozice srovnání s juniorní pozicí. To jsou srozumitelné jednotky. Směrodatná odchylka kódu kontrastu naproti tomu nemá věcný význam: závisí jen na tom, kolik osob je v jednotlivých skupinách.
+-   **Součin nestandardizujeme jako samostatnou proměnnou.** Standardizujeme sympatie a vnímaný sexismus a součin vytvoříme až ze standardizovaného vnímaného sexismu. Jen tak koeficient interakce říká, o kolik směrodatných odchylek sympatií se změní efekt protestu, když vnímaný sexismus vzroste o jednu směrodatnou odchylku. Směrodatná odchylka součinu takový význam nemá, a koeficient standardizovaného součinu proto tuto interpretaci nemá (Cheung et al., 2022). `BetaDelta()` standardizuje kódy kontrastů i součin jako každou jinou proměnnou a pro náš model by vrátila β interakce 0,19 místo 0,41, které spočítáme níže.
+
+Tomuto postupu se říká **standardizace vybraných proměnných** (*selective standardization*).
+
+### Výpočet {#sec-moderace-beta-vypocet}
+
+Funkce `lm_betaselect()` z balíčku betaselectr standardizuje jen proměnné uvedené v argumentu `to_standardize`, a to před odhadem modelu. Součiny proto vytvoří až ze standardizovaných proměnných. Prvním argumentem jí předáme hotový model. Faktory, jako je pozice, by funkce přeskočila sama; kontrasty jsou číselné proměnné, proto je do `to_standardize` nezapíšeme.
+
+Intervaly spolehlivosti počítá funkce bootstrapem; argument `bootstrap` určuje počet výběrů. V každém bootstrapovém výběru znovu spočítá průměry a směrodatné odchylky, proměnné standardizuje a odhadne model. Interval tak zohledňuje i to, že směrodatné odchylky použité ke standardizaci jsou odhadnuté z dat (podobně jako metoda delta v deváté lekci). Zároveň nepředpokládá shodný rozptyl reziduí, což je u našich dat podstatné (oddíl [-@sec-moderace-rozptyly]). Seed nastavíme argumentem `iseed` a `progress = FALSE` vypne ukazatel průběhu. Výpočet trvá několik sekund:
+
+```{r}
+#| label: l12-beta
+beta_moderace <- betaselectr::lm_betaselect(
+  model_moderace,
+  to_standardize = c("liking", "sexism_c"),
+  bootstrap = 5000,
+  iseed = 2026,
+  progress = FALSE
+)
+summary(beta_moderace)
+```
+
+**Výstup.** Řádek `Variable(s) standardized` potvrzuje, že se standardizovaly jen sympatie a vnímaný sexismus. Sloupec `Estimate` obsahuje standardizované koeficienty. `CI.Lower` a `CI.Upper` jsou meze percentilového bootstrapového 95% intervalu a `Std. Error` je bootstrapová směrodatná chyba. `Pr(Boot)` je *p*-hodnota z bootstrapu: dvojnásobek podílu bootstrapových odhadů, které leží na druhé straně nuly než většina ostatních. Totéž shrnují poznámky pod tabulkou. *R*^2^ = 0,209 je stejné jako u nestandardizovaného modelu, protože standardizace mění jednotky koeficientů, ne to, jak dobře model data vysvětluje.
+
+-   **`k_protest` = 0,36** (95% CI \[−0,04; 0,72\]). U žen s průměrným vnímaným sexismem je protestující právnička sympatičtější o 0,36 směrodatné odchylky sympatií. Jde o odhad 0,39 bodu z oddílu [-@sec-moderace-model] vydělený směrodatnou odchylkou sympatií (1,09).
+-   **`k_protest:sexism_c` = 0,41** (95% CI \[−0,08; 0,93\], *p* = 0,099). Když je vnímaný sexismus o jednu směrodatnou odchylku (0,82 bodu) vyšší, je efekt protestu větší o 0,41 směrodatné odchylky sympatií. Odpovídá to koeficientu 0,54 vynásobenému podílem 0,82/1,09. Při vnímaném sexismu o směrodatnou odchylku pod průměrem je tedy efekt protestu 0,36 − 0,41 = −0,05 směrodatné odchylky a o směrodatnou odchylku nad průměrem 0,36 + 0,41 = 0,76. To jsou podmíněné efekty −0,05 a 0,83 bodu z oddílu [-@sec-moderace-efekt-protestu], vyjádřené ve směrodatných odchylkách.
+-   **`pozicevrcholový management` = −0,69**. Vrcholové manažerky hodnotí právničku o 0,69 směrodatné odchylky sympatií méně příznivě než ženy na juniorních pozicích. Pozice zůstala nestandardizovaná, mění se jen jednotka závislé proměnné.
+
+Bootstrapový interval koeficientu interakce zahrnuje nulu, stejně jako bootstrapový interval ve cvičení 7 a interval s chybami HC3. Standardizace tedy nemění závěr o nejistotě moderace, mění jen jednotky, v nichž ji vyjadřujeme.
+
+**Co β neznamená.** Sympatie jsme standardizovali jejich celkovou směrodatnou odchylkou (1,09), do níž přispívají i rozdíly mezi skupinami a pozicemi. Hodnota 0,36 proto není Cohenovo *d* ze sedmé lekce (oddíl [-@sec-testy-cohen]), které dělí rozdíl směrodatnou odchylkou uvnitř skupin. Standardizované koeficienty navíc závisejí na tom, jak variabilní jsou proměnné v daném vzorku: ve vzorku s menším rozptylem vnímaného sexismu by vyšel jiný β interakce, i kdyby byl nestandardizovaný koeficient stejný. Ve zprávě proto vždy uvádíme, které proměnné jsme standardizovali, a připojujeme i nestandardizované koeficienty.
+
+### Cvičení 8: Standardizace jen závislé proměnné {.exercise}
+
+Vnímaný sexismus má srozumitelnou jednotku (bod sedmibodové škály), a někdy proto standardizujeme jen závislou proměnnou. Spočítejte standardizované koeficienty modelu `model_moderace` se standardizovanými pouze sympatiemi (`to_standardize = "liking"`), se 5000 bootstrapovými výběry a `iseed = 2026`. Jak se změnil koeficient `k_protest:sexism_c` a jak jej nyní číst? Které koeficienty zůstaly stejné a proč?
+
+::: {.callout-note collapse="true" title="Ukázat řešení"}
+```{r}
+#| label: l12-reseni-beta
+beta_sympatie <- betaselectr::lm_betaselect(
+  model_moderace,
+  to_standardize = "liking",
+  bootstrap = 5000,
+  iseed = 2026,
+  progress = FALSE
+)
+summary(beta_sympatie)
+```
+
+Koeficient interakce je nyní 0,49 (95% CI \[−0,09; 1,16\]). Znamená, že s každým **bodem** vnímaného sexismu se efekt protestu zvětšuje o 0,49 směrodatné odchylky sympatií. Je to nestandardizovaný koeficient 0,54 vydělený směrodatnou odchylkou sympatií (1,09). Od 0,41 z předchozího výstupu se liší proto, že se změnila jednotka moderátoru: jeden bod místo jedné směrodatné odchylky (0,49 × 0,82 ≈ 0,41). Stejně se změnil koeficient `sexism_c` (z 0,16 na 0,19).
+
+Koeficienty kontrastů a pozice jsou stejné jako v předchozím výstupu: `k_protest` 0,36, `pozicevrcholový management` −0,69. Vyjadřují rozdíly v sympatiích při průměrném vnímaném sexismu a průměr zůstal nulový, ať je vnímaný sexismus v bodech, nebo ve směrodatných odchylkách. Bootstrapové intervaly těchto koeficientů se liší jen nepatrně (například u `k_protest` \[−0,03; 0,72\] místo \[−0,04; 0,72\]), protože se v bootstrapových výběrech už nestandardizuje vnímaný sexismus. Kterou variantu zvolit, závisí na tom, zda čtenář lépe rozumí jednotce škály, nebo směrodatné odchylce.
+:::
+
 ## Zápis výsledků a závěr {#sec-moderace-zaver}
 
 Ve zprávě o moderaci uvádíme, jak byly proměnné kódovány a centrovány, koeficient interakce s intervalem spolehlivosti, podmíněné efekty v jednotkách závislé proměnné a výsledky kontrol, které závěr ovlivňují. Vzorový zápis v češtině podle stylu APA:
 
-> **Analýza.** Ze 130 účastnic jsme vyřadili jednu s neplatným kódem experimentální skupiny (*n* = 129). Sympatie k právničce jsme modelovali lineární regresí. Experimentální skupinu reprezentovaly dva plánované kontrasty: protest oproti jeho absenci (kódy −2/3, 1/3, 1/3) a kolektivní oproti individuálnímu protestu (0, −1/2, 1/2). Vnímaný sexismus jsme centrovali průměrem (*M* = 5,11; *SD* = 0,82) a do modelu zařadili jeho součiny s oběma kontrasty; pozice ve firmě byla kontrolní proměnnou. Podmíněné efekty jsme odhadli pro průměrný vnímaný sexismus a pro hodnoty o jednu směrodatnou odchylku nižší a vyšší, oblast významnosti Johnsonovou–Neymanovou metodou. Protože se rozptyl reziduí mezi skupinami lišil a jedno pozorování mělo výrazný vliv (Cookova vzdálenost 0,31), uvádíme také výsledky se směrodatnými chybami HC3 a po vyřazení tohoto pozorování.
+> **Analýza.** Ze 130 účastnic jsme vyřadili jednu s neplatným kódem experimentální skupiny (*n* = 129). Sympatie k právničce jsme modelovali lineární regresí. Experimentální skupinu reprezentovaly dva plánované kontrasty: protest oproti jeho absenci (kódy −2/3, 1/3, 1/3) a kolektivní oproti individuálnímu protestu (0, −1/2, 1/2). Vnímaný sexismus jsme centrovali průměrem (*M* = 5,11; *SD* = 0,82) a do modelu zařadili jeho součiny s oběma kontrasty; pozice ve firmě byla kontrolní proměnnou. Podmíněné efekty jsme odhadli pro průměrný vnímaný sexismus a pro hodnoty o jednu směrodatnou odchylku nižší a vyšší, oblast významnosti Johnsonovou–Neymanovou metodou. Protože se rozptyl reziduí mezi skupinami lišil a jedno pozorování mělo výrazný vliv (Cookova vzdálenost 0,31), uvádíme také výsledky se směrodatnými chybami HC3 a po vyřazení tohoto pozorování. Standardizované koeficienty jsme odhadli se standardizovanými sympatiemi a vnímaným sexismem (kontrasty a pozice zůstaly v původních jednotkách) a s percentilovými bootstrapovými intervaly z 5000 výběrů.
 >
-> **Výsledky.** Model vysvětlil 20,9 % variability sympatií. U žen s průměrným vnímaným sexismem byla protestující právnička sympatičtější o 0,39 bodu (95% CI \[−0,004; 0,78\]), *t*(121) = 1,96, *p* = 0,052. Efekt protestu rostl s vnímaným sexismem, *b* = 0,54, 95% CI \[0,07; 1,00\], *t*(121) = 2,30, *p* = 0,023; společný test obou interakčních členů nebyl statisticky významný, *F*(2, 121) = 2,66, *p* = 0,074, Δ*R*^2^ = 0,035. Při vnímaném sexismu o směrodatnou odchylku pod průměrem byl odhad rozdílu v sympatiích k protestující a neprotestující právničce blízký nule a nebyl statisticky významný (−0,05, 95% CI \[−0,58; 0,47\]), o směrodatnou odchylku nad průměrem byla protestující právnička sympatičtější o 0,83 bodu (95% CI \[0,26; 1,40\]). Efekt protestu byl statisticky významný pro vnímaný sexismus vyšší než 5,11 (52 % účastnic). Mezi kolektivním a individuálním protestem jsme nezjistili statisticky významný rozdíl při průměrném vnímaném sexismu (−0,07, 95% CI \[−0,50; 0,36\]) ani v tom, jak se sympatie s vnímaným sexismem měnily (0,02, 95% CI \[−0,50; 0,53\]). Se směrodatnými chybami HC3 byl odhad moderace méně přesný (95% CI \[−0,22; 1,30\], *p* = 0,165); po vyřazení vlivného pozorování naopak vzrostl na 0,80 (95% CI \[0,34; 1,26\], *p* \< 0,001).
+> **Výsledky.** Model vysvětlil 20,9 % variability sympatií. U žen s průměrným vnímaným sexismem byla protestující právnička sympatičtější o 0,39 bodu (95% CI \[−0,004; 0,78\]), *t*(121) = 1,96, *p* = 0,052. Efekt protestu rostl s vnímaným sexismem, *b* = 0,54, 95% CI \[0,07; 1,00\], *t*(121) = 2,30, *p* = 0,023 (standardizovaně β = 0,41, bootstrapový 95% CI \[−0,08; 0,93\]); společný test obou interakčních členů nebyl statisticky významný, *F*(2, 121) = 2,66, *p* = 0,074, Δ*R*^2^ = 0,035. Při vnímaném sexismu o směrodatnou odchylku pod průměrem byl odhad rozdílu v sympatiích k protestující a neprotestující právničce blízký nule a nebyl statisticky významný (−0,05, 95% CI \[−0,58; 0,47\]), o směrodatnou odchylku nad průměrem byla protestující právnička sympatičtější o 0,83 bodu (95% CI \[0,26; 1,40\]). Efekt protestu byl statisticky významný pro vnímaný sexismus vyšší než 5,11 (52 % účastnic). Mezi kolektivním a individuálním protestem jsme nezjistili statisticky významný rozdíl při průměrném vnímaném sexismu (−0,07, 95% CI \[−0,50; 0,36\]) ani v tom, jak se sympatie s vnímaným sexismem měnily (0,02, 95% CI \[−0,50; 0,53\]). Se směrodatnými chybami HC3 byl odhad moderace méně přesný (95% CI \[−0,22; 1,30\], *p* = 0,165); po vyřazení vlivného pozorování naopak vzrostl na 0,80 (95% CI \[0,34; 1,26\], *p* \< 0,001).
 
 **Závěr** odpovídá na výzkumné otázky, uvádí velikost efektů a omezení:
 
@@ -1054,8 +1104,7 @@ library(tidyverse)
 library(broom)
 library(emmeans)
 
-reakce <- read_csv("data/raw/Garcia_v5_2026.csv",
-                   locale = locale(decimal_mark = ",")) |>
+reakce <- read_csv2("data/raw/Garcia_v5_2026.csv") |>
   mutate(
     protest = na_if(protest, 22),
     protest = factor(protest, levels = 0:2,
@@ -1139,7 +1188,7 @@ Závěr: U hodnocení přiměřenosti je obraz stejný jako u sympatií, ale zř
 ::: {.table-responsive tabindex="0" role="region" aria-label="Rozhodnutí v analýze moderace a jejich důvody"}
 | Rozhodnutí | Důvod |
 |:-----------------------------------|:-----------------------------------|
-| Data jsme načetli s `locale(decimal_mark = ",")`. | Soubor používá desetinnou čárku; bez tohoto nastavení by se hodnoty načetly chybně a bez varování. |
+| Data jsme načetli funkcí `read_csv2()`. | Soubor odděluje sloupce středníkem a používá desetinnou čárku, což je česká podoba formátu CSV. |
 | Hodnotu `protest = 22` jsme nahradili `NA` a účastnici vyřadili. | Kód neodpovídá žádné skupině a správnou hodnotu nelze z dat určit. |
 | Tabulku `analyza` jsme vytvořili před centrováním. | Průměr použitý k centrování má vycházet ze stejných osob jako model. |
 | Pozice ve firmě je v modelu jako kontrolní proměnná. | Skupiny se v zastoupení pozic liší a pozice souvisí se sympatiemi. |
@@ -1152,6 +1201,8 @@ Závěr: U hodnocení přiměřenosti je obraz stejný jako u sympatií, ale zř
 | Graf oblasti významnosti jsme nakreslili sami z výstupu emmeans. | Má české popisky a ukazuje i rozložení pozorovaných hodnot moderátoru. |
 | Vlivné pozorování jsme z hlavní analýzy nevyřadili. | Hodnoty jsou možné a není důvod považovat je za chybu; jeho vliv ukazuje analýza citlivosti. |
 | Výsledky jsme ověřili robustními směrodatnými chybami HC3. | Rozptyl reziduí se mezi skupinami liší, a klasické směrodatné chyby proto mohou být nesprávné. |
+| Standardizovali jsme jen sympatie a vnímaný sexismus a součin vytvořili až ze standardizovaných proměnných (`lm_betaselect()`). | Kódy kontrastů a kategorie pozice mají srozumitelnou jednotku a jejich směrodatná odchylka nemá věcný význam; standardizovaný součin by neodpovídal změně efektu o jednu směrodatnou odchylku moderátoru. |
+| Intervaly standardizovaných koeficientů jsme spočítali bootstrapem. | Bootstrap zohledňuje nejistotu směrodatných odchylek použitých ke standardizaci a nepředpokládá shodný rozptyl reziduí. |
 | VIF součinů nepovažujeme za problém a posuzujeme jej v centrovaném modelu. | Vysoký VIF v necentrovaném modelu je nepodstatná multikolinearita daná polohou nuly moderátoru; centrování ji odstraní, aniž změní model, a ponechá jen podstatnou multikolinearitu. |
 :::
 
@@ -1160,7 +1211,7 @@ Závěr: U hodnocení přiměřenosti je obraz stejný jako u sympatií, ale zř
 ::: {.table-responsive tabindex="0" role="region" aria-label="Časté potíže při analýze moderace"}
 | Projev | Co ověřit |
 |:-----------------------------------|:-----------------------------------|
-| Škály mají hodnoty jako 487 nebo 55 místo 4,87 a 5,5. | Chybí `locale = locale(decimal_mark = ",")`; `read_csv()` považuje čárku za oddělovač tisíců. |
+| Po načtení má tabulka jediný sloupec s názvem `id;protest;sexism;…`. | Soubor byl načten funkcí `read_csv()`, která čeká čárku mezi sloupci; použijte `read_csv2()`. |
 | Model má pro skupinu jediný koeficient místo dvou. | Zda je skupina faktor; číselný kód 0, 1, 2 chápe `lm()` jako spojitý prediktor. |
 | Po opakovaném spuštění převodu na faktor má `protest` jen hodnoty `NA`. | Blok přepisuje číselný kód; `factor(protest, levels = 0:2, ...)` u hotového faktoru nenajde úrovně 0 až 2. Načtěte data znovu a bloky spusťte popořadě. |
 | Koeficient skupiny je obrovský a má velmi široký interval. | Moderátor není centrovaný; koeficient se vztahuje k hodnotě moderátoru 0. |
@@ -1174,13 +1225,15 @@ Závěr: U hodnocení přiměřenosti je obraz stejný jako u sympatií, ale zř
 | Funkce oznámí, že interval nelze najít. | Efekt prediktoru není statisticky významný při žádné hodnotě moderátoru (interakce pak také významná není); nejde o chybu výpočtu. |
 | Výstup uvádí jednou *OUTSIDE* a jindy *INSIDE*. | Čtěte celou větu: jednou jde o oblast mimo interval, jindy uvnitř něj. |
 | VIF součinů je v desítkách. | Jde o nepodstatnou multikolinearitu; centrování ji odstraní, model je stejný. VIF posuďte v centrovaném modelu; volba `type = 'predictor'` souvislost prediktoru s moderátorem neposuzuje. |
+| `BetaDelta()` dává pro interakci jiný β než `lm_betaselect()`. | `BetaDelta()` standardizuje i kódy kontrastů a součin jako samostatné proměnné; v modelu s interakcí použijte `lm_betaselect()` a vyberte proměnné ke standardizaci. |
+| Bootstrapové intervaly standardizovaných koeficientů se při každém spuštění mírně liší. | Zadejte seed argumentem `iseed` a dostatečný počet výběrů (`bootstrap = 5000`; výchozích 100 nestačí). |
 | Statisticky významný je koeficient interakce, ale společný test ne (nebo naopak). | Testy mají různý počet stupňů volnosti a odpovídají na různé otázky; uveďte oba. |
 | Graf predikcí z emmeans neprochází středem bodů. | Predikce jsou zprůměrované přes úrovně kontrolní proměnné se stejnou vahou. |
 :::
 
 ## Co si odnést {#sec-moderace-shrnuti}
 
-Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v regresi se zapisuje jako součin obou proměnných. V modelu s interakcí přestávají být koeficienty jednotlivých prediktorů „hlavními efekty“: každý popisuje situaci, kdy je druhá proměnná v interakci nulová. Centrování spojitých prediktorů proto slouží interpretaci, nikoli odstranění multikolinearity, a nemění predikce, *R*^2^ ani koeficient interakce; VIF v centrovaném modelu už neodráží polohu nuly a ukazuje jen podstatnou multikolinearitu. Kategoriální prediktor lze do modelu zařadit pomocí indikátorových proměnných nebo plánovaných kontrastů; jde o týž model a kontrasty mají tu výhodu, že jejich koeficienty odpovídají přímo na předem položené otázky a jejich testy mívají větší sílu než souhrnný test. Koeficient interakce sám nestačí: rozložte jej na podmíněné efekty v jednotkách závislé proměnné, tedy na směrnice ve skupinách a na efekt při zvolených hodnotách moderátoru, a ukažte je grafem. Johnsonův–Neymanův interval doplňuje tři obvyklé body pohledem na celý rozsah spojitého moderátoru, jeho hranice ale není prahem v populaci a závisí na velikosti vzorku i na předpokladech modelu. Odhady interakcí bývají nepřesné a citlivé: zkontrolujte rozptyly ve skupinách a vlivná pozorování (často jde o tytéž odlehlé hodnoty) a ukažte, jak se závěr mění s robustními směrodatnými chybami a bez vlivných pozorování. Model se součinem předpokládá, že se efekt s moderátorem mění lineárně; nevěřte proto podmíněným efektům na okrajích jeho rozsahu ani mimo něj. A konečně: kauzálně lze číst jen efekt proměnné, která byla přidělena náhodně; měřený moderátor říká, u koho je efekt jiný, ne proč.
+Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v regresi se zapisuje jako součin obou proměnných. V modelu s interakcí přestávají být koeficienty jednotlivých prediktorů „hlavními efekty“: každý popisuje situaci, kdy je druhá proměnná v interakci nulová. Centrování spojitých prediktorů proto slouží interpretaci, nikoli odstranění multikolinearity, a nemění predikce, *R*^2^ ani koeficient interakce; VIF v centrovaném modelu už neodráží polohu nuly a ukazuje jen podstatnou multikolinearitu. Kategoriální prediktor lze do modelu zařadit pomocí indikátorových proměnných nebo plánovaných kontrastů; jde o týž model a kontrasty mají tu výhodu, že jejich koeficienty odpovídají přímo na předem položené otázky a jejich testy mívají větší sílu než souhrnný test. Koeficient interakce sám nestačí: rozložte jej na podmíněné efekty v jednotkách závislé proměnné, tedy na směrnice ve skupinách a na efekt při zvolených hodnotách moderátoru, a ukažte je grafem. Johnsonův–Neymanův interval doplňuje tři obvyklé body pohledem na celý rozsah spojitého moderátoru, jeho hranice ale není prahem v populaci a závisí na velikosti vzorku i na předpokladech modelu. Standardizované koeficienty moderace počítáme tak, že standardizujeme jen spojité proměnné a součin vytvoříme až z nich; kategoriální prediktory ponecháme v původních jednotkách a vždy uvedeme, co jsme standardizovali. Odhady interakcí bývají nepřesné a citlivé: zkontrolujte rozptyly ve skupinách a vlivná pozorování (často jde o tytéž odlehlé hodnoty) a ukažte, jak se závěr mění s robustními směrodatnými chybami a bez vlivných pozorování. Model se součinem předpokládá, že se efekt s moderátorem mění lineárně; nevěřte proto podmíněným efektům na okrajích jeho rozsahu ani mimo něj. A konečně: kauzálně lze číst jen efekt proměnné, která byla přidělena náhodně; měřený moderátor říká, u koho je efekt jiný, ne proč.
 
 ## Zdroje a další procvičení {#sec-moderace-zdroje}
 
@@ -1193,6 +1246,8 @@ Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v 
 -   Esarey, J., & Sumner, J. L. (2018). Marginal effects in interaction models: Determining and controlling the false positive rate. *Comparative Political Studies, 51*(9), 1144–1176. <https://doi.org/10.1177/0010414017730080>
 -   Hainmueller, J., Mummolo, J., & Xu, Y. (2019). How much should we trust estimates from multiplicative interaction models? Simple tools to improve empirical practice. *Political Analysis, 27*(2), 163–192. <https://doi.org/10.1017/pan.2018.46>
 -   Dalal, D. K., & Zickar, M. J. (2012). Some common myths about centering predictor variables in moderated multiple regression and polynomial regression. *Organizational Research Methods, 15*(3), 339–362. <https://doi.org/10.1177/1094428111430540>
+-   Cheung, S. F., Cheung, S.-H., Lau, E. Y. Y., Hui, C. H., & Vong, W. N. (2022). Improving an old way to measure moderation effect in standardized units. *Health Psychology, 41*(7), 502–505. <https://doi.org/10.1037/hea0001188>
+-   Sun, R. W., Chang, F., Yang, W., Cheung, S. F., & Cheung, S.-H. (2026). betaselectr: Selective (and proper) standardization in structural equation models. *Multivariate Behavioral Research*. Advance online publication. <https://doi.org/10.1080/00273171.2026.2672692>
 -   Zeileis, A. (2004). Econometric computing with HC and HAC covariance matrix estimators. *Journal of Statistical Software, 11*(10), 1–17. <https://doi.org/10.18637/jss.v011.i10>
--   Dokumentace balíčků: emmeans [interakce a emtrends](https://rvlenth.github.io/emmeans/articles/interactions.html) a [srovnání a kontrasty](https://rvlenth.github.io/emmeans/articles/comparisons.html); interactions [johnson_neyman](https://interactions.jacob-long.com/reference/johnson_neyman.html) a [úvod k rozboru interakcí](https://interactions.jacob-long.com/articles/interactions.html); sandwich [vcovHC](https://sandwich.r-forge.r-project.org/reference/vcovHC.html); dplyr [na_if](https://dplyr.tidyverse.org/reference/na_if.html) a [case_when](https://dplyr.tidyverse.org/reference/case_when.html); readr [locale](https://readr.tidyverse.org/reference/locale.html).
+-   Dokumentace balíčků: emmeans [interakce a emtrends](https://rvlenth.github.io/emmeans/articles/interactions.html) a [srovnání a kontrasty](https://rvlenth.github.io/emmeans/articles/comparisons.html); interactions [johnson_neyman](https://interactions.jacob-long.com/reference/johnson_neyman.html) a [úvod k rozboru interakcí](https://interactions.jacob-long.com/articles/interactions.html); sandwich [vcovHC](https://sandwich.r-forge.r-project.org/reference/vcovHC.html); dplyr [na_if](https://dplyr.tidyverse.org/reference/na_if.html) a [case_when](https://dplyr.tidyverse.org/reference/case_when.html); betaselectr [lm_betaselect](https://sfcheung.github.io/betaselectr/reference/lm_betaselect.html); readr [read_csv2](https://readr.tidyverse.org/reference/read_delim.html).
 -   Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. *R for Data Science* (2. vydání): [Data import](https://r4ds.hadley.nz/data-import.html) a [Facets](https://r4ds.hadley.nz/layers.html#facets). Kniha moderaci neprobírá; všechna cvičení této lekce jsou vlastními úlohami.

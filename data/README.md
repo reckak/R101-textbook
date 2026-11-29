@@ -140,12 +140,17 @@ jako výjimka z ignorované složky `data/clean/` a je uvedený v `project.resou
 
 | Soubor | Původ a použití |
 | --- | --- |
-| `raw/Garcia_v5_2026.csv` | Výuková verze dat ze studie: Garcia, D. M., Schmitt, M. T., Branscombe, N. R., & Ellemers, N. (2010). Women's reactions to ingroup members who protest discriminatory treatment: The importance of beliefs about inequality and response appropriateness. *European Journal of Social Psychology, 40*(5), 733–745. <https://doi.org/10.1002/ejsp.644>. Soubor dodal vyučující a zveřejňuje se beze změny. |
+| `raw/Garcia_v5_2026.csv` | Výuková verze dat ze studie: Garcia, D. M., Schmitt, M. T., Branscombe, N. R., & Ellemers, N. (2010). Women's reactions to ingroup members who protest discriminatory treatment: The importance of beliefs about inequality and response appropriateness. *European Journal of Social Psychology, 40*(5), 733–745. <https://doi.org/10.1002/ejsp.644>. Soubor dodal vyučující; 29. 11. 2026 byl na jeho žádost převeden do formátu csv2, hodnoty se nezměnily. |
 
 **`Garcia_v5_2026.csv`** má 130 řádků a 7 sloupců: `id`, `protest` (0 = bez protestu,
 1 = individuální, 2 = kolektivní protest), `sexism`, `anger`, `liking`, `respappr` a `level`.
-Je v UTF-8 s BOM, oddělovačem sloupců je čárka a desetinná čísla jsou v uvozovkách
-s desetinnou čárkou; konce řádků jsou CRLF. `.gitattributes` soubor označuje `-text`, aby Git
+Je ve formátu csv2: UTF-8 bez BOM, oddělovačem sloupců je středník, desetinným znakem čárka,
+bez uvozovek; konce řádků jsou LF. Lekce jej načítá funkcí `read_csv2()` bez `locale`.
+Původní dodaný soubor (UTF-8 s BOM, čárka mezi sloupci, desetinná čísla s čárkou v uvozovkách,
+CRLF; SHA-256 `f9145d55c69e6ccfb23e30bb4444caff7a3477f7634aba82e3c48382ef7ac973`) je v historii
+Gitu (commit `b34ab67`). Převod provedl skript, který soubor načetl s `locale(decimal_mark = ",")`
+a zapsal funkcí `write.table(sep = ";", dec = ",", quote = FALSE)`; `identical()` mezi původními
+a nově načtenými daty vrátil `TRUE`. `.gitattributes` soubor označuje `-text`, aby Git
 konce řádků nepřeváděl a stažená kopie se shodovala s místní.
 
 Data jsou pro výuku upravena, proto se výsledky s článkem neshodují:
@@ -162,4 +167,4 @@ Data jsou pro výuku upravena, proto se výsledky s článkem neshodují:
 
 Vyučující rozhodl obě zvláštnosti v souboru ponechat, aby je studenti při kontrole dat
 a diagnostice sami odhalili. SHA-256 souboru:
-`f9145d55c69e6ccfb23e30bb4444caff7a3477f7634aba82e3c48382ef7ac973`. Soubor je uvedený v `project.resources`.
+`8d9a24b1746c8cdd3ed83f847e8cbc7ce9ce79cd2cff74025e4e76c48d8cede2` (verze csv2, commit `80cfd7a`). Soubor je uvedený v `project.resources`.

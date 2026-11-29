@@ -8,16 +8,6 @@
 :r3 0 Kontrolní proměnnou je v lekci pozice ve firmě, jejíž efekt model předpokládá ve všech skupinách stejný. Vnímaný sexismus naopak mění velikost efektu protestu, a proto vstupuje do interakce.
 :r4 0 Závislou proměnnou jsou sympatie k právničce. Vnímaný sexismus byl změřen a verze příběhu jej podle prvního cvičení statisticky významně neovlivnila.
 --
-::Desetinná čárka při importu::Soubor obsahuje čísla zapsaná s desetinnou čárkou v uvozovkách, například "4,87". Studentka jej načte příkazem read_csv("data/raw/Garcia_v5_2026.csv") bez dalších argumentů. Co se stane?
- :r1 R ohlásí chybu, protože čárku uvnitř čísla nedokáže přečíst, a tabulku nenačte.
- :r2 Sloupce se načtou jako text, a průměr ani model z nich proto nepůjde spočítat.
- :r3 Z hodnoty 4,87 se bez varování stane 487, protože čárku považuje za oddělovač tisíců.
- :r4 Hodnoty se načtou správně, protože read_csv() desetinnou čárku rozpozná automaticky.
-:r1 0 Funkce read_csv() chybu neohlásí. Čárku uvnitř čísla považuje za oddělovač tisíců a číslo načte, jenže s chybnou hodnotou.
-:r2 0 Sloupce zůstanou číselné, a proto s nimi R ochotně počítá dál. Právě to je nebezpečné, protože výsledky vycházejí z nesmyslných čísel.
-:r3 ok Bez argumentu locale = locale(decimal_mark = ",") předpokládá read_csv() desetinnou tečku. Chybu odhalí kontrola rozsahu hodnot, protože na škále od 1 do 7 nemůže být 487.
-:r4 0 Funkce read_csv() předpokládá desetinnou tečku. Desetinnou čárku jí musíme sdělit argumentem locale.
---
 ::Opakované spuštění převodu na faktor::Blok mutate(protest = factor(protest, levels = c(0, 1, 2), labels = c("žádný", "individuální", "kolektivní"))) převede číselný kód skupiny na faktor a uloží jej pod stejným názvem. Studentka blok omylem spustí podruhé. Co se stane s proměnnou protest?
  :r1 Všechny hodnoty se změní na NA, protože proměnná už neobsahuje hodnoty 0, 1 a 2.
  :r2 Nic se nestane, protože převod faktoru na faktor ponechá hodnoty beze změny.
@@ -87,6 +77,16 @@
 :r2 0 Robustní chyby nepředpokládají shodný rozptyl reziduí a lze je použít u lineární regrese. Zde se od klasických výrazně liší.
 :r3 ok Klasické chyby vycházejí ze společného rozptylu reziduí a ve skupině s větším rozptylem nejistotu podhodnocují. S HC3 vzroste směrodatná chyba rozdílu směrnic z 0,23 na 0,38 a interval od −0,22 do 1,30 zahrnuje nulu.
 :r4 0 Robustní chyby mohou být menší i větší. V lekci jsou menší ve skupinách s protestem, ale ve skupině bez protestu téměř dvojnásobné, a rozdíl směrnic proto přestane být statisticky významný.
+--
+::Standardizovaný koeficient interakce::Funkce lm_betaselect() standardizovala v modelu moderace jen sympatie a vnímaný sexismus (SD sympatií 1,09, SD vnímaného sexismu 0,82); kontrasty a pozice zůstaly v původních jednotkách. Koeficient interakce kontrastu k_protest s vnímaným sexismem vyšel 0,41 (bootstrapový 95% CI od −0,08 do 0,93). Jak tento koeficient číst?
+ :r1 Při vnímaném sexismu vyšším o 1 SD je efekt protestu větší o 0,41 SD sympatií.
+ :r2 S každým bodem vnímaného sexismu rostou sympatie k protestující o 0,41 bodu.
+ :r3 Jde o Cohenovo d, tedy o středně velký rozdíl mezi protestem a jeho absencí.
+ :r4 Protest zvyšuje sympatie o 0,41 SD, protože standardizovaný je i kód kontrastu.
+:r1 ok Standardizovaly se sympatie a vnímaný sexismus a součin vznikl až z nich. Koeficient proto udává, o kolik směrodatných odchylek sympatií se zvětší efekt protestu, když je vnímaný sexismus o jednu směrodatnou odchylku vyšší. Odpovídá nestandardizovanému koeficientu 0,54 vynásobenému podílem 0,82/1,09.
+:r2 0 Takto by se zhruba četl nestandardizovaný koeficient, který je 0,54. Ve standardizovaném modelu jsou sympatie i vnímaný sexismus ve směrodatných odchylkách a koeficient interakce popisuje změnu efektu protestu, nikoli změnu sympatií samotných.
+:r3 0 Koeficient interakce není rozdílem mezi skupinami, ale změnou tohoto rozdílu s vnímaným sexismem. Sympatie jsou navíc standardizované celkovou směrodatnou odchylkou, nikoli směrodatnou odchylkou uvnitř skupin jako u Cohenova d.
+:r4 0 Kód kontrastu zůstal v původních jednotkách, rozdíl 1 odpovídá srovnání protestu s jeho absencí. Efekt protestu u žen s průměrným vnímaným sexismem vyjadřuje koeficient k_protest (0,36); koeficient interakce popisuje, jak se tento efekt mění.
 --
 ::VIF a centrování::V modelu s necentrovaným vnímaným sexismem mají kontrasty i jejich součiny s vnímaným sexismem VIF kolem 41. Po centrování vnímaného sexismu jsou všechny hodnoty VIF blízko 1. Které tvrzení je správné?
  :r1 Necentrovaný model je nepoužitelný a jeho koeficienty interakce jsou zkreslené.

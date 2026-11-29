@@ -54,6 +54,7 @@ jobs:
             any::sandwich
             any::ggdist
             any::interactions
+            any::betaselectr
             any::knitr
             any::rmarkdown
       - name: Render complete book
