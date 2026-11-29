@@ -659,10 +659,10 @@ Jak mapu číst:
 - **Data:** `data/raw/Garcia_v5_2026.csv` (130 řádků, 7 sloupců; desetinná čárka, proto `locale(decimal_mark = ",")`). Data vycházejí ze studie Garcia et al. (2010); podle kapitoly jsou „pro didaktické účely upravena“ a výsledky se s článkem neshodují. Proměnná `level` (pozice ve firmě) je doplněná pro výuku, jedna hodnota skupiny je chybná (`protest = 22`) a jedno pozorování je vlivné (id 93); obojí má student odhalit sám. Soubor lze načíst i z URL.
 - **Nově zavedené balíčky a funkce:**
   - Balíčky: interactions (volá se s předponou `::`).
-  - Import a příprava: `locale(decimal_mark = ",")` v `read_csv()`, `na_if()`, kontrasty jako číselné proměnné přes `case_when()`.
-  - Model a podmíněné efekty: zápis `(k_protest + k_typ) * sexism_c`, `fitted()`, `emtrends()`, `emmeans()` s argumentem `at`, `contrast()` se seznamem vlastních vah, `interactions::johnson_neyman()` (argumenty `pred`, `modx`, `plot`, `control.fdr`, `vmat`).
-  - Grafy: `geom_ribbon()`, `geom_hline()`, `geom_rug()`, argument `inherit.aes`.
-  - Diagnostika: `sandwich::vcovHC(type = "HC3")` předané argumentem `vcov.`; Cookova vzdálenost, `car::vif()` a `car::Boot()` jsou připomenuty z L09.
+  - Import a příprava: `locale(decimal_mark = ",")` v `read_csv()`, `na_if()`, převod kódu na faktor pod stejným názvem (`protest`, úrovně „žádný“, „individuální“, „kolektivní“) s upozorněním na opakované spuštění, kontrasty jako číselné proměnné přes `case_when()`.
+  - Model a podmíněné efekty: zápis `(k_protest + k_typ) * sexism_c`, `fitted()`, `emtrends()`, `emmeans()` s argumentem `at` (také `~ protest | sexism + pozice`), `contrast()` se seznamem vlastních vah, `interactions::johnson_neyman()` (argumenty `pred`, `modx`, `plot`, `control.fdr`, `vmat`).
+  - Grafy: `geom_ribbon()` (i druhá vrstva s vlastním `data` pro oblast významnosti), `geom_hline()`, `geom_rug()`, argument `inherit.aes`; `geom_vline()` (z L09) a `facet_wrap(labeller = label_both)` (z L07) jsou připomenuty.
+  - Diagnostika: `sandwich::vcovHC(type = "HC3")` předané argumentem `vcov.`; `IQR()` reziduí a `slice_min()` nejnižších standardizovaných reziduí; Cookova vzdálenost, `car::vif()` a `car::Boot()` jsou připomenuty z L09. Volba `car::vif(type = "predictor")` je výslovně nedoporučena.
 - **Osnova:**
   - Co se naučíte — `sec-moderace-cile`
   - Příprava projektu a dat — `sec-moderace-priprava`
@@ -720,6 +720,6 @@ Jak mapu číst:
   6. Interval pro typ protestu a korekce na počet testů (`control.fdr`).
   7. Bootstrapový interval pro moderaci.
   - Závěrečná úloha: stejná analýza se závislou proměnnou `respappr` (přiměřenost reakce) v nové relaci R.
-- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`. Ze statistiky vícenásobnou lineární regresi.
+- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`; dále L09 `sec-regrese-predpoklady`, L07 `sec-testy-uvnitr` (`label_both`) a L02 `sec-boxplot` (IQR). Ze statistiky vícenásobnou lineární regresi.
 - **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
 - **Odkládá na později / nepokrývá:** analýzu mediace („mimo rámec této lekce“); interakci dvou spojitých prediktorů a ověření, zda se efekt s moderátorem mění lineárně (jen upozornění s odkazem na Hainmueller et al., 2019).
