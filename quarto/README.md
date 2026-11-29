@@ -1,5 +1,39 @@
 # Autorská dokumentace učebnice R101
 
+## Dvanáctá kapitola: různorodost hodnocení, popisky grafů a „rozdílné rozptyly“, 29. 11. 2026
+
+Úpravy na podnět uživatele (větev `codex/lekce-12-variabilita`).
+
+- **Nepovinný oddíl `sec-moderace-variabilita`** (za cvičením 8, před zápisem výsledků; bez cvičení
+  a bez otázky v testu). Podnět uživatele: absence protestu může při vysokém vnímaném sexismu
+  zvyšovat různorodost reakcí (soucit × odsouzení oběti, která mlčením udržuje diskriminaci) a efekt
+  manipulace na variabilitu bývá přehlížen. Oddíl je výslovně explorační. Obsah: tercily
+  `cut_number()` (SD v horním tercilu bez protestu 2,05, v protestních skupinách 0,61 a 0,51),
+  výpis jedenácti hodnocení (5 ≥ 6, 4 ≤ 3,66; tři ze čtyř nejnižších od vrcholových manažerek, což
+  text zmiňuje jako alternativu s upozorněním, že pozice je doplněná pro výuku), graf absolutních
+  reziduí s loess (`se = FALSE`) a model `abs(.resid) ~ pozice + (k_protest + k_typ) * sexism_c`:
+  `k_protest` −0,27 [−0,50; −0,03]; interakce se všemi −0,07 (*p* = 0,62), bez id 93 −0,33
+  [−0,58; −0,07] (*p* = 0,012). Alternativy: efekt stropu, malé počty, post hoc volba. Modely polohy
+  a měřítka (GAMLSS) jen zmíněny. Zdroje Bryk & Raudenbush (1988) a Rigby & Stasinopoulos (2005)
+  ověřeny ve scite. Předběžně zkoušené `nlme::gls()` s `varIdent`/`varExp` ukázalo rozdíl rozptylů
+  mezi skupinami (LR test *p* < 0,001), lineární závislost rozptylu na sexismu ne; do lekce
+  nezařazeno (nový balíček, mimo úroveň kurzu). Krátké odkazy na oddíl přibyly v `sec-moderace-popis`
+  a `sec-moderace-rozptyly`.
+- **Graf `fig-moderace-predikce`:** svislé čáry mají popisky „−1 SD“, „M“, „+1 SD“ přes
+  `annotate("text", y = Inf, ...)` (nová funkce, vysvětlena u grafu). Uživatel napsal „+2SD“; čáry
+  jsou na M ± 1 SD, proto „+1 SD“.
+- **Graf `fig-moderace-jn`:** `geom_rug()` s `position_jitter(width = 0.03, height = 0, seed = 2026)`
+  a `alpha = 0.3`. Jitter vyžaduje estetiku y, proto `aes(x = sexism, y = 0)` a `sides = "b"`
+  (vysvětleno v textu). Šířka 0,03 je menší než polovina kroku hodnot (0,12–0,13).
+- **Terminologie:** „nestejné rozptyly“ → „rozdílné rozptyly“ (nadpis `sec-moderace-rozptyly`, věta
+  v témže oddílu, mapa, `osnova/obsah_12.txt`, zpětná vazba v `tests/test_11.txt`, klíč beze změny);
+  pravidlo zapsáno u homoskedasticity v `docs/terminologie.md`. „Nestejně velké skupiny“ a „nestejné
+  zastoupení“ zůstávají, netýkají se rozptylů.
+- **Obsah pro osnovu:** body o diagnostice a multikolinearitě sloučeny, přibyla odrážka „Nepovinná
+  rozšíření“ (13 odrážek).
+- **Kontroly:** `check-lesson-12.R` ověřuje tercily, SD, výpis hodnocení a koeficienty obou modelů
+  absolutních reziduí.
+
 ## Dvanáctá kapitola: data csv2 a standardizované koeficienty, 29. 11. 2026
 
 Úpravy na podnět uživatele po sloučení PR #55 a #56 (větev `codex/lekce-12-uprava`).

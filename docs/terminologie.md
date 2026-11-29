@@ -153,7 +153,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | korelační matice | correlation matrix | L07 · sec-testy-skor | |
 | nezávislost pozorování | independence of observations | L07 · sec-testy-predpoklady | V regresi L09 · sec-regrese-predpoklady, u dat seřazených v čase L11 · sec-anova-nezavislost. |
 | odlehlá hodnota | outlier | L07 · sec-testy-predpoklady | U jedné proměnné. V modelu „odlehlé pozorování“ (viz Lineární regrese). |
-| homoskedasticita | homoscedasticity | L07 · sec-testy-predpoklady | Uváděna jako „shoda rozptylů (homoskedasticita)“. |
+| homoskedasticita | homoscedasticity | L07 · sec-testy-predpoklady | Uváděna jako „shoda rozptylů (homoskedasticita)“. Její porušení popisujeme jako „rozdílné rozptyly“, ne „nestejné rozptyly“ (L12 · sec-moderace-rozptyly). |
 | centrální limitní věta | central limit theorem | L07 · sec-testy-predpoklady | |
 | smíšený (víceúrovňový) lineární model | mixed (multilevel) model | L07 · sec-testy-predpoklady | Jen zmíněn jako postup nad rámec knihy; znovu v L11 · sec-anova-nw. |
 | *t*-test pro dva nezávislé výběry | independent-samples *t*-test | L07 · sec-testy-predpoklady | Varianty „Studentův“ a „Welchův *t*-test“ (L07 · sec-testy-ttest); výchozí je Welchův. |
@@ -262,6 +262,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | nepodstatná multikolinearita | nonessential multicollinearity | L12 · sec-moderace-vif | Korelace součinu s jeho složkami daná polohou nuly moderátoru; centrování ji odstraní, model se nemění. |
 | podstatná multikolinearita | essential multicollinearity | L12 · sec-moderace-vif | Multikolinearita, která zůstává po centrování: skutečná souvislost prediktorů a korelace součinu se složkami daná nesouměrným rozdělením. VIF centrovaného modelu ukazuje jen ji. |
 | standardizace vybraných proměnných | selective standardization | L12 · sec-moderace-beta-vyber | Standardizují se jen spojité proměnné (zde závislá proměnná a moderátor) a součin se vytvoří až z nich; kódy kontrastů a kategorie zůstávají v původních jednotkách. Funkce `betaselectr::lm_betaselect()`. |
+| model polohy a měřítka | location-scale model | L12 · sec-moderace-variabilita-cteni | Model, který odhaduje zároveň průměr i rozptyl závislé proměnné, každý s vlastními prediktory (například GAMLSS); v knize jen zmíněn v nepovinném oddílu. |
 
 ## Zápis a ustálené konvence
 

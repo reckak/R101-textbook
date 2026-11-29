@@ -46,7 +46,7 @@
 :r1 0 Funkce oneway.test() počítá Welchovu analýzu rozptylu, která porovnává průměry a není neparametrická. Neparametrickou obdobou by byl například Kruskalův–Wallisův test.
 :r2 ok Klasický F-test předpokládá shodné rozptyly ve skupinách. Když se skupiny velikostí velmi liší, může jej neshoda rozptylů zkreslit, Welchova verze ji nepředpokládá. Zde dávají oba testy téměř stejné F (9,30 a 9,58).
 :r3 0 Porovnání všech dvojic jsou post hoc testy. Funkce oneway.test() dává jediný souhrnný test, zda se průměry skupin liší.
-:r4 0 Klasická ANOVA nevyžaduje stejně velké skupiny. Nestejné velikosti jsou problémem hlavně ve spojení s nestejnými rozptyly, proto výsledek ověřujeme Welchovým testem.
+:r4 0 Klasická ANOVA nevyžaduje stejně velké skupiny. Nestejné velikosti jsou problémem hlavně ve spojení s rozdílnými rozptyly, proto výsledek ověřujeme Welchovým testem.
 --
 ::Pořadí členů v anova()::V nevyváženém designu vyšel test helmy z funkce anova() s F = 49,0, když byla helma v rovnici modelu první, a s F = 30,7, když byla až za vzdáleností od okraje. Jak to vysvětlit?
  :r1 Jiné pořadí členů vytváří jiný model s jinými predikcemi, a proto i jiné testy.

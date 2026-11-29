@@ -8,8 +8,8 @@ Obsah
 * Podmíněné efekty ve skupinách a při zvolených hodnotách moderátoru: `emtrends()`, `emmeans()`, `contrast()`.
 * Graf predikovaných hodnot modelu s interakcí a jeho interpretace.
 * Johnsonův–Neymanův interval a graf oblasti statistické významnosti: `johnson_neyman()`, `geom_ribbon()`.
-* Diagnostika a robustnost závěrů: nestejné rozptyly, vlivná pozorování, chyby HC3 pomocí `vcovHC()` a analýza citlivosti.
-* Multikolinearita v modelu s interakcí a role centrování.
+* Diagnostika a robustnost závěrů: rozdílné rozptyly, vlivná pozorování, chyby HC3 pomocí `vcovHC()`, analýza citlivosti a multikolinearita.
 * Standardizované koeficienty moderace s bootstrapovými intervaly: `lm_betaselect()`.
 * Zápis výsledků ve stylu APA a rozlišení popisu, inference a kauzálních závěrů.
 * Praktická úloha: analýza moderace pro hodnocení přiměřenosti reakce.
+* Nepovinná rozšíření: efekt protestu na různorodost hodnocení, model absolutních reziduí.

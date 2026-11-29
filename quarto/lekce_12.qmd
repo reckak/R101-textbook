@@ -244,7 +244,7 @@ analyza |>
             min_sexismus = min(sexism), max_sexismus = max(sexism))
 ```
 
-Sympatie jsou celkově vysoké (*M* = 5,62 na škále do 7), což omezuje prostor pro rozdíly směrem nahoru. Právnička, která neprotestovala, je v průměru o něco méně sympatická (*M* = 5,24) než právnička protestující individuálně (5,83) nebo kolektivně (5,78). Skupina bez protestu má také zřetelně větší směrodatnou odchylku (1,37 oproti 0,82 a 0,94): hodnocení neprotestující právničky se mezi účastnicemi liší víc. V diagnostice uvidíme, že za tím stojí hlavně několik velmi nízkých hodnocení (oddíl [-@sec-moderace-rozptyly]).
+Sympatie jsou celkově vysoké (*M* = 5,62 na škále do 7), což omezuje prostor pro rozdíly směrem nahoru. Právnička, která neprotestovala, je v průměru o něco méně sympatická (*M* = 5,24) než právnička protestující individuálně (5,83) nebo kolektivně (5,78). Skupina bez protestu má také zřetelně větší směrodatnou odchylku (1,37 oproti 0,82 a 0,94): hodnocení neprotestující právničky se mezi účastnicemi liší víc. V diagnostice uvidíme, že za tím stojí hlavně několik velmi nízkých hodnocení (oddíl [-@sec-moderace-rozptyly]), a v nepovinném oddílu [-@sec-moderace-variabilita] se podíváme, zda samotná různorodost hodnocení nevypovídá o reakcích na protest.
 
 Vnímaný sexismus má průměr 5,11 a směrodatnou odchylku 0,82. Nejnižší pozorovaná hodnota je 2,87, i když škála začíná jedničkou. Ve vzorku tedy nejsou ženy, které by diskriminaci žen zcela popíraly, a o takových ženách nám data nic neřeknou.
 
@@ -649,12 +649,12 @@ U žen, které vnímají diskriminaci jako velmi rozšířenou, tedy protest sym
 
 ### Graf predikovaných hodnot {#sec-moderace-graf-predikci}
 
-Interakci nejlépe ukáže graf predikcí modelu. Necháme emmeans spočítat odhadnuté sympatie každé skupiny pro řadu hodnot vnímaného sexismu od 3 do 7 a výsledek převedeme na tibble. Funkce `geom_vline()` nakreslí svislou čáru na každé hodnotě zadané argumentem `xintercept`; vyznačíme jí tři hodnoty z vektoru `hodnoty_sexismu`, pro které jsme v předchozím oddílu počítali efekt protestu:
+Interakci nejlépe ukáže graf predikcí modelu. Necháme emmeans spočítat odhadnuté sympatie každé skupiny pro řadu hodnot vnímaného sexismu od 3 do 7 a výsledek převedeme na tibble. Funkce `geom_vline()` nakreslí svislou čáru na každé hodnotě zadané argumentem `xintercept`; vyznačíme jí tři hodnoty z vektoru `hodnoty_sexismu`, pro které jsme v předchozím oddílu počítali efekt protestu. Funkce `annotate()` vloží do grafu jednotlivé prvky, které nepocházejí z tabulky dat; zde s prvním argumentem `"text"` připíše k čarám popisky. Souřadnice zadáváme přímo: `x` jsou tytéž tři hodnoty a `y = Inf` umístí popisky k hornímu okraji grafu. Argumenty `vjust` a `hjust` je posunou kousek pod okraj a vpravo od čáry, aby čáru nepřekrývaly:
 
 ```{r}
 #| label: fig-moderace-predikce
-#| fig-cap: "Sympatie k právničce predikované modelem podle vnímaného sexismu a experimentální skupiny, zprůměrované přes pozice ve firmě. Pásy jsou 95% intervaly spolehlivosti. Svislé tečkované čáry vyznačují nízký, průměrný a vysoký vnímaný sexismus (4,28; 5,11; 5,93), pro které jsme efekt protestu počítali."
-#| fig-alt: "Čárový graf se třemi přímkami a pásy spolehlivosti. Přímka skupiny bez protestu mírně klesá z 5,6 při vnímaném sexismu 3 na 5,0 při vnímaném sexismu 7. Přímky individuálního a kolektivního protestu téměř splývají a stoupají z přibližně 4,8 na 6,4. Přímky se kříží u vnímaného sexismu kolem 4,4; pásy jsou nejužší kolem hodnoty 5 a k oběma okrajům se rozšiřují. Tři svislé tečkované čáry stojí u hodnot 4,28, 5,11 a 5,93; u první leží všechny přímky téměř v jednom bodě, u poslední je přímka bez protestu zřetelně pod oběma protestními."
+#| fig-cap: "Sympatie k právničce predikované modelem podle vnímaného sexismu a experimentální skupiny, zprůměrované přes pozice ve firmě. Pásy jsou 95% intervaly spolehlivosti. Svislé tečkované čáry s popisky −1 SD, M a +1 SD vyznačují nízký, průměrný a vysoký vnímaný sexismus (4,28; 5,11; 5,93), pro které jsme efekt protestu počítali."
+#| fig-alt: "Čárový graf se třemi přímkami a pásy spolehlivosti. Přímka skupiny bez protestu mírně klesá z 5,6 při vnímaném sexismu 3 na 5,0 při vnímaném sexismu 7. Přímky individuálního a kolektivního protestu téměř splývají a stoupají z přibližně 4,8 na 6,4. Přímky se kříží u vnímaného sexismu kolem 4,4; pásy jsou nejužší kolem hodnoty 5 a k oběma okrajům se rozšiřují. Tři svislé tečkované čáry stojí u hodnot 4,28, 5,11 a 5,93 a u horního okraje mají popisky −1 SD, M a +1 SD; u první leží všechny přímky téměř v jednom bodě, u poslední je přímka bez protestu zřetelně pod oběma protestními."
 predikce <- emmeans(model_interakce, ~ protest | sexism,
                     at = list(sexism = seq(3, 7, by = 0.25))) |>
   as_tibble()
@@ -662,6 +662,9 @@ predikce <- emmeans(model_interakce, ~ protest | sexism,
 ggplot(predikce, aes(x = sexism, y = emmean,
                      color = protest, fill = protest, linetype = protest)) +
   geom_vline(xintercept = hodnoty_sexismu, linetype = "dotted", color = "grey40") +
+  annotate("text", x = hodnoty_sexismu, y = Inf,
+           label = c("−1 SD", "M", "+1 SD"),
+           vjust = 1.5, hjust = -0.15, size = 3.5, color = "grey30") +
   geom_ribbon(aes(ymin = lower.CL, ymax = upper.CL), alpha = 0.15, color = NA) +
   geom_line(linewidth = 1) +
   labs(x = "Vnímaný sexismus (1–7)",
@@ -759,7 +762,7 @@ Názornější než dvě čísla je graf, který ukazuje efekt protestu a jeho i
 
 ```{r}
 #| label: fig-moderace-jn
-#| fig-cap: "Efekt protestu na sympatie (rozdíl mezi průměrem obou protestních skupin a skupinou bez protestu) v závislosti na vnímaném sexismu, s 95% intervalem spolehlivosti. Modře je zvýrazněna část pásu, kde interval nezahrnuje nulu (oblast významnosti). Svislá tečkovaná čára je Johnsonova–Neymanova hranice 5,11; čárky u vodorovné osy ukazují pozorované hodnoty vnímaného sexismu."
+#| fig-cap: "Efekt protestu na sympatie (rozdíl mezi průměrem obou protestních skupin a skupinou bez protestu) v závislosti na vnímaném sexismu, s 95% intervalem spolehlivosti. Modře je zvýrazněna část pásu, kde interval nezahrnuje nulu (oblast významnosti). Svislá tečkovaná čára je Johnsonova–Neymanova hranice 5,11; čárky u vodorovné osy ukazují pozorované hodnoty vnímaného sexismu, mírně rozptýlené do stran, aby se stejné hodnoty nepřekrývaly."
 #| fig-alt: "Rostoucí přímka s pásem spolehlivosti. Efekt protestu roste z přibližně −0,8 při vnímaném sexismu 2,9 přes nulu u hodnoty 4,4 na 1,4 při vnímaném sexismu 7. Pás je nejužší kolem hodnoty 5. Vlevo od svislé čáry u hodnoty 5,11 je šedý a zahrnuje nulu, vpravo od ní je modrý a leží celý nad nulou. Čárky u vodorovné osy vyznačují pozorované hodnoty od 2,9 do 7; pod hodnotou 3,5 jsou jen dvě."
 efekt_protestu <- emmeans(model_interakce, ~ protest | sexism,
                           at = list(sexism = seq(2.9, 7, by = 0.01))) |>
@@ -778,15 +781,17 @@ ggplot(efekt_protestu, aes(x = sexism, y = estimate)) +
               fill = "steelblue", alpha = 0.5) +
   geom_line(linewidth = 1) +
   geom_vline(xintercept = jn$bounds[["Higher"]], linetype = "dotted") +
-  geom_rug(data = analyza, aes(x = sexism), inherit.aes = FALSE,
-           alpha = 0.5) +
+  geom_rug(data = analyza, aes(x = sexism, y = 0), inherit.aes = FALSE,
+           sides = "b",
+           position = position_jitter(width = 0.03, height = 0, seed = 2026),
+           alpha = 0.3) +
   labs(x = "Vnímaný sexismus (1–7)",
        y = "Efekt protestu na sympatie (body)")
 ```
 
 Přímka v grafu [-@fig-moderace-jn] je efekt protestu; její sklon je koeficient interakce 0,54. Pás je interval spolehlivosti efektu. Vlevo od tečkované čáry zahrnuje nulu (přerušovaná vodorovná čára), vpravo od ní už ne, a tuto oblast významnosti zvýrazňuje modrá barva.
 
-K vykreslení jsme použili několik vrstev, které čerpají z různých tabulek. `geom_hline()` kreslí vodorovnou čáru na zadané hodnotě, podobně jako `geom_vline()` čáru svislou (oddíl [-@sec-moderace-graf-predikci]). Modrou část pásu kreslí druhý `geom_ribbon()` s vlastním argumentem `data`: tabulka `oblast_vyznamnosti` obsahuje jen ty řádky, ve kterých interval nezahrnuje nulu, tedy jeho dolní mez je nad nulou nebo horní mez pod nulou. Proto jsme také hodnoty moderátoru zadali s krokem 0,01; při hrubším kroku by mezi hranicí a začátkem modré části zůstala viditelná mezera. `geom_rug()` kreslí u vodorovné osy čárku u každé hodnoty vnímaného sexismu, která se v datech vyskytuje. Protože čerpá z tabulky `analyza`, má vlastní `data` a `aes()` (`inherit.aes = FALSE` zajistí, že nepřevezme mapování osy *y* z hlavní funkce `ggplot()`). Je tak vidět, kam data sahají: pod hodnotou 3,5 leží jen dvě pozorování a pás spolehlivosti je tam velmi široký.
+K vykreslení jsme použili několik vrstev, které čerpají z různých tabulek. `geom_hline()` kreslí vodorovnou čáru na zadané hodnotě, podobně jako `geom_vline()` čáru svislou (oddíl [-@sec-moderace-graf-predikci]). Modrou část pásu kreslí druhý `geom_ribbon()` s vlastním argumentem `data`: tabulka `oblast_vyznamnosti` obsahuje jen ty řádky, ve kterých interval nezahrnuje nulu, tedy jeho dolní mez je nad nulou nebo horní mez pod nulou. Proto jsme také hodnoty moderátoru zadali s krokem 0,01; při hrubším kroku by mezi hranicí a začátkem modré části zůstala viditelná mezera. `geom_rug()` kreslí u vodorovné osy čárku u každé hodnoty vnímaného sexismu, která se v datech vyskytuje. Protože čerpá z tabulky `analyza`, má vlastní `data` a `aes()` (`inherit.aes = FALSE` zajistí, že nepřevezme mapování osy *y* z hlavní funkce `ggplot()`). Vnímaný sexismus nabývá jen omezeného počtu hodnot, většinou v krocích po osmině bodu (0,12 až 0,13), a mnoho účastnic má stejnou hodnotu, takže by jejich čárky splynuly v jednu. Proto čárky mírně rozptýlíme do stran funkcí `position_jitter()` (šestá lekce, oddíl [-@sec-skory-graf]); Posun potřebuje obě souřadnice, proto v `aes()` doplníme pomocné `y = 0` a argumentem `sides = "b"` (*bottom*) necháme čárky kreslit jen u vodorovné osy, nikoli také u svislé. `height = 0` ponechá svislou polohu, `width = 0.03` je menší než polovina kroku mezi hodnotami, takže se sousední hodnoty nepromíchají, a `seed` zajistí, že graf vyjde při každém spuštění stejně. Poloprůhlednost (`alpha = 0.3`) ukáže, kde se čárky hromadí: čím tmavší místo, tím víc pozorování. Je tak vidět, kam data sahají: pod hodnotou 3,5 leží jen dvě pozorování a pás spolehlivosti je tam velmi široký.
 
 ### Co interval říká a co ne {#sec-moderace-jn-omezeni}
 
@@ -844,7 +849,7 @@ Vyhlazená čára v grafu [-@fig-moderace-rvf] se drží u nuly, výraznou nelin
 
 Mírná nenormalita reziduí sama o sobě odhady koeficientů nezkresluje a při 129 osobách bývají testy vůči ní poměrně odolné. Závažnější jsou dvě otázky, které graf naznačuje: zda je rozptyl reziduí ve skupinách stejný a zda některé z odlehlých pozorování neovlivňuje výsledek.
 
-### Nestejné rozptyly ve skupinách {#sec-moderace-rozptyly}
+### Rozdílné rozptyly ve skupinách {#sec-moderace-rozptyly}
 
 Předpoklad shodného rozptylu reziduí (homoskedasticity; devátá lekce, oddíl [-@sec-regrese-predpoklady]) ověříme ve skupinách. Funkcí `augment()` připojíme k datům rezidua a diagnostické míry. Vedle směrodatné odchylky reziduí spočítáme i jejich mezikvartilové rozpětí (IQR; druhá lekce, oddíl [-@sec-boxplot]). To popisuje rozpětí prostřední poloviny hodnot, a na několik extrémních reziduí proto téměř nereaguje. Levenův test znáte ze sedmé lekce (oddíl [-@sec-testy-levene]):
 
@@ -869,7 +874,7 @@ diagnostika |>
   select(id, protest, sexism, liking, .fitted, .std.resid)
 ```
 
-Čtyři z pěti nejnižších reziduí patří do skupiny bez protestu. Jde o účastnice, které neprotestující právničku ohodnotily hodnotou 1 nebo 2,33, ačkoli model pro ně předpovídal přibližně 4,5 až 5,7. Mezi nimi jsou účastnice 9 a 93, ke kterým se vrátíme v následujícím oddílu. Větší rozptyl reziduí ve skupině bez protestu tedy nevyplývá z toho, že by se hodnocení neprotestující právničky lišila víc u všech účastnic, ale hlavně z několika velmi nízkých hodnocení. Nestejné rozptyly a odlehlá pozorování jsou tu z velké části týž problém, viděný ze dvou stran.
+Čtyři z pěti nejnižších reziduí patří do skupiny bez protestu. Jde o účastnice, které neprotestující právničku ohodnotily hodnotou 1 nebo 2,33, ačkoli model pro ně předpovídal přibližně 4,5 až 5,7. Mezi nimi jsou účastnice 9 a 93, ke kterým se vrátíme v následujícím oddílu. Větší rozptyl reziduí ve skupině bez protestu tedy nevyplývá z toho, že by se hodnocení neprotestující právničky lišila víc u všech účastnic, ale hlavně z několika velmi nízkých hodnocení. Rozdílné rozptyly a odlehlá pozorování jsou tu z velké části týž problém, viděný ze dvou stran. Tři z těchto nízkých hodnocení přitom pocházejí od žen s vysokým vnímaným sexismem; zda nejde jen o odlehlé hodnoty, ale o věcně zajímavé rozštěpení reakcí, zkoumá nepovinný oddíl [-@sec-moderace-variabilita].
 
 I tak předpoklad shodného rozptylu reziduí splněn není. Odhady koeficientů tím zkreslené nejsou, ale jejich směrodatné chyby, intervaly a *p*-hodnoty mohou být nesprávné. Dopad ověříme robustními směrodatnými chybami (oddíl [-@sec-moderace-robustni]) a vliv nejvýraznějšího pozorování analýzou citlivosti (oddíl [-@sec-moderace-citlivost]); protože se oba problémy týkají týchž účastnic, nejsou to dvě nezávislé kontroly.
 
@@ -1077,6 +1082,105 @@ Koeficient interakce je nyní 0,49 (95% CI \[−0,09; 1,16\]). Znamená, že s k
 Koeficienty kontrastů a pozice jsou stejné jako v předchozím výstupu: `k_protest` 0,36, `pozicevrcholový management` −0,69. Vyjadřují rozdíly v sympatiích při průměrném vnímaném sexismu a průměr zůstal nulový, ať je vnímaný sexismus v bodech, nebo ve směrodatných odchylkách. Bootstrapové intervaly těchto koeficientů se liší jen nepatrně (například u `k_protest` \[−0,03; 0,72\] místo \[−0,04; 0,72\]), protože se v bootstrapových výběrech už nestandardizuje vnímaný sexismus. Kterou variantu zvolit, závisí na tom, zda čtenář lépe rozumí jednotce škály, nebo směrodatné odchylce.
 :::
 
+## Nepovinně: liší se různorodost hodnocení mezi skupinami? {#sec-moderace-variabilita}
+
+Celá analýza se dosud týkala podmíněného průměru: o kolik se *v průměru* liší sympatie k protestující a neprotestující právničce a jak tento rozdíl závisí na vnímaném sexismu. Experimentální manipulace ale nemusí posouvat jen průměr. Může také měnit, jak jednotně lidé reagují. Rozdílné rozptyly ve skupinách proto nemusí být jen porušením předpokladu modelu, které ošetříme robustními chybami, ale také výsledkem, který o reakcích účastnic něco vypovídá ([Bryk & Raudenbush, 1988](https://doi.org/10.1037/0033-2909.104.3.396)).
+
+V naší studii si takový efekt lze dobře představit. Žena, která diskriminaci vnímá jako rozšířený problém, může s neprotestující právničkou soucítit jako s obětí nespravedlnosti. Může jí ale také vyčítat, že svým mlčením pomáhá diskriminaci udržovat. U neprotestující právničky bychom tedy při vysokém vnímaném sexismu mohli čekat hodnocení na obou koncích škály, kdežto protest by tytéž ženy mohly ocenit shodně. Tuto otázku jsme si předem nepoložili. Následující rozbor je proto **explorační**: hledá vzorec, který by bylo třeba ověřit v nové studii.
+
+### Rozptyl sympatií podle skupiny a vnímaného sexismu {#sec-moderace-variabilita-popis}
+
+Vnímaný sexismus rozdělíme na tři přibližně stejně početné části (tercily) funkcí `cut_number()` z balíčku ggplot2. Ta vrátí faktor, jehož úrovně jsou intervaly hodnot: hranatá závorka znamená, že hranice do intervalu patří, kulatá, že nepatří. V každé kombinaci skupiny a tercilu pak spočítáme průměr, směrodatnou odchylku a rozpětí sympatií. Vycházíme z tabulky `diagnostika` (oddíl [-@sec-moderace-rozptyly]), která obsahuje i rezidua modelu:
+
+```{r}
+#| label: l12-variabilita-popis
+variabilita <- diagnostika |>
+  mutate(sexismus_tercil = cut_number(sexism, n = 3))
+
+variabilita |>
+  summarise(n = n(), M_sympatie = mean(liking), SD_sympatie = sd(liking),
+            min = min(liking), max = max(liking),
+            .by = c(protest, sexismus_tercil)) |>
+  arrange(protest, sexismus_tercil)
+```
+
+Ve skupině bez protestu je v horním tercilu (vnímaný sexismus nad 5,5) směrodatná odchylka sympatií 2,05 a hodnocení pokrývají celou škálu od 1 do 7. V obou protestních skupinách je směrodatná odchylka v horním tercilu naopak nejmenší (0,61 a 0,51) a nejnižší hodnocení je 5, resp. 5,66. V dolním tercilu jsou rozdíly mezi skupinami menší (1,20; 0,94; 0,75) a větší směrodatnou odchylku skupiny bez protestu tam vytváří hlavně účastnice 93 s hodnocením 2,33. Každá buňka tabulky ale obsahuje jen 11 až 18 osob, takže jednotlivé směrodatné odchylky jsou odhadnuté nepřesně.
+
+Jak vypadají hodnocení, ze kterých směrodatná odchylka 2,05 vznikla, ukáže výpis všech jedenácti žen s vysokým vnímaným sexismem ve skupině bez protestu:
+
+```{r}
+#| label: l12-variabilita-vysoky
+variabilita |>
+  filter(protest == "žádný", sexism > 5.5) |>
+  arrange(liking) |>
+  select(id, pozice, sexism, liking, .fitted, .resid)
+```
+
+Pět žen dalo neprotestující právničce hodnocení 6 a vyšší, čtyři 3,66 a nižší a mezi nimi leží jen dvě hodnocení (4,66 a 4,83). Nejde tedy o jeden shluk s jednou či dvěma odlehlými hodnotami, ale spíš o dvě skupiny odpovědí. To odpovídá představě soucitu na jedné a odsouzení na druhé straně. Jsou mezi nimi i tři z pěti nejnižších reziduí celého modelu (oddíl [-@sec-moderace-rozptyly]), takže „velmi nízká hodnocení“, která rozptyl skupiny bez protestu zvyšují, nejsou rozesetá náhodně. Výpis ale ukazuje i další možnost: tři ze čtyř nejnižších hodnocení pocházejí od vrcholových manažerek. Různorodost tedy může vznikat i rozdíly mezi podskupinami účastnic, nikoli jen rozštěpením reakcí žen s podobnými postoji. Pozice byla do dat doplněna pro výuku (oddíl [-@sec-moderace-vyvazenost]), a tuto souvislost proto věcně nevykládáme.
+
+### Graf absolutních reziduí {#sec-moderace-variabilita-graf}
+
+Tercily jsou hrubé a jejich hranice jsme zvolili až po pohledu na data. Plynulejší obraz dá graf **absolutních reziduí**, tedy reziduí bez znaménka. Absolutní reziduum říká, jak daleko leží hodnocení účastnice od predikce modelu, ať nad ní, nebo pod ní. Kde jsou absolutní rezidua v průměru větší, tam se hodnocení víc rozcházejí. Průběh v každé skupině shrne křivka loess (druhá lekce, oddíl [-@sec-vrstvy]). Pás spolehlivosti vypneme argumentem `se = FALSE`, protože by při malém počtu bodů zasahoval pod nulu, kam absolutní hodnoty nemohou:
+
+```{r}
+#| label: fig-moderace-variabilita
+#| fig-cap: "Absolutní rezidua modelu moderace podle vnímaného sexismu ve třech experimentálních skupinách. Křivka loess ukazuje, jak daleko od predikce modelu leží hodnocení v průměru."
+#| fig-alt: "Tři bodové grafy vedle sebe s modrou křivkou loess. Ve skupině bez protestu začíná křivka vlevo velmi vysoko, u hodnoty 3,4, kvůli jedinému bodu u vnímaného sexismu 3,2. Mezi vnímaným sexismem 4 a 5,2 klesá přibližně na 0,5, potom opět stoupá a kolem hodnoty 6,3 dosahuje 1,3; vpravo je několik bodů mezi 1,5 a 3,6. Ve skupinách s individuálním a kolektivním protestem leží křivka mezi 0,2 a 1,0 a nad vnímaným sexismem 5,5 klesá k 0,2 až 0,3."
+#| fig-width: 8
+#| fig-height: 3.8
+ggplot(diagnostika, aes(x = sexism, y = abs(.resid))) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE) +
+  facet_wrap(~ protest, labeller = label_both) +
+  labs(x = "Vnímaný sexismus (1–7)",
+       y = "Absolutní reziduum (body)")
+```
+
+V obou protestních skupinách ([-@fig-moderace-variabilita]) se absolutní rezidua při vysokém vnímaném sexismu zmenšují: nad hodnotou 5,5 křivka klesá ke 0,2 až 0,3 bodu. Ženy, které diskriminaci vnímají jako rozšířenou, tedy hodnotí protestující právničku vysoko a podobně. Ve skupině bez protestu má křivka tvar písmene U. Kolem průměru vnímaného sexismu klesá přibližně na 0,5 bodu, směrem k vysokému vnímanému sexismu stoupá až ke 1,3 a na levém okraji ji vytáhne vzhůru jediný bod, účastnice 93. Křivka loess se na okrajích řídí několika málo body, a její levý konec proto nevykládáme.
+
+### Model velikosti reziduí {#sec-moderace-variabilita-model}
+
+Levenův test ze sedmé lekce (oddíl [-@sec-testy-levene]) porovnává, jak daleko leží hodnoty od středu své skupiny, tedy průměrné absolutní odchylky. Stejnou myšlenku lze rozšířit na spojitý moderátor: absolutní rezidua použijeme jako závislou proměnnou regresního modelu se stejnými prediktory jako `model_moderace`. Koeficient `k_protest` pak říká, o kolik se liší průměrná vzdálenost hodnocení od predikce mezi protestem a jeho absencí při průměrném vnímaném sexismu, a `k_protest:sexism_c`, jak se tento rozdíl mění s vnímaným sexismem. Funkci `abs()` lze zapsat přímo do rovnice modelu.
+
+Protože už víme, jak silně ovlivňuje odhad průměru účastnice 93 (oddíl [-@sec-moderace-citlivost]), odhadneme model rovnou i bez ní. Výsledky obou variant spojíme jako v tabulce citlivosti:
+
+```{r}
+#| label: l12-variabilita-model
+model_rozptyl <- lm(abs(.resid) ~ pozice + (k_protest + k_typ) * sexism_c,
+                    data = diagnostika)
+
+model_moderace_bez93 <- lm(liking ~ pozice + (k_protest + k_typ) * sexism_c,
+                           data = analyza_bez93)
+diagnostika_bez93 <- augment(model_moderace_bez93, data = analyza_bez93)
+model_rozptyl_bez93 <- lm(abs(.resid) ~ pozice + (k_protest + k_typ) * sexism_c,
+                          data = diagnostika_bez93)
+
+bind_rows(
+  "všechny osoby" = tidy(model_rozptyl, conf.int = TRUE),
+  "bez účastnice 93" = tidy(model_rozptyl_bez93, conf.int = TRUE),
+  .id = "varianta"
+) |>
+  filter(term %in% c("k_protest", "k_protest:sexism_c")) |>
+  select(varianta, term, estimate, conf.low, conf.high, p.value)
+```
+
+-   **`k_protest` = −0,27** (95% CI \[−0,50; −0,03\]). U žen s průměrným vnímaným sexismem leží hodnocení protestující právničky v průměru o 0,27 bodu blíže predikci modelu než hodnocení neprotestující. Na protest tedy ženy reagují jednotněji. Bez účastnice 93 je odhad podobný (−0,21; 95% CI \[−0,42; −0,01\]).
+-   **`k_protest:sexism_c`** je se všemi osobami blízko nuly (−0,07; 95% CI \[−0,35; 0,21\]). Bez účastnice 93 je −0,33 (95% CI \[−0,58; −0,07\], *p* = 0,012): s každým bodem vnímaného sexismu by se rozdíl v různorodosti mezi protestem a jeho absencí zvětšoval o třetinu bodu.
+
+Proč tak velký rozdíl? Model proložil přímku, a ta tvar U ze skupiny bez protestu zachytit nemůže: velké reziduum účastnice 93 na levém okraji „vyrovnává“ velká rezidua na pravém okraji a přímka vyjde téměř vodorovná. Bez této účastnice zbude jen nárůst směrem k vysokému vnímanému sexismu. Stejně jako u průměru tedy závěr o moderaci závisí na jediném pozorování. Intervaly a *p*-hodnoty tohoto modelu berte jen orientačně: absolutní rezidua mají šikmé rozdělení a sama vycházejí z odhadnutého modelu.
+
+### Jak výsledek číst {#sec-moderace-variabilita-cteni}
+
+Data jsou s představou rozštěpených reakcí na neprotestující právničku slučitelná. Nejsou ale jediným možným vysvětlením:
+
+-   **Efekt stropu.** Při vysokém vnímaném sexismu hodnotí ženy protestující právničku v průměru 6,1 až 6,3 bodu na škále do 7. Výš se hodnocení rozcházet nemohou, a malý rozptyl proto může být zčásti důsledkem stropu škály, nikoli jen shody. U neprotestující právničky je průměr 4,65 a hodnocení mají prostor na obě strany.
+-   **Malé počty.** Vysoký vnímaný sexismus má ve skupině bez protestu jen 11 žen; dvě nebo tři odlišná hodnocení směrodatnou odchylku výrazně změní.
+-   **Explorace.** Otázku jsme položili až po pohledu na data a dodatečně jsme zvolili i tercily a model. Výsledek je námětem pro novou studii, ve které by byla hypotéza o různorodosti reakcí formulována předem.
+
+Pro takovou studii existují modely, které odhadují zároveň průměr i rozptyl závislé proměnné, každý s vlastními prediktory. Říká se jim **modely polohy a měřítka** (*location-scale models*); patří k nim například zobecněné aditivní modely pro polohu, měřítko a tvar (GAMLSS; [Rigby & Stasinopoulos, 2005](https://doi.org/10.1111/j.1467-9876.2005.00510.x)) v balíčku gamlss. Přesahují rozsah úvodního kurzu.
+
+Kdyby se rozštěpení reakcí potvrdilo, změnilo by to i výklad hlavního výsledku. Neprotestující právnička by nebyla „méně sympatická“ všem ženám s vysokým vnímaným sexismem; některým by byla velmi sympatická a jiným téměř vůbec, a průměr by takový rozdíl zakrýval. Obecné poučení zní: rozdílné rozptyly ve skupinách stojí za to nejen ošetřit robustními chybami, ale také věcně vyložit.
+
 ## Zápis výsledků a závěr {#sec-moderace-zaver}
 
 Ve zprávě o moderaci uvádíme, jak byly proměnné kódovány a centrovány, koeficient interakce s intervalem spolehlivosti, podmíněné efekty v jednotkách závislé proměnné a výsledky kontrol, které závěr ovlivňují. Vzorový zápis v češtině podle stylu APA:
@@ -1249,5 +1353,7 @@ Moderace znamená, že efekt jedné proměnné závisí na hodnotě druhé, a v 
 -   Cheung, S. F., Cheung, S.-H., Lau, E. Y. Y., Hui, C. H., & Vong, W. N. (2022). Improving an old way to measure moderation effect in standardized units. *Health Psychology, 41*(7), 502–505. <https://doi.org/10.1037/hea0001188>
 -   Sun, R. W., Chang, F., Yang, W., Cheung, S. F., & Cheung, S.-H. (2026). betaselectr: Selective (and proper) standardization in structural equation models. *Multivariate Behavioral Research*. Advance online publication. <https://doi.org/10.1080/00273171.2026.2672692>
 -   Zeileis, A. (2004). Econometric computing with HC and HAC covariance matrix estimators. *Journal of Statistical Software, 11*(10), 1–17. <https://doi.org/10.18637/jss.v011.i10>
--   Dokumentace balíčků: emmeans [interakce a emtrends](https://rvlenth.github.io/emmeans/articles/interactions.html) a [srovnání a kontrasty](https://rvlenth.github.io/emmeans/articles/comparisons.html); interactions [johnson_neyman](https://interactions.jacob-long.com/reference/johnson_neyman.html) a [úvod k rozboru interakcí](https://interactions.jacob-long.com/articles/interactions.html); sandwich [vcovHC](https://sandwich.r-forge.r-project.org/reference/vcovHC.html); dplyr [na_if](https://dplyr.tidyverse.org/reference/na_if.html) a [case_when](https://dplyr.tidyverse.org/reference/case_when.html); betaselectr [lm_betaselect](https://sfcheung.github.io/betaselectr/reference/lm_betaselect.html); readr [read_csv2](https://readr.tidyverse.org/reference/read_delim.html).
+-   Bryk, A. S., & Raudenbush, S. W. (1988). Heterogeneity of variance in experimental studies: A challenge to conventional interpretations. *Psychological Bulletin, 104*(3), 396–404. <https://doi.org/10.1037/0033-2909.104.3.396>
+-   Rigby, R. A., & Stasinopoulos, D. M. (2005). Generalized additive models for location, scale and shape. *Journal of the Royal Statistical Society: Series C (Applied Statistics), 54*(3), 507–554. <https://doi.org/10.1111/j.1467-9876.2005.00510.x>
+-   Dokumentace balíčků: emmeans [interakce a emtrends](https://rvlenth.github.io/emmeans/articles/interactions.html) a [srovnání a kontrasty](https://rvlenth.github.io/emmeans/articles/comparisons.html); interactions [johnson_neyman](https://interactions.jacob-long.com/reference/johnson_neyman.html) a [úvod k rozboru interakcí](https://interactions.jacob-long.com/articles/interactions.html); sandwich [vcovHC](https://sandwich.r-forge.r-project.org/reference/vcovHC.html); dplyr [na_if](https://dplyr.tidyverse.org/reference/na_if.html) a [case_when](https://dplyr.tidyverse.org/reference/case_when.html); betaselectr [lm_betaselect](https://sfcheung.github.io/betaselectr/reference/lm_betaselect.html); readr [read_csv2](https://readr.tidyverse.org/reference/read_delim.html); ggplot2 [annotate](https://ggplot2.tidyverse.org/reference/annotate.html) a [cut_number](https://ggplot2.tidyverse.org/reference/cut_interval.html).
 -   Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. *R for Data Science* (2. vydání): [Data import](https://r4ds.hadley.nz/data-import.html) a [Facets](https://r4ds.hadley.nz/layers.html#facets). Kniha moderaci neprobírá; všechna cvičení této lekce jsou vlastními úlohami.
