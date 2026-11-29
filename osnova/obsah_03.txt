@@ -1,0 +1,13 @@
+Obsah
+
+* Seznámení s daty a kontrola jejich struktury.
+* Propojování kroků pomocí pipe operátorů `|>` a `%>%`.
+* Výběr řádků podle podmínek: `filter()`, logické operátory a chybějící hodnoty.
+* Řazení dat, unikátní záznamy a četnosti: `arrange()`, `distinct()`, `count()`.
+* Výběr, přejmenování a přesun sloupců: `select()`, `rename()`, `relocate()`.
+* Vytváření nových proměnných a přepočty jednotek: `mutate()`.
+* Souhrny dat a výpočty ve skupinách: `summarise()`, `group_by()`, `ungroup()`.
+* Výběr prvních, krajních a náhodných záznamů: funkce `slice_*()`.
+* Příprava souhrnné tabulky pro graf a interpretace výsledků.
+* Praktická úloha: změna psychologického skóru ve dvou skupinách.
+* Nepovinná rozšíření: pokročilejší výběr sloupců, seskupení pomocí `.by` a práce s časy ve formátu HHMM.

@@ -1,0 +1,15 @@
+Obsah
+
+* Příprava projektu, relativní cesty a načítání dat ze souboru nebo URL.
+* Import textových souborů: oddělovače, desetinné znaky a chybějící hodnoty.
+* Kontrola typů sloupců, problémů při importu a správného načtení české diakritiky.
+* Úprava a sjednocení názvů sloupců pomocí `clean_names()` a `rename()`.
+* Import dat ze SPSS a rozlišení popisků proměnných a hodnot.
+* Import dat z Excelu a práce s datovým slovníkem.
+* Příprava dotazníkových proměnných: kontrola kódování, chybějících hodnot a převod kategorií na faktory.
+* Hromadná úprava více sloupců pomocí `across()`.
+* Přiřazování popisků, tvorba datového slovníku a vyhledávání proměnných s balíčkem `labelled`.
+* Načítání Excelu s víceřádkovou hlavičkou: oddělení názvů, popisků a dat.
+* Uložení připravených dat do RDS a CSV; zachování hodnot a metadat.
+* Praktická úloha: od souboru Excelu ke zkontrolované tabulce s popisky a datovým slovníkem.
+* Nepovinná rozšíření: zvláštní kódy chybění v SPSS, prázdné sloupce a kalendářní data v Excelu, ukládání více objektů.

@@ -1,0 +1,12 @@
+Obsah
+
+* Princip tvorby grafů v ggplot2: data, mapování proměnných a geometrické vrstvy.
+* Bodové grafy a zobrazení vztahů mezi proměnnými.
+* Barva, velikost a průhlednost; mapování proměnných versus pevné nastavení.
+* Vrstvení grafu a přidávání trendových křivek.
+* Pipe operátor `|>` při tvorbě grafů.
+* Zobrazení rozdělení dat: sloupcový graf četností, histogram, křivka hustoty a krabicový graf.
+* Porovnávání skupin, četností a podílů.
+* Rozdělení grafu do panelů podle kategorií.
+* Uložení grafu do souboru.
+* Volba vhodného grafu, interpretace a časté chyby.
