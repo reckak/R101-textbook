@@ -1,0 +1,99 @@
+::Moderátor, nebo mediátor::Výzkumnice zjistila, že protest proti diskriminaci zvyšuje sympatie k právničce tím více, čím silněji hodnotitelka vnímá sexismus ve společnosti. Jakou roli hraje v této analýze vnímaný sexismus?
+ :r1 Mediátor, protože vysvětluje, jakým mechanismem protest sympatie zvyšuje.
+ :r2 Moderátor, protože na jeho hodnotě závisí velikost efektu protestu.
+ :r3 Kontrolní proměnná, protože jeho vliv z efektu protestu odstraňujeme.
+ :r4 Závislá proměnná, protože se jeho hodnota mění podle verze příběhu.
+:r1 0 Mediátor by byl článkem mezi protestem a sympatiemi, který vysvětluje, jak efekt vzniká. Vnímaný sexismus říká, u koho je efekt větší, a to je role moderátoru.
+:r2 ok Moderátor je proměnná, na jejíž hodnotě závisí efekt hlavního prediktoru. V regresním modelu se moderace zapisuje jako interakce, tedy součin protestu a vnímaného sexismu.
+:r3 0 Kontrolní proměnnou je v lekci pozice ve firmě, jejíž efekt model předpokládá ve všech skupinách stejný. Vnímaný sexismus naopak mění velikost efektu protestu, a proto vstupuje do interakce.
+:r4 0 Závislou proměnnou jsou sympatie k právničce. Vnímaný sexismus byl změřen a verze příběhu jej podle prvního cvičení statisticky významně neovlivnila.
+--
+::Desetinná čárka při importu::Soubor obsahuje čísla zapsaná s desetinnou čárkou v uvozovkách, například "4,87". Studentka jej načte příkazem read_csv("data/raw/Garcia_v5_2026.csv") bez dalších argumentů. Co se stane?
+ :r1 R ohlásí chybu, protože čárku uvnitř čísla nedokáže přečíst, a tabulku nenačte.
+ :r2 Sloupce se načtou jako text, a průměr ani model z nich proto nepůjde spočítat.
+ :r3 Z hodnoty 4,87 se bez varování stane 487, protože čárku považuje za oddělovač tisíců.
+ :r4 Hodnoty se načtou správně, protože read_csv() desetinnou čárku rozpozná automaticky.
+:r1 0 Funkce read_csv() chybu neohlásí. Čárku uvnitř čísla považuje za oddělovač tisíců a číslo načte, jenže s chybnou hodnotou.
+:r2 0 Sloupce zůstanou číselné, a proto s nimi R ochotně počítá dál. Právě to je nebezpečné, protože výsledky vycházejí z nesmyslných čísel.
+:r3 ok Bez argumentu locale = locale(decimal_mark = ",") předpokládá read_csv() desetinnou tečku. Chybu odhalí kontrola rozsahu hodnot, protože na škále od 1 do 7 nemůže být 487.
+:r4 0 Funkce read_csv() předpokládá desetinnou tečku. Desetinnou čárku jí musíme sdělit argumentem locale.
+--
+::Opakované spuštění převodu na faktor::Blok mutate(protest = factor(protest, levels = c(0, 1, 2), labels = c("žádný", "individuální", "kolektivní"))) převede číselný kód skupiny na faktor a uloží jej pod stejným názvem. Studentka blok omylem spustí podruhé. Co se stane s proměnnou protest?
+ :r1 Všechny hodnoty se změní na NA, protože proměnná už neobsahuje hodnoty 0, 1 a 2.
+ :r2 Nic se nestane, protože převod faktoru na faktor ponechá hodnoty beze změny.
+ :r3 R ohlásí chybu, protože proměnnou protest nelze v jednom skriptu přepsat dvakrát.
+ :r4 Úrovně se zdvojí a faktor bude mít místo tří úrovní šest úrovní.
+:r1 ok Hodnoty už jsou „žádný“, „individuální“ a „kolektivní“, takže factor() nenajde žádnou ze zadaných úrovní a vrátí NA. Pomůže načíst data znovu a spustit bloky popořadě.
+:r2 0 Funkce factor() hledá v proměnné zadané úrovně 0, 1 a 2. Ty v ní po prvním převodu už nejsou, a hodnoty proto zachované nezůstanou.
+:r3 0 R chybu neohlásí, mutate() proměnnou přepíše tolikrát, kolikrát blok spustíme. Problém je právě v tom, že chybějící hodnoty vzniknou tiše.
+:r4 0 Úrovně faktoru určuje argument levels, který obsahuje tři hodnoty. Nové úrovně nevzniknou, jen se všechny hodnoty změní na NA.
+--
+::Koeficient skupiny bez centrování::V modelu lm(liking ~ pozice + protest * sexism, data = analyza) vyšel koeficient protestindividuální = −2,28 (95% CI od −5,08 do 0,52). Vnímaný sexismus se měří na škále od 1 do 7 a nejnižší pozorovaná hodnota je 2,87. Jak koeficient číst?
+ :r1 Individuální protest snižuje sympatie v průměru o 2,28 bodu u všech účastnic.
+ :r2 Model je chybně zadaný, protože tak velký efekt protestu není možný.
+ :r3 Směrnice vnímaného sexismu je při individuálním protestu o 2,28 nižší.
+ :r4 Jde o rozdíl oproti skupině bez protestu při vnímaném sexismu 0, mimo data.
+:r1 0 V modelu s interakcí není koeficient skupiny společným efektem pro všechny účastnice. Popisuje rozdíl jen při nulové hodnotě vnímaného sexismu, která se ve vzorku nevyskytuje.
+:r2 0 Model je v pořádku a dává stejné predikce jako model s centrovaným moderátorem. Koeficient jen odpovídá na otázku, která nás nezajímá.
+:r3 0 Rozdíl směrnic vyjadřuje koeficient interakce, zde 0,53. Koeficient protestindividuální je rozdíl ve výšce přímek, nikoli v jejich sklonu.
+:r4 ok Koeficient prediktoru, který je součástí interakce, popisuje situaci, kdy je druhá proměnná nulová. Vznikl protažením přímek daleko mimo data, proto má tak široký interval. Interpretovatelné číslo dá centrování moderátoru.
+--
+::Co změní centrování::Studentka nahradí v modelu s interakcí vnímaný sexismus centrovanou proměnnou sexism_c = sexism - mean(sexism). Co se ve výstupu modelu změní?
+ :r1 Koeficienty interakce, protože se změnil význam nulové hodnoty moderátoru.
+ :r2 Konstanta a koeficienty skupin, které se teď vztahují k průměrnému sexismu.
+ :r3 Predikce modelu a R², protože centrování odstraní multikolinearitu.
+ :r4 Jen směrodatné chyby, odhady všech koeficientů zůstanou stejné.
+:r1 0 Koeficienty interakce popisují, jak se efekt skupiny mění s každým bodem vnímaného sexismu, a posunutí nuly je nemění. V lekci zůstaly 0,53 a 0,55 se stejnými směrodatnými chybami.
+:r2 ok Centrování posune nulu moderátoru na jeho průměr. Koeficient individuálního protestu se změní z −2,28 na 0,42 a vyjadřuje rozdíl oproti skupině bez protestu u žen s průměrným vnímaným sexismem.
+:r3 0 Centrovaný a necentrovaný model jsou tentýž model se stejnými predikcemi i stejným R² (0,209). Centrování mění jen význam koeficientů nižšího řádu.
+:r4 0 Mění se i odhady, konkrétně konstanta a koeficienty skupin. Koeficienty interakce a pozice i směrnice vnímaného sexismu zůstávají stejné včetně svých směrodatných chyb.
+--
+::Koeficient kontrastu::Proměnná k_protest má hodnotu −2/3 ve skupině bez protestu a 1/3 v obou protestních skupinách. V modelu s centrovaným vnímaným sexismem vyšel koeficient k_protest = 0,39 (95% CI od −0,004 do 0,78). Co tento koeficient vyjadřuje?
+ :r1 Rozdíl mezi kolektivním a individuálním protestem u žen s průměrným vnímaným sexismem.
+ :r2 Rozdíl mezi protestem a jeho absencí, ale zmenšený na dvě třetiny skutečného rozdílu.
+ :r3 Rozdíl mezi průměrem protestních skupin a skupinou bez protestu při průměrném sexismu.
+ :r4 Statisticky významný efekt protestu, protože většina intervalu spolehlivosti je kladná.
+:r1 0 Rozdíl mezi typy protestu vyjadřuje druhý kontrast k_typ, ve kterém má skupina bez protestu kód 0. V k_protest mají obě protestní skupiny stejný kód, takže je model v tomto srovnání nerozlišuje.
+:r2 0 Kódy protestních skupin a skupiny bez protestu se liší přesně o jednu jednotku, takže koeficient udává celý rozdíl. Zmenšený rozdíl by vyšel, kdybychom tyto kódy dosadili jako váhy do funkce contrast().
+:r3 ok Koeficient udává změnu sympatií při zvýšení k_protest o jednotku, tedy při přechodu od skupiny bez protestu k průměru obou protestních skupin. Díky centrování se vztahuje k průměrnému vnímanému sexismu.
+:r4 0 Interval těsně zahrnuje nulu a p = 0,052, takže na hladině 0,05 efekt statisticky významný není. Data jsou slučitelná s efektem od nulového po zhruba tři čtvrtiny bodu.
+--
+::Směrnice ve dvou skupinách::Funkce emtrends() dala směrnici vnímaného sexismu −0,15 (95% CI od −0,53 do 0,23) ve skupině bez protestu a 0,40 (95% CI od 0,05 do 0,75) ve skupině s kolektivním protestem. Které tvrzení o těchto výsledcích je správné?
+ :r1 Zda se směrnice liší, z nich přímo vyčíst nelze, rozdíl je třeba otestovat zvlášť.
+ :r2 Směrnice se statisticky významně liší, protože jen jedna z nich je významná.
+ :r3 Ve skupině bez protestu vnímaný sexismus se sympatiemi prokazatelně nesouvisí.
+ :r4 Moderace je prokázána, protože obě směrnice mají navzájem opačné znaménko.
+:r1 ok To, že je jedna směrnice statisticky významná a druhá ne, neznamená, že se od sebe liší. Rozdíl směrnic testuje kontrast vytvořený funkcí contrast() nebo koeficient interakce.
+:r2 0 Srovnávat významnost dvou odhadů je běžná chyba. Rozdíl dvou směrnic má vlastní směrodatnou chybu a je třeba jej testovat přímo.
+:r3 0 Interval od −0,53 do 0,23 zahrnuje nulu i dosti silné souvislosti oběma směry. Nevýznamný výsledek nedokládá, že souvislost chybí, data ji jen neumožňují prokázat.
+:r4 0 Opačná znaménka bodových odhadů nejsou statistickým dokladem rozdílu. O moderaci rozhoduje test rozdílu směrnic, nikoli porovnání znamének.
+--
+::Čtení Johnsonova–Neymanova intervalu::Funkce johnson_neyman() vypsala „When sexism is OUTSIDE the interval [−0.08, 5.11], the slope of k_protest is p < .05“. Pozorované hodnoty vnímaného sexismu leží mezi 2,87 a 7. Jak výsledek číst?
+ :r1 Efekt protestu je statisticky významný pro vnímaný sexismus mezi −0,08 a 5,11.
+ :r2 U žen s vnímaným sexismem pod 5,11 protest sympatie prokazatelně nemění.
+ :r3 Hodnota 5,11 je práh, od kterého ženy začínají protest psychologicky oceňovat.
+ :r4 Efekt protestu je statisticky významný u žen s vnímaným sexismem vyšším než 5,11.
+:r1 0 Slovo OUTSIDE znamená, že efekt je významný mimo uvedený interval. Uvnitř intervalu, tedy pro pozorované hodnoty pod 5,11, statisticky významný není.
+:r2 0 Nevýznamný neznamená nulový. U nízkých hodnot moderátoru je interval spolehlivosti efektu tak široký, že připouští záporný i kladný efekt.
+:r3 0 Efekt se podle modelu mění plynule a na hodnotě 5,11 se neděje nic zvláštního. Poloha hranice závisí i na velikosti vzorku; s více účastnicemi by ležela níže.
+:r4 ok Efekt je významný mimo interval od −0,08 do 5,11. Dolní hranice leží mimo škálu a nemá věcný význam, takže oblast významnosti tvoří hodnoty nad 5,11; patří do ní 52 % účastnic.
+--
+::Robustní směrodatné chyby::Směrodatná odchylka reziduí je ve skupině bez protestu 1,26 a v protestních skupinách 0,66 a 0,92; Levenův test vyšel p = 0,015. Rozdíl směrnic mezi protestem a jeho absencí je 0,54 (95% CI od 0,07 do 1,00). Co se stane, když jej přepočítáme s robustními směrodatnými chybami HC3?
+ :r1 Změní se odhad rozdílu směrnic, protože HC3 dává menší váhu odlehlým pozorováním.
+ :r2 Nic se nezmění, protože robustní chyby se uplatní jen u nelineárních modelů.
+ :r3 Odhad zůstane 0,54, ale směrodatná chyba vzroste a interval zahrne nulu.
+ :r4 Robustní chyby jsou vždy menší než klasické, takže moderace bude přesvědčivější.
+:r1 0 Robustní chyby mění jen odhad nejistoty, nikoli koeficienty. Odhad rozdílu směrnic zůstane 0,54; jiný odhad by dal například model bez vlivného pozorování.
+:r2 0 Robustní chyby nepředpokládají shodný rozptyl reziduí a lze je použít u lineární regrese. Zde se od klasických výrazně liší.
+:r3 ok Klasické chyby vycházejí ze společného rozptylu reziduí a ve skupině s větším rozptylem nejistotu podhodnocují. S HC3 vzroste směrodatná chyba rozdílu směrnic z 0,23 na 0,38 a interval od −0,22 do 1,30 zahrnuje nulu.
+:r4 0 Robustní chyby mohou být menší i větší. V lekci jsou menší ve skupinách s protestem, ale ve skupině bez protestu téměř dvojnásobné, a rozdíl směrnic proto přestane být statisticky významný.
+--
+::VIF a centrování::V modelu s necentrovaným vnímaným sexismem mají kontrasty i jejich součiny s vnímaným sexismem VIF kolem 41. Po centrování vnímaného sexismu jsou všechny hodnoty VIF blízko 1. Které tvrzení je správné?
+ :r1 Necentrovaný model je nepoužitelný a jeho koeficienty interakce jsou zkreslené.
+ :r2 Jde o tentýž model; vysoký VIF vzniká polohou nuly moderátoru, ne souvislostí v datech.
+ :r3 Centrování odstranilo skutečnou souvislost mezi prediktory, a tím model zlepšilo.
+ :r4 Vysoký VIF zmizí jen po převodu vnímaného sexismu na z-skóry, centrování nestačí.
+:r1 0 Oba modely mají stejné predikce, stejné R² i stejné koeficienty interakce se stejnými směrodatnými chybami. Necentrovaný model je jen hůře interpretovatelný, protože koeficienty kontrastů popisují efekt při vnímaném sexismu 0.
+:r2 ok Jde o nepodstatnou multikolinearitu. Součin je silně korelovaný s kontrastem, protože vnímaný sexismus je vždy kladné číslo kolem 5. Centrování ji odstraní, model ale nezmění.
+:r3 0 Centrování skutečnou, tedy podstatnou multikolinearitu neodstraní. VIF centrovaného modelu ji naopak ukazuje, a zde je téměř nulová.
+:r4 0 K odstranění nepodstatné multikolinearity stačí posunout nulu na průměr. Dělení směrodatnou odchylkou změní jen jednotky moderátoru.
