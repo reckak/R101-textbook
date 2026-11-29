@@ -29,7 +29,9 @@
   o HC3. Rozložení správných odpovědí r1–r4: 3/3/2/2. Import do IS MUNI neověřen.
 - **Kontroly:** `check-lesson-12.R` ověřuje import csv2, jeden sloupec u `read_csv()`, absenci
   `locale` v kapitole a všechny citované standardizované koeficienty; `check-lesson-12-downloads.R`
-  čte `read_csv2()` a prošel proti nové pevné URL.
+  čte `read_csv2()` a prošel proti nové pevné URL. betaselectr je doplněn do seznamu balíčků
+  v `.github/workflows/publish.yml` a `scripts/00_instalace_balicku.R`; první běh CI selhal,
+  protože tam chyběl.
 
 ## Dvanáctá kapitola: redakce uživatele a připomínky, 29. 11. 2026
 
