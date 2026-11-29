@@ -1,0 +1,15 @@
+Obsah
+
+* Kontrola kategoriálních proměnných, oprava chybné hodnoty a převod kódů na faktory.
+* Převod položek do dlouhého formátu a kontrola jejich směru korelacemi: `pivot_longer()`, `cor()`.
+* Popis rozdělení skóru pomocí šikmosti, špičatosti a histogramu s normální křivkou: `skew()`, `kurtosi()`, `stat_theodensity()`.
+* Porovnání skupin souhrnnými statistikami a krabicovým grafem s vyznačeným průměrem: `stat_summary()`.
+* Posouzení předpokladů t-testu a testy normality a shody rozptylů: `shapiro_test()`, `levene_test()`.
+* Porovnání průměrů dvou skupin Welchovým a Studentovým t-testem: `t_test()`, `t.test()`.
+* Velikost účinku Cohenovo d s bootstrapovým intervalem spolehlivosti: `cohens_d()`.
+* Test Pearsonovy korelace a jeho omezení u dat tvořících shluky: `cor.test()`, `cor_test()`.
+* Posouzení zavádějící proměnné kontingenční tabulkou a χ² testem nezávislosti: `tabyl()`, `chisq_test()`.
+* Vytváření kategorií z číselné proměnné podle více podmínek: `case_when()`.
+* Porovnání skupin uvnitř kategorií třetí proměnné: `group_by()` před testem, `facet_wrap(labeller = ...)`.
+* Formulace závěru: odpověď na výzkumnou otázku, velikost rozdílu a omezení.
+* Praktická úloha: porovnání kohort zvlášť u chlapců a u dívek.

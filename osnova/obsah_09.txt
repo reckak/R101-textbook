@@ -1,0 +1,15 @@
+Obsah
+
+* Výběr osob do analýzy a kontrola proměnných modelu: `facet_wrap(scales = ...)`.
+* Korelační matice s označením statisticky významných korelací: `cor_mat()`, `cor_mark_significant()`.
+* Odhad jednoduchého regresního modelu a interpretace koeficientů a R²: `lm()`, `tidy()`, `glance()`.
+* Vícenásobná regrese s kontrolní proměnnou a test přírůstku vysvětleného rozptylu: `anova()`.
+* Porovnání prediktorů standardizovanými koeficienty a semiparciálním R², změna jednotky a centrování: `BetaDelta()`, `r2_semipartial()`.
+* Posouzení předpokladů regrese diagnostickými grafy reziduí: `plot()`, `residualPlots()`, `crPlots()`.
+* Odlehlá a vlivná pozorování, multikolinearita a souhrnná diagnostika: `avPlots()`, `vif()`, `check_model()`.
+* Hodnocení přesnosti predikcí a rozdíl mezi vysvětlujícím a predikčním použitím modelu.
+* Ověření intervalů bootstrapem, robustní směrodatné chyby a analýza citlivosti: `Boot()`, `BetaHC()`.
+* Interval spolehlivosti a predikční interval pro zvolené hodnoty prediktorů: `augment()`, `geom_ribbon()`.
+* Zápis výsledků regresní analýzy a formulace závěru s omezeními.
+* Praktická úloha: stejný regresní model zvlášť pro muže a ženy a porovnání odhadů.
+* Nepovinná rozšíření: hodnoty očištěné od ostatních prediktorů a vliv jednotlivých osob na koeficienty: `dfbetas()`.

@@ -295,7 +295,9 @@ poslední odrážka začíná „Nepovinná rozšíření:“ a vyjmenuje jejich
 - První řádek obsahuje `Obsah`, následuje jeden prázdný řádek a odrážky začínající
 hvězdičkou a mezerou (`* `). Nevkládej nadpis lekce, číslování, vnořené odrážky,
 další prázdné řádky ani Markdownové ohraničení kódu.
-- Obvykle 9–13 odrážek, každá na jednom řádku a zpravidla s 5–15 slovy.
+- Obvykle 9–13 odrážek, každá na jednom řádku a zpravidla s 5–15 slovy. U týdnů bez
+vlastního výkladu (čtecí týden, samostudium externích kurzů) stačí kratší obsah,
+který popíše náplň týdne a případně témata a funkce externích kurzů.
 - Každá odrážka je jmenná fráze s podstatným jménem dějovým (například „Import…“,
 „Výběr…“, „Kontrola…“), nikoli rozkaz ani věta typu „naučíte se“. Začíná velkým
 písmenem a končí tečkou. Příbuzné kroky spoj čárkou nebo spojkou „a“; upřesnění

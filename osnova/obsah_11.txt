@@ -1,0 +1,15 @@
+Obsah
+
+* Kontrola dat, vyváženost designu a průměry v buňkách s intervaly spolehlivosti: `pivot_wider()`, `qt()`.
+* Zobrazení rozdělení ve skupinách grafem typu raincloud plot: `stat_slab()`, `position_nudge()`.
+* Odmocninová transformace zešikmené závislé proměnné přímo v rovnici modelu: `sqrt()`.
+* Analýza rozptylu jako lineární model s indikátorovými proměnnými a tabulka analýzy rozptylu: `lm()`, `anova()`.
+* Velikost účinku η² a ω² a Welchova analýza rozptylu: `eta_squared()`, `omega_squared()`, `oneway.test()`.
+* Odhadnuté průměry skupin, post hoc testy a plánované kontrasty: `emmeans()`, `contrast()`.
+* Faktoriální analýza rozptylu s interakcí, testy typu III a parciální velikosti účinku: `joint_tests()`, `F_to_eta2()`.
+* Odhadnuté marginální průměry buněk, jejich srovnání se surovými průměry a graf interakce: `position_dodge()`.
+* Rozklad interakce na podmíněné efekty a Holmova korekce pro více testů: `pairs()`, `regrid()`.
+* Diagnostika předpokladů a nezávislost reziduí u dat seřazených v čase: `lag()`, `durbinWatsonTest()`.
+* Zápis výsledků podle stylu APA s velikostí rozdílů a omezeními.
+* Praktická úloha: ověření závěrů faktoriální analýzy rozptylu na podskupině osobních aut.
+* Nepovinná rozšíření: směrodatné chyby odolné vůči autokorelaci podle Neweyho a Westa.

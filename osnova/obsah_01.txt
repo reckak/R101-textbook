@@ -1,0 +1,14 @@
+Obsah
+
+* Orientace v RStudiu: rozdíl mezi R a RStudiem, hlavní oblasti okna a relace.
+* Založení projektu, uspořádání složek, pracovní adresář a relativní cesty: `getwd()`.
+* Tvorba, uložení a spouštění skriptu; práce v čisté relaci bez ukládání pracovního prostředí.
+* Nastavení vzhledu RStudia, klávesové zkratky a psaní speciálních znaků na klávesnici.
+* Aritmetické výpočty, pořadí operací a celočíselné dělení se zbytkem: `^`, `%/%`, `%%`.
+* Přiřazení výsledku do objektu, výpis hodnoty a pravidla pro jména objektů: `<-`, `print()`.
+* Psaní komentářů a nadpisů sekcí, které tvoří osnovu skriptu.
+* Vytváření vektorů a výpočty s nimi: `c()`.
+* Výpočet popisných statistik číselného vektoru: `mean()`, `sd()`, `summary()`.
+* Zadávání argumentů jménem a podle pořadí, výchozí hodnoty a nápověda k funkcím: `round()`, `seq()`, `help()`.
+* Instalace a připojení balíčků a volání funkce z konkrétního balíčku: `install.packages()`, `library()`, `::`.
+* Praktická úloha: skript s průměrem a směrodatnou odchylkou skórů, spustitelný v nové relaci.

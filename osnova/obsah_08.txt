@@ -1,0 +1,8 @@
+Obsah
+
+* Čtecí týden bez nové látky v R a bez nových cvičení.
+* Opakování výběru řádků, nových proměnných a souhrnů podle skupin.
+* Opakování faktorů a jejich úrovní.
+* Opakování bodového grafu s regresní přímkou a posouzení rozdělení skórů.
+* Opakování principů testování hypotéz a Pearsonovy korelace jako příprava na lineární regresi.
+* Samostatné vypracování nedokončených závěrečných úloh z předchozích lekcí.
