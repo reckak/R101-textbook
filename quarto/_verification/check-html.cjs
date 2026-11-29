@@ -196,7 +196,7 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         check(JSON.stringify(fs.readdirSync(path.join(root, 'data')).sort()) === JSON.stringify(['clean', 'raw']),
           'Published data folder contains unexpected subfolders');
         const cleanFiles = fs.readdirSync(path.join(root, 'data', 'clean')).sort();
-        check(JSON.stringify(cleanFiles) === JSON.stringify(['cykliste.rds', 'help_seeking_codebook.rds', 'help_seeking_data.rds', 'videohry.rds', 'vztahy_zavazek.rds']),
+        check(JSON.stringify(cleanFiles) === JSON.stringify(['cykliste.rds', 'help_seeking_codebook.rds', 'help_seeking_data.rds', 'vztahy_zavazek.rds']),
           'Published data/clean directory contains unexpected files');
       } else if (chapterNumber === 7) {
         await screenshot('html-downloads', '#sec-testy-data');
@@ -262,19 +262,15 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         await screenshot('html-table', '#sec-moderace-model > .cell:first-of-type');
         await screenshot('html-graph', '#fig-moderace-predikce');
         await screenshot('html-jn', '#fig-moderace-jn');
-        await screenshot('html-bins', '#fig-moderace-hry-kvintily');
         await screenshot('html-solution', '#sec-moderace-samostatne .callout');
         const downloads = page.locator('main a[download]');
-        check(await downloads.count() === 2, 'Lesson 12 must expose two downloadable files');
+        check(await downloads.count() === 1, 'Lesson 12 must expose one downloadable file');
         for (const link of await downloads.all()) {
           const href = await link.getAttribute('href');
           const filename = await link.getAttribute('download');
-          // One input is published in data/raw and the other in data/clean; the link says which.
-          const folder = new URL(href, page.url()).pathname.split('/').slice(-2, -1)[0];
-          check(['raw', 'clean'].includes(folder), 'Unexpected download folder: ' + href);
           const response = await context.request.get(new URL(href, page.url()).href);
           const bytes = await response.body();
-          const original = fs.readFileSync(path.join(__dirname, '..', '..', 'data', folder, filename));
+          const original = fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'raw', filename));
           check(response.ok() && bytes.equals(original), 'Download differs from source: ' + filename);
           const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
           check(await download.failure() === null, 'Download click failed: ' + filename);
@@ -284,17 +280,6 @@ function check(condition, message) { if (!condition) throw new Error(message); }
           check(await page.locator(id + ' .table-responsive').getAttribute('tabindex') === '0',
             'Lesson 12 table must be keyboard focusable: ' + id);
         }
-        // The interactive 3D plot is an htmlwidget, not an image: it has no lightbox and is checked here.
-        const widget = page.locator('#fig-moderace-hry-3d .js-plotly-plot');
-        check(await page.locator('main .html-widget').count() === 1, 'Lesson 12 must contain exactly one widget');
-        await widget.scrollIntoViewIfNeeded();
-        await widget.locator('canvas').first().waitFor({ state: 'visible' });
-        check(await widget.count() === 1, 'The 3D plot did not initialise');
-        check(await page.locator('#fig-moderace-hry-3d .no-webgl').count() === 0, 'The 3D plot reports missing WebGL');
-        check(await page.locator('.callout .html-widget').count() === 0, 'Widgets must not sit inside collapsed solutions');
-        const widgetBox = await widget.boundingBox();
-        check(widgetBox.width > 300 && widgetBox.height > 300, 'The 3D plot has no usable size');
-        await screenshot('html-3d', '#fig-moderace-hry-3d');
       } else {
         await screenshot('html-downloads', '#sec-regrese-data');
         await screenshot('html-table', '#sec-regrese-lm > .cell:first-of-type');
@@ -327,11 +312,6 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         const downloadTable = page.locator(downloadSection + ' .table-responsive').first();
         check(await downloadTable.evaluate(el => getComputedStyle(el).overflowX === 'auto'),
           'Download table must allow scrolling if wider than its mobile container');
-      }
-      if (chapterNumber === 12) {
-        await screenshot('html-mobile-3d', '#fig-moderace-hry-3d');
-        const mobileWidget = await page.locator('#fig-moderace-hry-3d .html-widget').boundingBox();
-        check(mobileWidget.x >= 0 && mobileWidget.x + mobileWidget.width <= 391, 'The 3D plot overflows the mobile viewport');
       }
       result.mobileWidth = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, viewport: innerWidth }));
       if (result.mobileWidth.page > result.mobileWidth.viewport + 1) {
