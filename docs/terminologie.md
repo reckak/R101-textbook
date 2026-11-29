@@ -258,8 +258,9 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | směrnice ve skupině | simple slope | L12 · sec-moderace-smernice | Směrnice moderátoru v jedné skupině, počítaná funkcí `emtrends()`. Kniha používá opis („směrnice vnímaného sexismu v každé skupině“), ne termín „podmíněná směrnice“. |
 | Johnsonův–Neymanův interval | Johnson–Neyman interval | L12 · sec-moderace-jn-princip | Rozmezí hodnot moderátoru ohraničené hodnotami, na kterých se efekt mění ze statisticky nevýznamného na významný; efekt může být významný mimo rozmezí i uvnitř něj. Přídavné jméno „Johnsonův–Neymanův“ s pomlčkou, hranice „Johnsonovy–Neymanovy“. |
 | oblast významnosti | region of significance | L12 · sec-moderace-jn-princip | Hodnoty moderátoru, pro které je efekt statisticky významný. |
-| stropový efekt | ceiling effect | L12 · sec-moderace-rezidua | Odpovědi u horního okraje škály omezují rezidua shora. |
+| efekt stropu | ceiling effect | L09 · sec-regrese-rvf | Odpovědi u horního okraje škály omezují rezidua shora. Jako pojem (tučně) v L12 · sec-moderace-rezidua. Varianta „stropový efekt“ se nepoužívá. |
 | nepodstatná multikolinearita | nonessential multicollinearity | L12 · sec-moderace-vif | Korelace součinu s jeho složkami daná polohou nuly moderátoru; centrování ji odstraní, model se nemění. |
+| podstatná multikolinearita | essential multicollinearity | L12 · sec-moderace-vif | Multikolinearita, která zůstává po centrování: skutečná souvislost prediktorů a korelace součinu se složkami daná nesouměrným rozdělením. VIF centrovaného modelu ukazuje jen ji. |
 
 ## Zápis a ustálené konvence
 

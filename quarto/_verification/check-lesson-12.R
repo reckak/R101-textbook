@@ -58,31 +58,31 @@ stopifnot(chybne$sexism[1] == 487, chybne$sexism[4] == 55, chybne$liking[2] == 4
           nrow(chybne) == 130L)
 
 # Data: one out-of-range group code becomes NA, factors, analysis sample.
-stopifnot(identical(dim(garcia), c(130L, 9L)),
+stopifnot(identical(dim(garcia), c(130L, 8L)), is.factor(garcia$protest),
           sum(is.na(garcia$protest)) == 1L, garcia$id[is.na(garcia$protest)] == 38,
-          identical(is.na(garcia$protest), is.na(garcia$skupina)),
-          identical(levels(garcia$skupina),
-                    c("bez protestu", "individuální protest", "kolektivní protest")),
+          identical(levels(garcia$protest), c("žádný", "individuální", "kolektivní")),
+          identical(as.character(garcia$protest),
+                    c("žádný", "individuální", "kolektivní")[chybne$protest + 1]),
           identical(levels(garcia$pozice),
                     c("juniorní", "střední management", "vrcholový management")),
-          identical(as.integer(table(garcia$skupina)), c(42L, 43L, 44L)),
+          identical(as.integer(table(garcia$protest)), c(42L, 43L, 44L)),
           identical(as.integer(table(garcia$pozice)), c(93L, 15L, 22L)),
           near(range(garcia$sexism), c(2.87, 7), 1e-8), near(range(garcia$liking), c(1, 7), 1e-8),
           near(range(garcia$anger), c(1, 7), 1e-8), near(range(garcia$respappr), c(1.5, 7), 1e-8),
           !anyNA(garcia[c("sexism", "anger", "liking", "respappr", "level")]),
-          nrow(analyza) == 129L, !anyNA(analyza$skupina))
+          nrow(analyza) == 129L, !anyNA(analyza$protest))
 
 # Descriptives and the unbalanced control variable.
 popis <- analyza |>
   dplyr::summarise(M = mean(liking), SD = sd(liking), Ms = mean(sexism), SDs = sd(sexism),
-                   .by = skupina) |>
-  dplyr::arrange(skupina)
+                   .by = protest) |>
+  dplyr::arrange(protest)
 stopifnot(near(popis$M, c(5.24, 5.83, 5.78)), near(popis$SD, c(1.37, 0.82, 0.94)),
           near(popis$Ms, c(5.03, 5.21, 5.08)), near(popis$SDs, 0.8, 0.06),
           near(mean(analyza$liking), 5.62), near(sd(analyza$liking), 1.09),
           near(mean(analyza$sexism), 5.11), near(sd(analyza$sexism), 0.82),
           near(mean(popis$M[2:3]) - popis$M[1], 0.56),
-          identical(unname(c(table(analyza$skupina, analyza$pozice))),
+          identical(unname(c(table(analyza$protest, analyza$pozice))),
                     c(22L, 33L, 37L, 6L, 4L, 5L, 14L, 6L, 2L)),
           near(14 / 42, 1 / 3, 0.001),
           near(tapply(analyza$liking, analyza$pozice, mean), c(5.77, 5.92, 4.79)),
@@ -90,17 +90,20 @@ stopifnot(near(popis$M, c(5.24, 5.83, 5.78)), near(popis$SD, c(1.37, 0.82, 0.94)
           identical(anova(model_sexismus)$Df, c(2L, 126L)))
 
 # Indicator coding without and with the interaction; centring changes only lower-order terms.
-stopifnot(near(coef(model_bez_interakce)[c("skupinaindividuální protest", "skupinakolektivní protest",
+stopifnot(near(coef(model_bez_interakce)[c("protestindividuální", "protestkolektivní",
                                             "sexism", "pozicevrcholový management")],
                c(0.40, 0.30, 0.22, -0.83)),
+          near(koef(model_bez_interakce, "pozicestřední management")[1:3], c(0.22, -0.34, 0.78)),
+          near(koef(model_bez_interakce, "pozicevrcholový management")[1:3], c(-0.83, -1.33, -0.33)),
+          sum(analyza$pozice == "střední management") == 15L,
           near(koef(model_interakce, "sexism")[1], -0.15),
-          near(coef(model_interakce)[c("skupinaindividuální protest:sexism",
-                                        "skupinakolektivní protest:sexism")], c(0.53, 0.55)),
-          near(koef(model_interakce, "skupinaindividuální protest")[1:3], c(-2.28, -5.08, 0.52)),
+          near(coef(model_interakce)[c("protestindividuální:sexism",
+                                        "protestkolektivní:sexism")], c(0.53, 0.55)),
+          near(koef(model_interakce, "protestindividuální")[1:3], c(-2.28, -5.08, 0.52)),
           near(-0.15 + 0.53, 0.38), near(-0.15 + 0.55, 0.40),
           near(mean(analyza$sexism_c), 0, 1e-12), near(sd(analyza$sexism_c), sd(analyza$sexism), 1e-12),
-          near(koef(model_interakce_c, "skupinaindividuální protest")[1:3], c(0.42, -0.02, 0.87)),
-          near(koef(model_interakce_c, "skupinakolektivní protest")[1:3], c(0.36, -0.10, 0.81)),
+          near(koef(model_interakce_c, "protestindividuální")[1:3], c(0.42, -0.02, 0.87)),
+          near(koef(model_interakce_c, "protestkolektivní")[1:3], c(0.36, -0.10, 0.81)),
           isTRUE(all.equal(coef(model_interakce)[c(2, 3, 6, 7, 8)], coef(model_interakce_c)[c(2, 3, 6, 7, 8)],
                            check.attributes = FALSE)),
           isTRUE(all.equal(fitted(model_interakce), fitted(model_interakce_c))),
@@ -111,12 +114,12 @@ stopifnot(near(coef(model_bez_interakce)[c("skupinaindividuální protest", "sku
 stopifnot(near(sexism_6, 0.89), near(bez_protestu, 5.31), near(individualni, 6.21),
           near(individualni - bez_protestu, 0.90),
           near(broom::augment(model_interakce_c, newdata = nove_osoby)$.fitted, c(5.31, 6.21)),
-          near(koef(model_sexism_6, "skupinaindividuální protest")[1:3], c(0.90, 0.23, 1.56)),
-          near(koef(model_sexism_6, "skupinakolektivní protest")[1:3], c(0.84, 0.17, 1.52)))
+          near(koef(model_sexism_6, "protestindividuální")[1:3], c(0.90, 0.23, 1.56)),
+          near(koef(model_sexism_6, "protestkolektivní")[1:3], c(0.84, 0.17, 1.52)))
 
 # Planned contrasts built into the model.
-kody <- unique(analyza[c("skupina", "k_protest", "k_typ")])
-kody <- kody[order(kody$skupina), ]
+kody <- unique(analyza[c("protest", "k_protest", "k_typ")])
+kody <- kody[order(kody$protest), ]
 stopifnot(nrow(kody) == 3L, near(kody$k_protest, c(-2/3, 1/3, 1/3), 1e-12),
           near(kody$k_typ, c(0, -1/2, 1/2), 1e-12),
           near(sum(kody$k_protest), 0, 1e-12), near(sum(kody$k_protest * kody$k_typ), 0, 1e-12),
@@ -127,6 +130,8 @@ stopifnot(nrow(kody) == 3L, near(kody$k_protest, c(-2/3, 1/3, 1/3), 1e-12),
           near(koef(model_moderace, "k_typ:sexism_c")[1:3], c(0.02, -0.50, 0.53)),
           near(coef(model_moderace)[c("(Intercept)", "sexism_c", "pozicevrcholový management")],
                c(5.71, 0.21, -0.75)),
+          near(koef(model_moderace, "pozicestřední management")[1:3], c(0.22, -0.33, 0.78)),
+          near(koef(model_moderace, "pozicevrcholový management")[1:3], c(-0.75, -1.26, -0.25)),
           near(broom::tidy(model_moderace)$statistic[c(4, 7)], c(1.96, 2.30)),
           near(summary(model_aditivni)$r.squared, 0.174, 0.0005),
           near(summary(model_moderace)$r.squared, 0.209, 0.0005),
@@ -161,7 +166,17 @@ stopifnot(near(es$emmean[1:3], c(5.39, 5.38, 5.30)), near(es$emmean[7:9], c(5.15
           near(ef$upper.CL[2] - ef$lower.CL[2], 0.79),
           near(predikce$emmean[predikce$sexism == 3], c(5.6, 4.9, 4.8), 0.06),
           near(predikce$emmean[predikce$sexism == 7], c(5.0, 6.4, 6.4), 0.06))
-e46 <- emm_df(emmeans::contrast(emmeans::emmeans(model_interakce, ~ skupina | sexism,
+# Predictions by position: the same lines, shifted by the position coefficients.
+pp <- split(predikce_pozice$emmean, predikce_pozice$pozice)
+stopifnot(nrow(predikce_pozice) == 3L * 3L * 17L,
+          near(pp[["střední management"]] - pp[["juniorní"]],
+               coef(model_interakce)[["pozicestřední management"]], 1e-10),
+          near(pp[["vrcholový management"]] - pp[["juniorní"]],
+               coef(model_interakce)[["pozicevrcholový management"]], 1e-10),
+          near(coef(model_interakce)[["pozicestřední management"]], 0.22),
+          near(mean(analyza$pozice == "vrcholový management"), 0.17),
+          sum(analyza$protest == "kolektivní" & analyza$pozice == "vrcholový management") == 2L)
+e46 <- emm_df(emmeans::contrast(emmeans::emmeans(model_interakce, ~ protest | sexism,
                                                   at = list(sexism = c(4, 6))),
                                 method = kontrasty[minus]))
 stopifnot(near(e46$estimate, c(-0.21, 0.87)), near(e46$lower.CL, c(-0.82, 0.27)),
@@ -178,6 +193,10 @@ stopifnot(near(jn$bounds, c(-0.08, 5.11)),
           near(efekt_protestu$estimate[abs(efekt_protestu$sexism - 4.4) < 1e-8], 0, 0.02),
           all(efekt_protestu$lower.CL[efekt_protestu$sexism > 5.15] > 0),
           all(efekt_protestu$lower.CL[efekt_protestu$sexism < 5.05] < 0),
+          nrow(efekt_protestu) == 411L,
+          all(oblast_vyznamnosti$lower.CL > 0),
+          near(min(oblast_vyznamnosti$sexism), jn$bounds[["Higher"]], 0.011),
+          near(max(oblast_vyznamnosti$sexism), 7, 1e-8),
           near(qt(0.975, 121), 1.98))
 jn_fdr <- interactions::johnson_neyman(model_jn, pred = k_protest, modx = sexism,
                                        plot = FALSE, control.fdr = TRUE)
@@ -187,12 +206,19 @@ stopifnot(near(jn_fdr$bounds, c(5.28, 37.91)), any(grepl("could not be found", j
           any(grepl("t = 2.34", utils::capture.output(print(jn_fdr)), fixed = TRUE)))
 
 # Diagnostics: unequal residual spread, one influential case.
-sd_rez <- tapply(diagnostika$.resid, diagnostika$skupina, sd)
-lev <- rstatix::levene_test(diagnostika, .resid ~ skupina)
+sd_rez <- tapply(diagnostika$.resid, diagnostika$protest, sd)
+lev <- rstatix::levene_test(diagnostika, .resid ~ protest)
 top <- diagnostika[order(-diagnostika$.cooksd), ][1:5, ]
+iqr_rez <- tapply(diagnostika$.resid, diagnostika$protest, IQR)
+nejnizsi <- diagnostika[order(diagnostika$.std.resid), ][1:5, ]
+stopifnot(near(iqr_rez, c(1.32, 1.03, 1.23)),
+          identical(as.numeric(nejnizsi$id), c(9, 93, 122, 99, 107)),
+          identical(as.character(nejnizsi$protest), c(rep("žádný", 4), "kolektivní")),
+          all(nejnizsi$liking[1:4] %in% c(1, 2.33)),
+          all(nejnizsi$.fitted[1:4] > 4.45 & nejnizsi$.fitted[1:4] < 5.75))
 stopifnot(near(sd_rez, c(1.26, 0.66, 0.92)), near(lev$statistic, 4.37), near(lev$p, 0.015, 0.0005),
           lev$df1 == 2L, lev$df2 == 126L,
-          identical(as.numeric(top$id[1:2]), c(93, 9)), all(top$skupina == "bez protestu"),
+          identical(as.numeric(top$id[1:2]), c(93, 9)), all(top$protest == "žádný"),
           near(top$.cooksd[1:2], c(0.31, 0.12), 0.006), near(top$.cooksd[1] / top$.cooksd[2], 2.5, 0.05),
           near(top$.hat[1], 0.15), near(8 / 129, 0.06), near(top$.fitted[1], 5.73),
           near(top$.std.resid[1], -3.71), top$sexism[1] == 3.2, top$liking[1] == 2.33,
@@ -208,7 +234,13 @@ stopifnot(near(sh$SE, c(0.38, 0.11, 0.14)), near(sm$SE, c(0.19, 0.19, 0.18)),
           near(kh$lower.CL[1], -0.22), near(kh$upper.CL[1], 1.30), near(kh$p.value[1], 0.165, 0.0005),
           nrow(analyza_bez93) == 128L,
           near(sb$sexism.trend, c(-0.42, 0.38, 0.39)),
-          near(c(sb$lower.CL[1], sb$upper.CL[1]), c(-0.80, -0.03)))
+          near(c(sb$lower.CL[1], sb$upper.CL[1]), c(-0.80, -0.03)),
+          near(sb$sexism.trend[1] / sm$sexism.trend[1], 2.8, 0.15))
+# Participant 93 contributes to the large HC3 error of the no-protest slope, but not alone:
+# without her the robust SE drops from 0.38 to 0.30, still well above the classical 0.19.
+sh_bez93 <- emm_df(emmeans::emtrends(model_bez93, ~ protest, var = "sexism",
+                                     vcov. = sandwich::vcovHC(model_bez93, type = "HC3")))
+stopifnot(near(sh_bez93$SE[1], 0.30), sh_bez93$SE[1] > 1.5 * sm$SE[1])
 cit <- citlivost[citlivost$contrast == minus, ]
 stopifnot(nrow(citlivost) == 6L, nrow(cit) == 3L,
           near(cit$estimate, c(0.54, 0.54, 0.80)), near(cit$lower.CL, c(0.07, -0.22, 0.34)),
@@ -226,26 +258,29 @@ vif_puvodni <- suppressMessages(car::vif(model_jn))[, 1]
 vif_centrovany <- suppressMessages(car::vif(model_moderace))[, 1]
 boot_ci <- confint(bootstrap_moderace, type = "perc")
 stopifnot(near(vif_puvodni[c("k_protest", "k_typ", "k_protest:sexism", "k_typ:sexism")], 41, 0.5),
-          all(vif_centrovany < 1.2),
+          all(vif_centrovany < 1.2), near(max(vif_centrovany), 1.16),
+          names(which.max(vif_centrovany)) == "pozice", near(vif_centrovany[["k_protest"]], 1.13),
           near(boot_ci["k_protest:sexism_c", ], c(-0.11, 1.29), 0.01))
 
 # Final task: response appropriateness.
 rm_r <- reakce |>
-  dplyr::summarise(M = mean(respappr), .by = skupina) |>
-  dplyr::arrange(skupina)
+  dplyr::summarise(M = mean(respappr), .by = protest) |>
+  dplyr::arrange(protest)
 sr <- emm_df(smernice_r)
-er <- emm_df(emmeans::contrast(emmeans::emmeans(model_r_faktor, ~ skupina | sexism,
+er <- emm_df(emmeans::contrast(emmeans::emmeans(model_r_faktor, ~ protest | sexism,
                                                  at = list(sexism = hodnoty_r)),
                                method = kontrasty_r[minus]))
 kr <- emm_df(emmeans::contrast(emmeans::emtrends(
-  model_r_faktor, ~ skupina, var = "sexism",
+  model_r_faktor, ~ protest, var = "sexism",
   vcov. = sandwich::vcovHC(model_r_faktor, type = "HC3")), method = kontrasty_r))
 jn_r <- interactions::johnson_neyman(model_r_jn, pred = k_protest, modx = sexism, plot = FALSE)
-sd_r <- tapply(residuals(model_r), reakce$skupina, sd)
+sd_r <- tapply(residuals(model_r), reakce$protest, sd)
 stopifnot(nrow(reakce) == 129L, near(rm_r$M, c(3.87, 5.15, 5.48)),
           near(summary(model_r)$r.squared, 0.473, 0.0005),
           near(koef(model_r, "k_protest")[1:3], c(1.08, 0.68, 1.48)),
           near(koef(model_r, "k_typ")[1:3], c(0.27, -0.17, 0.70)),
+          near(koef(model_r, "pozicestřední management")[1:3], c(-0.73, -1.30, -0.17)),
+          near(koef(model_r, "pozicevrcholový management")[1:3], c(-1.42, -1.93, -0.91)),
           near(koef(model_r, "k_protest:sexism_c"), c(0.63, 0.16, 1.10, 0.009), 0.005),
           near(anova(model_r_aditivni, model_r)$F[2], 3.87),
           near(anova(model_r_aditivni, model_r)$`Pr(>F)`[2], 0.024, 0.0005),

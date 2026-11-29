@@ -260,7 +260,9 @@ function check(condition, message) { if (!condition) throw new Error(message); }
       } else if (chapterNumber === 12) {
         await screenshot('html-downloads', '#sec-moderace-data');
         await screenshot('html-table', '#sec-moderace-model > .cell:first-of-type');
+        await screenshot('html-scatter', '#fig-moderace-bodovy');
         await screenshot('html-graph', '#fig-moderace-predikce');
+        await screenshot('html-graph-pozice', '#fig-moderace-predikce-pozice');
         await screenshot('html-jn', '#fig-moderace-jn');
         await screenshot('html-solution', '#sec-moderace-samostatne .callout');
         const downloads = page.locator('main a[download]');

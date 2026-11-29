@@ -1,5 +1,63 @@
 # Autorská dokumentace učebnice R101
 
+## Dvanáctá kapitola: redakce uživatele a připomínky, 29. 11. 2026
+
+Uživatel kapitolu jazykově redigoval (přibližně 70 vět) a poslal připomínky. Jeho úpravy jsou
+zachovány; opraveny v nich byly jen překlepy a jedna věcná nepřesnost (viz níže).
+
+- **Faktor `protest`:** podle volby uživatele se faktor experimentální podmínky jmenuje `protest`
+  (dříve `skupina`) a má krátké úrovně „žádný“, „individuální“, „kolektivní“. Přepisuje číselný kód,
+  proto kontrola přiřazení porovnává četnosti před převodem a po něm; text i tabulka potíží
+  upozorňují, že opakované spuštění bloku dá samé `NA`. Názvy koeficientů jsou
+  `protestindividuální`, `protestkolektivní`, …; názvy kontrastů („protest - bez protestu“)
+  a volný text („skupina bez protestu“) se nezměnily. Panely bodového grafu používají
+  `labeller = label_both` („protest: žádný“), legenda grafu predikcí má titulek „Protest“.
+  Popisek bloku `l12-pozice-skupina` se změnil na `l12-pozice-protest` (nikde se na něj neodkazuje).
+- **Pozice ve firmě:** obě místa s interpretací koeficientů pozice (model bez interakce,
+  `model_moderace`) nyní uvádějí i `pozicestřední management` (0,22, 95% CI asi −0,34 až 0,78;
+  jen 15 osob). Řešení závěrečné úlohy doplňuje oba koeficienty pozice pro `respappr`
+  (−0,73 a −1,42, oba statisticky významné).
+- **Průměrování přes pozice:** poznámka emmeans u `emtrends()` se nově vysvětluje jako obecné
+  hlášení bez vlivu na směrnice (pozice v modelu neinteraguje). Nový graf
+  `fig-moderace-predikce-pozice` ukazuje predikce zvlášť pro každou pozici: stejné přímky posunuté
+  o koeficienty pozice, výslovně jako důsledek specifikace modelu, ne zjištění z dat.
+- **Grafy:** do `fig-moderace-predikce` přibyly svislé tečkované čáry na hodnotách 4,28/5,11/5,93
+  (`geom_vline()` se vysvětluje zde, v oddílu JN jen odkazem). V `fig-moderace-jn` je oblast
+  významnosti zvýrazněna druhým `geom_ribbon()` s vlastním `data`; mřížka moderátoru se zjemnila
+  z kroku 0,1 na 0,01, aby barevný pás začínal u hranice bez mezery. Hodnoty 5,0/5,2/4,4 v textu
+  se tím nemění.
+- **Rozptyly a odlehlé případy:** k tabulce reziduí přibylo IQR (1,32/1,03/1,23 proti SD
+  1,26/0,66/0,92) a výpis pěti nejnižších standardizovaných reziduí (id 9, 93, 122, 99 ze skupiny
+  bez protestu, 107 z kolektivního protestu). Kapitola nyní vysvětluje, že rozdílné rozptyly
+  vytváří hlavně několik velmi nízkých hodnocení a že robustní chyby a analýza citlivosti nejsou
+  nezávislé kontroly. Ověřeno mimo kapitolu: bez id 9 a 93 klesne SD skupiny bez protestu na 1,00
+  a Levenův test na *p* = 0,06; robustní chyba směrnice bez id 93 klesne z 0,38 na 0,30
+  (stále nad klasickou 0,19), proto text netvrdí, že ji způsobuje jen účastnice 93.
+- **Formulace „žádný efekt/rozdíl“:** na dvanácti místech nahrazeny odhadem blízkým nule nebo
+  rozdílem, který není statisticky významný; „signifikantní“ nahrazeno „statisticky významný“.
+- **Multikolinearita:** doplněno, že vysoký VIF v necentrovaném modelu správně popisuje nepřesný
+  efekt při moderátoru 0, že VIF centrovaného modelu ukazuje jen podstatnou multikolinearitu
+  a proč kapitola nepoužívá `car::vif(type = "predictor")`. Tato volba spojuje prediktor
+  s moderátorem do jedné skupiny a jejich souvislost neposuzuje: v modelu `y ~ x * z` dala při
+  cor(x, z) = 0,94 GVIF = 1 (aditivní model VIF = 8,7); dokumentace `car` ji označuje za
+  experimentální. Na to upozornil uživatel.
+- **Jména autorky:** mimo závorky „Donny Garciové“ a „Garciová a její kolegové“; citace v závorkách
+  a seznam zdrojů beze změny.
+- **Opravy v redakci uživatele:** překlepy „prostestu“, „sugnifikantní“, „pozorávní“, „vnímaného
+  sexismem“, „představuje směrnicí“, „Do argument `pred`“, zápis „vnímanému sexismu = 6“ a čárka
+  před „pro každou úroveň“. Věcně opravena věta k analýze citlivosti: „i po odstranění … platí“
+  naznačovalo, že záporná směrnice ve skupině bez protestu platila i se všemi osobami; s účastnicí
+  93 ale interval nulu zahrnuje. Text nyní říká, že směr zůstává a bez ní je odhad téměř
+  trojnásobný a statisticky významný. „Odhad závislé proměnné nezlepšují“ → „predikce …
+  statisticky významně nezlepšují“.
+- **Slovník a mapa:** „stropový efekt“ → „efekt stropu“ (tvar uživatele, shodný s L09, kde se
+  pojem poprvé vysvětluje), nově „podstatná multikolinearita“; mapa doplňuje nové výstupy
+  a předpoklady (L02 `sec-boxplot`, L07 `sec-testy-uvnitr`, L09 `sec-regrese-predpoklady`).
+- **Kontroly:** `check-lesson-12.R` přejmenován na `protest` a rozšířen o oba koeficienty pozice,
+  predikce podle pozice, oblast významnosti, IQR, nejnižší rezidua, robustní chybu bez id 93,
+  VIF centrovaného modelu a koeficienty pozice v závěrečné úloze. `check-html.cjs` snímá navíc
+  bodový graf a graf podle pozic.
+
 ## Dvanáctá kapitola: vyřazení druhé analýzy, 29. 11. 2026
 
 Uživatel po sloučení kapitoly rozhodl, že je příliš rozsáhlá, a druhou analýzu (fiktivní data
