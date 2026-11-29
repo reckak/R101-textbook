@@ -32,6 +32,8 @@
   čte `read_csv2()` a prošel proti nové pevné URL. betaselectr je doplněn do seznamu balíčků
   v `.github/workflows/publish.yml` a `scripts/00_instalace_balicku.R`; první běh CI selhal,
   protože tam chyběl.
+- **Obsah pro interaktivní osnovu:** `osnova/obsah_12.txt` (13 odrážek) popisuje lekci v této
+  verzi; pravidla pro obsahy přidává samostatný PR #58 do `AGENTS.md`.
 
 ## Dvanáctá kapitola: redakce uživatele a připomínky, 29. 11. 2026
 
