@@ -491,7 +491,7 @@ Jak mapu číst:
   - Popis a korelace: `geom_vline()`, `everything()` v `pivot_longer()`, `cor_mat()`, `cor_mark_significant()`, `cor_get_pval()`.
   - Model: `lm()`, `summary()` modelu, `tidy()`, `glance()`, `confint()`, `anova()` pro vnořené modely, `betaDelta::BetaDelta()`, `effectsize::r2_semipartial()`.
   - Diagnostika: `plot()` modelu s argumentem `which`, `augment()`, `car::residualPlots()`, `car::crPlots()`, `car::avPlots()`, `car::vif()`, `performance::check_model()`, `dfbetas()`; zmíněny `car::ncvTest()` a `car::durbinWatsonTest()`.
-  - Nejistota a predikce: `car::Boot()`, `betaSandwich::BetaHC()`, `predict()` s `interval = "confidence"` a `"prediction"`, `bind_cols()`, `bind_rows()`, `geom_abline()`, `coord_equal()`, `geom_ribbon()`, `str_detect()`.
+  - Nejistota a predikce: `car::Boot()`, `betaSandwich::BetaHC()`, `augment()` s argumenty `newdata` a `interval = "confidence"` nebo `"prediction"` (interval spolehlivosti a predikční interval), `predict()` s `newdata` (jen nepovinný oddíl `sec-regrese-ocistene`), `bind_cols()`, `bind_rows()`, `geom_abline()`, `coord_equal()`, `geom_ribbon()`, `str_detect()`.
 - **Osnova:**
   - Co se naučíte — `sec-regrese-cile`
   - Příprava projektu a dat — `sec-regrese-priprava`

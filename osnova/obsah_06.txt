@@ -1,0 +1,13 @@
+Obsah
+
+* Rozpoznání reverzních položek podle datového slovníku a Cronbachova alfa: `psych::alpha()`.
+* Hromadné obrácení reverzních položek a jeho kontrola četnostmi: `across()`, `all_of()`, `.names`.
+* Interpretace výstupu reliability: alfa po vynechání položky, statistiky položek a omezení koeficientu.
+* Výpočet celkového skóru jako průměru položek po řádcích: `rowwise()`, `c_across()`.
+* Pravidlo pro nejvyšší přípustný počet chybějících odpovědí: `if_else()` s `NA_real_`.
+* Zobrazení vztahu dvou skórů v bodovém grafu a vyřazení neúplných řádků: `drop_na()`.
+* Řešení překrývání bodů a jednotný vzhled grafů: `position_jitter()`, `theme_classic()`, `theme_set()`.
+* Porovnání regresní přímky a křivky loess, úprava os a přiblížení grafu: `scale_x_continuous()`, `coord_cartesian()`.
+* Převod skórů na z-skóry a histogram s normální a empirickou hustotou: `after_stat()`, `stat_function()`, `dnorm()`.
+* Posouzení tvaru rozdělení Q-Q grafem s pásem spolehlivosti: `geom_qq()`, `stat_qq_band()`.
+* Praktická úloha: skór postoje k odborné pomoci, jeho reliabilita a vztah s věkem.

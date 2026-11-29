@@ -1,0 +1,9 @@
+Obsah
+
+* Samostatné studium dvou anglických kurzů na platformě DataCamp místo výkladu v učebnici.
+* Sloučení tabulek podle společného klíče: `left_join()`, `inner_join()`, `full_join()`.
+* Výběr řádků podle existence protějšku ve druhé tabulce: `semi_join()`, `anti_join()`.
+* Kontrola počtu řádků a vzniklých chybějících hodnot po sloučení tabulek.
+* Uspořádaná data a převod mezi širokým a dlouhým formátem: `pivot_longer()`, `pivot_wider()`.
+* Rozdělení spojených hodnot, doplnění chybějících kombinací a práce s vnořenými daty.
+* Vyzkoušení sloučení tabulek a převodu formátu na vlastních datech v projektu.

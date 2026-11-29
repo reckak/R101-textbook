@@ -10,3 +10,5 @@ Obsah
 * Rozdělení grafu do panelů podle kategorií.
 * Uložení grafu do souboru.
 * Volba vhodného grafu, interpretace a časté chyby.
+* Praktická úloha: samostatně spustitelný skript s bodovým grafem, českými popisky a uložením obrázku.
+* Nepovinná rozšíření: legenda pro dvě trendové čáry pomocí `scale_color_manual()`.
