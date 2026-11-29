@@ -1,0 +1,15 @@
+Obsah
+
+* Moderace v lineární regresi: moderátor, hlavní prediktor a odlišení od mediace.
+* Kontrola a příprava dat: nahrazení neplatného kódu pomocí `na_if()` a převod kódů na faktory.
+* Model s interakcí kategoriálního a spojitého prediktoru a interpretace jeho koeficientů.
+* Centrování moderátoru a jeho vliv na význam koeficientů.
+* Plánované kontrasty jako číselné proměnné v modelu a společný test interakce.
+* Podmíněné efekty ve skupinách a při zvolených hodnotách moderátoru: `emtrends()`, `emmeans()`, `contrast()`.
+* Graf predikovaných hodnot modelu s interakcí a jeho interpretace.
+* Johnsonův–Neymanův interval a graf oblasti statistické významnosti: `johnson_neyman()`, `geom_ribbon()`.
+* Diagnostika a robustnost závěrů: nestejné rozptyly, vlivná pozorování, chyby HC3 pomocí `vcovHC()` a analýza citlivosti.
+* Multikolinearita v modelu s interakcí a role centrování.
+* Standardizované koeficienty moderace s bootstrapovými intervaly: `lm_betaselect()`.
+* Zápis výsledků ve stylu APA a rozlišení popisu, inference a kauzálních závěrů.
+* Praktická úloha: analýza moderace pro hodnocení přiměřenosti reakce.
