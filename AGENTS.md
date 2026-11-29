@@ -254,6 +254,64 @@ shodu s připraveným textem a zopakuj strukturální kontrolu. Zkontroluj také
 pokud import neproběhl, uveď to při předání. Samotná úprava testu nevyžaduje
 vykreslení celé Quarto knihy.
 
+## Obsah lekce pro interaktivní osnovu IS MUNI
+
+### Účel a podklady
+
+- Obsah je krátký heslovitý přehled lekce pro Interaktivní osnovu předmětu v IS MUNI.
+Především má vystihnout hlavní témata, kterým se lekce věnuje, a hlavní nově
+představené funkce a operátory, včetně nového použití dříve zavedených funkcí.
+Ostatní informace jsou druhotné; při nedostatku místa je vypusť jako první.
+- Před tvorbou přečti celou aktuální `quarto/lekce_XX.qmd` a její osnovu
+v `docs/mapa_ucebnice.md`. Obsah musí odpovídat skutečnému výkladu v lekci,
+nikoli plánu ani starší verzi.
+- Ulož obsah jako obyčejný text v UTF-8 do `osnova/obsah_XX.txt` a stejný text předej
+v chatu připravený ke vložení. Vzorem formy a rozsahu jsou dosavadní soubory v `osnova/`.
+Pokud změna lekce přidá nebo odebere oddíl či hlavní funkci, aktualizuj obsah ve stejné změně.
+
+### Výběr témat a funkcí
+
+- Pořadí odrážek sleduje lekci. Příbuzné oddíly spoj do jedné odrážky; nadpisy
+oddílů nepřebírej doslova.
+- Uváděj hlavní funkce a operátory, které lekce nově zavádí, a také dříve zavedené
+funkce, které lekce používá novým způsobem: s novým argumentem, v nové kombinaci
+nebo k novému účelu (například `emmeans()` s argumentem `at`). Obvykle stačí název
+funkce; argument uveď, jen když je sám tím novým, například `facet_wrap(labeller = ...)`.
+Funkce používané stejně jako v dřívějších lekcích neuváděj.
+- Výchozím seznamem je „Nově zavedené balíčky a funkce“ lekce v `docs/mapa_ucebnice.md`;
+ověř jej proti lekci a vyber jen hlavní funkce. Téma bez nové funkce, například
+interpretaci výstupu, popiš slovy. Balíček jmenuj jen tam, kde je sám tématem
+(například „s balíčkem `labelled`“).
+- Vynech oddíly „Co se naučíte“, „Rozhodnutí a jejich důvody“, „Časté potíže“,
+„Co si odnést“ a „Zdroje“ i čísla cvičení. Časté chyby zmiň jen tam, kde jsou
+samostatným tématem výkladu. Neuváděj konkrétní výsledky, číselné hodnoty,
+názvy datových souborů ani informace o vzniku lekce.
+- Má-li lekce závěrečnou úlohu, shrň ji jednou frází v odrážce začínající
+„Praktická úloha:“ za odrážkami k výkladu. Má-li lekce oddíly „Nepovinně“,
+poslední odrážka začíná „Nepovinná rozšíření:“ a vyjmenuje jejich témata.
+
+### Forma
+
+- První řádek obsahuje `Obsah`, následuje jeden prázdný řádek a odrážky začínající
+hvězdičkou a mezerou (`* `). Nevkládej nadpis lekce, číslování, vnořené odrážky,
+další prázdné řádky ani Markdownové ohraničení kódu.
+- Obvykle 9–13 odrážek, každá na jednom řádku a zpravidla s 5–15 slovy.
+- Každá odrážka je jmenná fráze s podstatným jménem dějovým (například „Import…“,
+„Výběr…“, „Kontrola…“), nikoli rozkaz ani věta typu „naučíte se“. Začíná velkým
+písmenem a končí tečkou. Příbuzné kroky spoj čárkou nebo spojkou „a“; upřesnění
+nebo funkce připoj za dvojtečku.
+- Funkce zapisuj v obrácených apostrofech se závorkami (`filter()`), operátory bez
+závorek (`|>`); v jedné odrážce nejvýše tři. Terminologii drž podle `docs/terminologie.md`.
+
+### Kontrola
+
+- Zkontroluj první řádek, prázdný řádek, počet odrážek, předponu `* `, tečku na konci
+každé odrážky a konec souboru novým řádkem.
+- Ověř, že obsah pokrývá hlavní témata lekce a že každá uvedená funkce se v lekci
+vyskytuje a je v ní nová, nebo použitá novým způsobem.
+- Soubor znovu načti jako UTF-8, zkontroluj diakritiku a `git diff --check`.
+Úprava obsahu nevyžaduje vykreslení knihy.
+
 ## Výchozí zdroj a styl kódu
 - V tématech, která pokrývá, vycházejí cvičení primárně z knihy [R for Data Science (2. vydání)](https://r4ds.hadley.nz/)
 od Hadleyho Wickhama, Mine Çetinkaya-Rundel a Garretta Grolemunda.

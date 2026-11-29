@@ -1,0 +1,14 @@
+Obsah
+
+* Základní typy vektorů: logické, číselné a textové hodnoty.
+* Kontrola typu, délky a struktury objektů.
+* Přesnost číselných výpočtů a porovnávání pomocí `near()`.
+* Výslovné a automatické převody typů; počítání četností a podílů z logických hodnot.
+* Výpočty po prvcích a recyklace kratších vektorů.
+* Výběr prvků vektoru podle pozice, podmínky a jména; zacházení s chybějícími hodnotami.
+* Faktory: kategorie, úrovně, popisky a jejich pořadí v tabulkách a grafech.
+* Seznamy a vnořené objekty; rozdíly mezi výběrem pomocí `[`, `[[` a `$`.
+* Datové tabulky: tvorba, rozměry a výběr řádků a sloupců v základním R a dplyr.
+* Tibble a jeho odlišnosti od běžného `data.frame`.
+* Praktická úloha: kontrola a převod údajů, výběr účastníků a příprava skupinových souhrnů.
+* Nepovinná rozšíření: převod číselných popisků faktorů, funkce `subset()` a nastavení výpisu tibble.
