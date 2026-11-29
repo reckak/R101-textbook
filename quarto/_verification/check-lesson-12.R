@@ -17,7 +17,7 @@ stopifnot(!anyDuplicated(names(chunks)),
                     c("l12-instalace", "l12-url-nacteni", "l12-url-download")))
 
 # Package-build notes from the local R installation are allowed only where packages load.
-loading_chunks <- c("l12-nacteni", "l12-reseni-samostatne")
+loading_chunks <- c("l12-nacteni", "l12-beta", "l12-reseni-beta", "l12-reseni-samostatne")
 grDevices::pdf(file = NULL)
 for (chunk in chunks) {
   if (chunk$skip) next
@@ -51,18 +51,21 @@ koef <- function(model, term) {
 emm_df <- function(x) as.data.frame(summary(x, infer = TRUE))
 minus <- "protest - bez protestu"
 
-# Import: decimal commas need the locale; without it readr silently drops the comma.
-chybne <- suppressMessages(readr::read_csv("data/raw/Garcia_v5_2026.csv", show_col_types = FALSE))
-stopifnot(chybne$sexism[1] == 487, chybne$sexism[4] == 55, chybne$liking[2] == 45,
-          identical(names(chybne), c("id", "protest", "sexism", "anger", "liking", "respappr", "level")),
-          nrow(chybne) == 130L)
+# Import: the file is csv2 (semicolons, decimal commas); read_csv() would give one column.
+surova <- readr::read_csv2("data/raw/Garcia_v5_2026.csv", show_col_types = FALSE)
+spatne <- suppressWarnings(readr::read_csv("data/raw/Garcia_v5_2026.csv", show_col_types = FALSE))
+stopifnot(identical(names(surova), c("id", "protest", "sexism", "anger", "liking", "respappr", "level")),
+          nrow(surova) == 130L, surova$sexism[1] == 4.87, surova$liking[2] == 4.5,
+          identical(dim(spatne), c(130L, 1L)),
+          names(spatne) == "id;protest;sexism;anger;liking;respappr;level",
+          !any(grepl("locale", lines, fixed = TRUE)))
 
 # Data: one out-of-range group code becomes NA, factors, analysis sample.
 stopifnot(identical(dim(garcia), c(130L, 8L)), is.factor(garcia$protest),
           sum(is.na(garcia$protest)) == 1L, garcia$id[is.na(garcia$protest)] == 38,
           identical(levels(garcia$protest), c("žádný", "individuální", "kolektivní")),
           identical(as.character(garcia$protest),
-                    c("žádný", "individuální", "kolektivní")[chybne$protest + 1]),
+                    c("žádný", "individuální", "kolektivní")[surova$protest + 1]),
           identical(levels(garcia$pozice),
                     c("juniorní", "střední management", "vrcholový management")),
           identical(as.integer(table(garcia$protest)), c(42L, 43L, 44L)),
@@ -262,6 +265,28 @@ stopifnot(near(vif_puvodni[c("k_protest", "k_typ", "k_protest:sexism", "k_typ:se
           names(which.max(vif_centrovany)) == "pozice", near(vif_centrovany[["k_protest"]], 1.13),
           near(boot_ci["k_protest:sexism_c", ], c(-0.11, 1.29), 0.01))
 
+# Standardized coefficients: only liking and sexism_c standardized, products formed afterwards.
+beta_koef <- function(x) summary(x)$coefficients
+bm <- beta_koef(beta_moderace)
+bs <- beta_koef(beta_sympatie)
+z_data <- dplyr::mutate(analyza, liking = as.numeric(scale(liking)), sexism_c = as.numeric(scale(sexism_c)))
+rucne <- lm(liking ~ pozice + (k_protest + k_typ) * sexism_c, data = z_data)
+sd_l <- sd(analyza$liking); sd_s <- sd(analyza$sexism_c)
+stopifnot(isTRUE(all.equal(unname(bm[, "Estimate"]), unname(coef(rucne)))),
+          near(c(sd_l, sd_s), c(1.09, 0.82)),
+          near(bm["k_protest", c("Estimate", "CI.Lower", "CI.Upper")], c(0.36, -0.04, 0.72)),
+          near(bm["k_protest:sexism_c", c("Estimate", "CI.Lower", "CI.Upper", "Pr(Boot)")],
+               c(0.41, -0.08, 0.93, 0.099), 0.006),
+          near(bm["k_protest:sexism_c", "Estimate"], coef(model_moderace)[["k_protest:sexism_c"]] * sd_s / sd_l, 1e-8),
+          near(bm["k_protest", "Estimate"] + c(-1, 1) * bm["k_protest:sexism_c", "Estimate"], c(-0.05, 0.76)),
+          near(bm["pozicevrcholový management", "Estimate"], -0.69),
+          near(summary(beta_moderace)$r.squared, 0.209, 0.0005),
+          near(betaDelta::BetaDelta(model_moderace)$est[["k_protest:sexism_c"]], 0.19),
+          near(bs["k_protest:sexism_c", c("Estimate", "CI.Lower", "CI.Upper")], c(0.49, -0.09, 1.16)),
+          near(bs["k_protest", c("Estimate", "CI.Lower", "CI.Upper")], c(0.36, -0.03, 0.72)),
+          near(bs["sexism_c", "Estimate"], 0.19), near(bm["sexism_c", "Estimate"], 0.16),
+          near(bs["pozicevrcholový management", "Estimate"], -0.69))
+
 # Final task: response appropriateness.
 rm_r <- reakce |>
   dplyr::summarise(M = mean(respappr), .by = protest) |>
@@ -300,6 +325,6 @@ stopifnot(is.null(attr(status, "status")) || attr(status, "status") == 0L,
           any(grepl("0.634", status, fixed = TRUE)), any(grepl("4.26", status, fixed = TRUE)))
 unlink(standalone)
 
-cat("PASS lesson 12: all chunks and solutions, import with decimal commas, data check, descriptives,",
+cat("PASS lesson 12: all chunks and solutions, csv2 import, data check, descriptives,",
     "indicator and contrast coding, centring, block test, conditional effects, Johnson-Neyman interval,",
-    "diagnostics, robust errors, sensitivity analysis, collinearity, bootstrap and standalone final solution.\n")
+    "diagnostics, robust errors, sensitivity analysis, collinearity, bootstrap, standardized coefficients and standalone final solution.\n")

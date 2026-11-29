@@ -1,5 +1,36 @@
 # Autorská dokumentace učebnice R101
 
+## Dvanáctá kapitola: data csv2 a standardizované koeficienty, 29. 11. 2026
+
+Úpravy na podnět uživatele po sloučení PR #55 a #56 (větev `codex/lekce-12-uprava`).
+
+- **Data ve formátu csv2:** `data/raw/Garcia_v5_2026.csv` měl čárku mezi sloupci a desetinná
+  čísla s čárkou v uvozovkách, takže lekce musela vysvětlovat `locale(decimal_mark = ",")`
+  a ukázku tiché chyby (487 místo 4,87). Na žádost uživatele je soubor převeden na csv2
+  (středník, desetinná čárka, UTF-8 bez BOM, LF; hodnoty `identical()`, podrobnosti
+  v `data/README.md`) a lekce jej načítá `read_csv2()` známou z L05. Blok `l12-nacteni-chybne`
+  a odstavec o `locale` vypadly; zůstala věta, že `read_csv()` by dal jediný sloupec. Pevná URL
+  v `l12-url-nacteni` ukazuje na commit `80cfd7a` s novým souborem (dříve `b34ab67`). Upraveny
+  řádky v „Rozhodnutí“ a „Časté potíže“, řešení závěrečné úlohy a odkaz v „Zdrojích“.
+- **Standardizované koeficienty moderace** (nový oddíl `sec-moderace-beta` za cvičením 7 a cvičení 8):
+  uživatel navrhl `stdmod::std_selected_boot()` se standardizací jen závislé proměnné
+  a moderátoru. Po srovnání dokumentace zvolil `betaselectr::lm_betaselect()` (CRAN 0.2.4): stdmod
+  se už aktivně nevyvíjí a sám odkazuje na betaselectr a jeho `Std. Error` a *p* jsou z OLS,
+  kdežto interval z bootstrapu. betaselectr vypisuje bootstrapové SE, percentilový interval
+  i asymetrickou bootstrapovou *p*-hodnotu (ověřeno: `Pr(Boot)` = 2 · podíl odhadů pod nulou).
+  Bodové odhady se shodují s `lm()` na datech se `scale()` sympatií a vnímaného sexismu. Text
+  zmiňuje, že `betaDelta::BetaDelta()` z L09 by pro interakci dala β 0,19 (standardizuje kódy
+  kontrastů i součin). Hodnoty v textu: `k_protest` 0,36 [−0,04; 0,72], interakce 0,41
+  [−0,08; 0,93], *p* = 0,099; ve cvičení 8 (jen sympatie) interakce 0,49 [−0,09; 1,16]. Vše při
+  `bootstrap = 5000, iseed = 2026`. Doplněn zápis APA, „Co se naučíte“, „Rozhodnutí“, „Časté potíže“,
+  „Co si odnést“ a dva zdroje (Cheung et al., 2022; Sun et al., 2026; oba ověřeny ve scite).
+- **Test:** otázka „Desetinná čárka při importu“ vypadla; podle uživatele má test místo importu
+  zkoušet analýzu. Nová otázka „Standardizovaný koeficient interakce“ (správně r1) je za otázkou
+  o HC3. Rozložení správných odpovědí r1–r4: 3/3/2/2. Import do IS MUNI neověřen.
+- **Kontroly:** `check-lesson-12.R` ověřuje import csv2, jeden sloupec u `read_csv()`, absenci
+  `locale` v kapitole a všechny citované standardizované koeficienty; `check-lesson-12-downloads.R`
+  čte `read_csv2()` a prošel proti nové pevné URL.
+
 ## Dvanáctá kapitola: redakce uživatele a připomínky, 29. 11. 2026
 
 Uživatel kapitolu jazykově redigoval (přibližně 70 vět) a poslal připomínky. Jeho úpravy jsou

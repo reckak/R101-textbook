@@ -9,7 +9,7 @@ chunk_code <- function(label) {
 suppressPackageStartupMessages(library(readr))
 suppressPackageStartupMessages(library(stringr))
 suppressPackageStartupMessages(library(dplyr))
-local_garcia <- read_csv("data/raw/Garcia_v5_2026.csv", locale = locale(decimal_mark = ","),
+local_garcia <- read_csv2("data/raw/Garcia_v5_2026.csv",
                          show_col_types = FALSE)
 
 # Run the exact direct-URL example from the chapter.

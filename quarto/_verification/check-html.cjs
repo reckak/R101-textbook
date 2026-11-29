@@ -264,6 +264,7 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         await screenshot('html-graph', '#fig-moderace-predikce');
         await screenshot('html-graph-pozice', '#fig-moderace-predikce-pozice');
         await screenshot('html-jn', '#fig-moderace-jn');
+        await screenshot('html-beta', '#sec-moderace-beta-vypocet .cell');
         await screenshot('html-solution', '#sec-moderace-samostatne .callout');
         const downloads = page.locator('main a[download]');
         check(await downloads.count() === 1, 'Lesson 12 must expose one downloadable file');

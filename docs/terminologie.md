@@ -261,6 +261,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | efekt stropu | ceiling effect | L09 · sec-regrese-rvf | Odpovědi u horního okraje škály omezují rezidua shora. Jako pojem (tučně) v L12 · sec-moderace-rezidua. Varianta „stropový efekt“ se nepoužívá. |
 | nepodstatná multikolinearita | nonessential multicollinearity | L12 · sec-moderace-vif | Korelace součinu s jeho složkami daná polohou nuly moderátoru; centrování ji odstraní, model se nemění. |
 | podstatná multikolinearita | essential multicollinearity | L12 · sec-moderace-vif | Multikolinearita, která zůstává po centrování: skutečná souvislost prediktorů a korelace součinu se složkami daná nesouměrným rozdělením. VIF centrovaného modelu ukazuje jen ji. |
+| standardizace vybraných proměnných | selective standardization | L12 · sec-moderace-beta-vyber | Standardizují se jen spojité proměnné (zde závislá proměnná a moderátor) a součin se vytvoří až z nich; kódy kontrastů a kategorie zůstávají v původních jednotkách. Funkce `betaselectr::lm_betaselect()`. |
 
 ## Zápis a ustálené konvence
 
