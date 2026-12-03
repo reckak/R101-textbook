@@ -1,4 +1,4 @@
-# Data k páté až sedmé, deváté, jedenácté a dvanácté lekci
+# Data k páté až sedmé, deváté a jedenácté až třinácté lekci
 
 Veřejné vstupy lekce jsou výslovně vyjmenované v `_quarto.yml`. Kopírují se do
 `_book/data/raw/`, odkud je lze stáhnout i bez přístupu do IS MUNI. Kapitola
@@ -168,3 +168,52 @@ Data jsou pro výuku upravena, proto se výsledky s článkem neshodují:
 Vyučující rozhodl obě zvláštnosti v souboru ponechat, aby je studenti při kontrole dat
 a diagnostice sami odhalili. SHA-256 souboru:
 `8d9a24b1746c8cdd3ed83f847e8cbc7ce9ce79cd2cff74025e4e76c48d8cede2` (verze csv2, commit `80cfd7a`). Soubor je uvedený v `project.resources`.
+
+## Vstup třinácté lekce
+
+| Soubor | Původ a použití |
+| --- | --- |
+| `clean/zdravi_studentu.rds` | Výukový výřez veřejné datové sady: Tran, A., Tran, L., Geghre, N., Darmon, D., Rampal, M., Brandone, D., Gozzo, J.-M., Haas, H., Rebouillat-Savy, K., Caci, H., & Avillach, P. (2018). *Data from: Health assessment of French university students and risk factors associated with mental health disorders* [Dataset]. Dryad. <https://doi.org/10.5061/dryad.54qt7>. Patří k článku Tran et al. (2017), *PLoS ONE, 12*(11), e0188187, <https://doi.org/10.1371/journal.pone.0188187>. Nesimulovaná data; hodnoty nejsou pro výuku upraveny. |
+
+**Licence.** Záznam datové sady v Dryad API (`https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.54qt7`)
+uvádí v poli `license` hodnotu `https://spdx.org/licenses/CC0-1.0.html`, tedy CC0 1.0 (ověřeno 3. 12. 2026).
+Článek sám je zveřejněn pod CC BY. Výřez proto lze šířit; lekce i tato dokumentace zdroj citují.
+
+Místní zdroj `raw/Data_French_students.xls` (3 475 456 bajtů, jeden list, 4184 × 62; na Dryadu pod názvem
+`database(well-being of students in Nice).xls`) dodal vyučující a do Gitu se neukládá. Výřez má 4184 řádků
+ve stejném pořadí jako zdroj a 16 sloupců s českými názvy:
+
+| Sloupec | Sloupec zdroje | Podoba |
+| --- | --- | --- |
+| `id` | – (doplněné pořadí 1–4184) | celé číslo |
+| `pohlavi` | `Gender` | faktor `muž` (`male`), `žena` (`female`) |
+| `vek` | `Age (4 levels)` | faktor `méně než 18`, `18`, `19`, `20 a více` |
+| `obor` | `Field of study` | faktor `přírodní vědy`, `humanitní obory`, `sportovní vědy`, `právo a politologie`, `lékařství a příbuzné obory`, `jiné obory` (pořadí podle tabulek článku) |
+| `rocnik` | `Year of university` | faktor `první`, `druhý`, `třetí` |
+| `poruchy_uceni` | `Learning disabilities` | faktor `ne`, `ano` |
+| `potize_zapamatovani` | `Difficulty memorizing lessons` | faktor `ne`, `ano` |
+| `spokojenost_s_podminkami` | `Satisfied with living conditions` | faktor `ne`, `ano`; 514 chybějících hodnot |
+| `financni_potize` | `Financial difficulties` | faktor `ne`, `ano` |
+| `nepravidelne_jidlo` | `Irregular rhythm of meals` | faktor `ne`, `ano` |
+| `tlak_systolicky` | `Systolic blood pressure (mmHg)` | číslo, hodnoty zdroje 8–17; 1152 chybějících hodnot |
+| `tlak_diastolicky` | `Diastolic blood pressure (mmHg)` | číslo, hodnoty zdroje 4–11; 1073 chybějících hodnot |
+| `tep` | `Heart rate (bpm)` | číslo, 40–124; 386 chybějících hodnot |
+| `uzkost` | `Anxiety symptoms` | faktor `ne`, `ano` |
+| `panika` | `Panic attack symptoms` | faktor `ne`, `ano` |
+| `deprese` | `Depressive symptoms` | faktor `ne`, `ano` |
+
+Všechny faktory jsou neuspořádané a první úrovní dichotomických proměnných je `ne`, aby byla v modelech
+referenční kategorií. Ostatních 46 sloupců zdroje (životní podmínky, pojištění, hmotnost a výška, zrak,
+rozbor moči, očkování, kouření, alkohol, drogy a odvozené ukazatele) výřez neobsahuje.
+
+**Tlak je ponechán v jednotkách zdroje.** Názvy sloupců zdroje uvádějí mmHg, ale hodnoty (diastolický 4–11,
+systolický 8–17) odpovídají centimetrům rtuťového sloupce. Přípravný skript je záměrně nepřevádí: nesoulad
+má student odhalit při kontrole dat a lekce tlak násobí deseti. Jiné hodnoty se nemění; chybějící údaje
+zůstávají `NA`. Četnosti souhlasí s tabulkami 1 až 3 článku (například 528 studentů s depresivními symptomy,
+317 s úzkostnými, 43 s panickými atakami, 26 s finančními potížemi a 81 s potížemi se zapamatováním učiva).
+
+Generátor `scripts/prepare_lesson_13_data.R` vyžaduje místní `data/raw/Data_French_students.xls` a balíčky
+readxl a tibble; spouští se z kořene projektu příkazem `Rscript --vanilla scripts/prepare_lesson_13_data.R`
+v UTF-8 locale a ověřuje shodu hodnot, četností a chybějících údajů se zdrojem. Opakované spuštění vytvoří
+soubor se stejnými bajty. Hotový soubor je v Gitu jako výjimka z ignorované složky `data/clean/` a je uvedený
+v `project.resources`. SHA-256: `d36e0679451787e37101ab4b70fa28a55782ff4853bee4ff1c0c9dd0cd97ee16`.
