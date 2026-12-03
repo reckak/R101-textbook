@@ -82,9 +82,12 @@ Všechny podklady jsou místní soubory uživatele a v Gitu nejsou:
 - Kalibrace a rezidua po intervalech používají `cut_number()` místo `cut_interval()`: při intervalech
   stejné šířky by téměř všichni studenti skončili v prvním (predikce jsou většinou pod 0,2).
   U tepu a tlaku naopak `cut_number()` selže nebo dá nevhodné hranice, proto `cut()` s `breaks`.
-- `performance::binned_residuals()` se volá s `residuals = "response"`. Výchozí deviační rezidua
+- `performance::binned_residuals()` se volá s `residuals = "response"`. Deviační rezidua
   u vzácného jevu nemají nulový průměr a funkce pak u téhož modelu hlásí špatnou shodu (jen asi
-  polovina intervalů uvnitř mezí). Graf z balíčku see má anglické popisky a u těchto dat je nepřehledný,
+  polovina intervalů uvnitř mezí). Výchozí byla do verze 0.18.0 balíčku performance; od ní jsou
+  u dichotomické závislé proměnné výchozí rozdíly od predikované pravděpodobnosti. Místní prostředí
+  má verzi 0.15.2, CI 0.20.0; první běh CI proto selhal na kontrole, která se spoléhala na staré
+  výchozí chování, a kapitola i kontrola teď typ reziduí uvádějí výslovně. Graf z balíčku see má anglické popisky a u těchto dat je nepřehledný,
   proto kapitola rezidua po intervalech počítá a kreslí sama a funkci používá jen pro srovnání verdiktu.
 - Klasifikační tabulka přes `count()` a ROC přes yardstick místo balíčku caret; 95% místo 99% intervalů;
   orientační hranice pro „malý“ a „velký“ poměr šancí kapitola neuvádí.

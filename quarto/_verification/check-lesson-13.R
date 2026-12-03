@@ -312,7 +312,8 @@ stopifnot(near(prumery, c(0.116, 0.234), 0.0006), near(mediany, c(0.098, 0.119),
 
 # Diagnostics: residual bands, binned residuals (own computation and the performance function).
 br <- as.data.frame(performance::binned_residuals(model_3, residuals = "response", n_bins = 20))
-br_deviance <- as.data.frame(performance::binned_residuals(model_3, n_bins = 20))
+# Deviance residuals (the default before performance 0.18.0) misreport the fit of this rare outcome.
+br_deviance <- as.data.frame(performance::binned_residuals(model_3, residuals = "deviance", n_bins = 20))
 mimo <- rezidua_intervaly[abs(rezidua_intervaly$reziduum) > rezidua_intervaly$mez, ]
 stopifnot(all(diagnostika$.resid[diagnostika$deprese == "ano"] > 0),
           all(diagnostika$.resid[diagnostika$deprese == "ne"] < 0),

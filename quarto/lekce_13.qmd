@@ -1523,7 +1523,7 @@ Stejnou kontrolu nabízí hotová funkce z balíčku performance:
 performance::binned_residuals(model_3, residuals = "response", n_bins = 20)
 ```
 
-Výsledek se shoduje s naším výpočtem. Argument `residuals = "response"` říká, že má funkce průměrovat rozdíly mezi skutečností a predikovanou pravděpodobností, jak jsme to udělali my. Bez něj pracuje s deviačními rezidui, jejichž průměr u vzácného jevu nulový není, a funkce pak i u dobře odpovídajícího modelu ohlásí špatnou shodu.
+Výsledek se shoduje s naším výpočtem. Argument `residuals = "response"` říká, že má funkce průměrovat rozdíly mezi skutečností a predikovanou pravděpodobností, jak jsme to udělali my. Uvádíme jej výslovně, protože starší verze balíčku pracovaly ve výchozím nastavení s deviačními rezidui. Jejich průměr u vzácného jevu nulový není, a funkce pak i u dobře odpovídajícího modelu ohlásí špatnou shodu.
 
 ### Linearita v logitu: graf predikcí {#sec-logit-linearita}
 
@@ -1957,7 +1957,7 @@ Závěr: Úzkostné symptomy uvádějí ženy zhruba dvaapůlkrát častěji ne�
 | `roc_curve()` hlásí, že `truth` má být faktor. | Skutečný stav zadejte jako faktor, ne jako čísla 0 a 1 nebo text. |
 | `cut_number()` hlásí *Insufficient data values*. | Proměnná má příliš málo různých hodnot; určete hranice sami funkcí `cut()` s argumentem `breaks`. |
 | Místo spline křivky se objeví varování *Failed to fit group* se zprávou *y values must be 0 \<= y \<= 1*. | Na svislé ose musí být číslo 0 nebo 1, ne faktor; použijte `deprese_01`. |
-| `binned_residuals()` hlásí *Probably bad model fit*, ačkoli kalibrace vypadá dobře. | Funkce použila deviační rezidua; přidejte `residuals = "response"`. |
+| `binned_residuals()` hlásí *Probably bad model fit*, ačkoli kalibrace vypadá dobře. | Funkce použila deviační rezidua, která jsou ve starších verzích balíčku performance výchozí; přidejte `residuals = "response"`. |
 | `car::vif()` vypíše zprávu o členech vyššího řádu. | Model obsahuje interakci; VIF posuďte v modelu bez ní. |
 | Při výpočtu intervalů se objeví *Waiting for profiling to be done…*. | Jde o informační zprávu starších verzí R; výpočet intervalů z profilové věrohodnosti chvíli trvá. |
 :::
