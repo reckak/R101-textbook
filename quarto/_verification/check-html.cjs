@@ -102,10 +102,24 @@ function check(condition, message) { if (!condition) throw new Error(message); }
       const plotCount = await plots.count();
       check(await plots.evaluateAll(imgs => imgs.every(img => img.closest('a.lightbox'))),
         'Every R plot must be wrapped in a lightbox link');
+      // svg-plots.lua: SVG drawings whose natural size leaves room for enlarging.
+      const plotSizes = await plots.evaluateAll(imgs => imgs.map(img => ({
+        src: img.getAttribute('src'), width: Number(img.getAttribute('width')), natural: img.naturalWidth })));
+      for (const plot of plotSizes) {
+        check(plot.src.endsWith('.svg'), 'R plot is not SVG: ' + plot.src);
+        check(plot.width > 0 && plot.natural === 2 * plot.width, 'Wrong SVG size (svg-plots.lua): ' + JSON.stringify(plot));
+      }
       if (plotCount > 0) {
         await plots.first().scrollIntoViewIfNeeded();
+        const inlineWidth = (await plots.first().boundingBox()).width;
         await plots.first().click();
         await page.locator('.glightbox-container').waitFor({ state: 'visible' });
+        await page.waitForFunction(width => {
+          const img = document.querySelector('.glightbox-container .gslide.current img');
+          const box = img && img.getBoundingClientRect();
+          // Square plots are limited by the height of the window.
+          return box && (box.width > 1.3 * width || box.height > 0.8 * innerHeight);
+        }, inlineWidth);
         await page.keyboard.press('Escape');
         await page.locator('.glightbox-container').waitFor({ state: 'detached' });
       }

@@ -402,6 +402,10 @@ V kapitole šířku neměň bez konkrétního důvodu a výstupy kvůli šířce
 nezkracuj na úkor čitelnosti.
 - Grafy se po kliknutí zvětší v lightboxu (`lightbox: auto` v `_quarto.yml`).
 Obrázky grafů nevkládej jako odkazy, které by lightbox obcházely.
+- Grafy z R se v knize vykreslují do SVG (`fig-format: svg`). Jejich velikost
+v textu a v lightboxu nastavuje filtr `quarto/svg-plots.lua` podle `fig-width`;
+šířku grafů neřeš v CSS ani v jednotlivých blocích. Samostatné projekty
+`podklady/` a `opakovani/` zůstávají u PNG, protože grafy vkládají přímo do HTML.
 
 ## Odborná správnost
 - Rozlišuj mezi popisem dat, statistickou inferencí a kauzálními závěry.
