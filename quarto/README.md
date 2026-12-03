@@ -159,6 +159,13 @@ v `scripts/00_instalace_balicku.R` a `.github/workflows/publish.yml`, oddíl „
 v `docs/mapa_ucebnice.md`, oddíl „Logistická regrese“ v `docs/terminologie.md`, `docs/provoz.md`.
 Mimo tuto změnu zůstávají `tests/test_13.txt`, `osnova/obsah_13.txt` a `podklady/podklady_13.qmd`.
 
+### Jazyková redakce, 3. 12. 2026
+
+Redakce nemění kód, čísla ani osnovu. Nahrazeny jsou kalky z angličtiny a neobratné formulace („doklad není
+silný“, „tiše vyřadí“, „předpoklad drží“), „šance na depresivní symptomy“ je sjednocena na „šance depresivních
+symptomů“ a tři bloky kódu dostaly úvodní větu. Šest rovnic je vysázeno jako samostatné vycentrované
+rovnice v LaTeXu a zkratka *OR* je kurzivou (i v `docs/terminologie.md`).
+
 ### Ověření
 
 Nový `check-lesson-13.R` (zapojený do `check-r.R`) spouští všech 89 vykonávaných bloků včetně řešení

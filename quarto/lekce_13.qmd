@@ -115,7 +115,7 @@ První roky na vysoké škole jsou pro mnoho studentů náročné: mění se jim
 
 Využili k tomu povinné preventivní prohlídky v univerzitním zdravotním středisku, na které univerzita zve studenty každý rok náhodným výběrem. Do analýzy zařadili 4184 studentů bakalářského studia, kteří prohlídku absolvovali od září 2012 do června 2013. Před prohlídkou student se zdravotní sestrou vyplnil dotazník o životních podmínkách. Při prohlídce mu byl změřen krevní tlak a tep a lékař se ptal mimo jiné na příznaky deprese a úzkosti. U deprese šlo o čtyři základní příznaky: depresivní nebo podrážděnou náladu, ztrátu zájmu a potěšení, změnu aktivity a únavu nebo ztrátu energie. Screening byl **pozitivní**, pokud student uvedl za poslední rok alespoň dva z nich. Obdobně byl pozitivní screening úzkosti, pokud student uvedl alespoň dva příznaky a jedním z nich byly nadměrné obavy.
 
-Proměnné `deprese` a `uzkost` tedy **nejsou diagnózy**. Říkají, že student uvedl příznaky, kvůli kterým by stálo za to podrobnější vyšetření. V celé lekci proto píšeme o **depresivních symptomech** a **úzkostných symptomech**, ne o depresi a úzkostné poruše.
+Proměnné `deprese` a `uzkost` tedy **nejsou diagnózy**. Říkají, že student uvedl příznaky, kvůli kterým by bylo namístě podrobnější vyšetření. V celé lekci proto píšeme o **depresivních symptomech** a **úzkostných symptomech**, ne o depresi a úzkostné poruše.
 
 ### Design a výzkumné otázky {#sec-logit-design}
 
@@ -399,7 +399,11 @@ podily
 
 Rozdíly mezi skupinami jsou u tří prediktorů velké. Depresivní symptomy má 65 % studentů s finančními potížemi (13 z 20) oproti 12,8 % ostatních, 62,9 % studentů s potížemi zapamatovat si učivo (39 z 62) oproti 12,1 % a 44,5 % studentů s úzkostnými symptomy (101 z 227) oproti 10,6 %. U nepravidelného rytmu jídel je rozdíl malý: 15,3 % oproti 12,1 %. Sloupec `n` zároveň připomíná, jak málo studentů ve vzácných kategoriích je.
 
-Podíly zobrazíme i s 95% intervaly spolehlivosti. Směrodatnou chybu podílu *p* ve skupině o velikosti *n* odhadneme vzorcem √(*p*(1 − *p*) / *n*) a interval jako podíl ± 1,96 směrodatné chyby. Je to přibližný výpočet, který u malých skupin není přesný, pro orientaci v grafu ale stačí. Názvy prediktorů převedeme na faktor s českými popisky, aby byly panely grafu čitelné:
+Podíly zobrazíme i s 95% intervaly spolehlivosti. Směrodatnou chybu podílu $p$ ve skupině o velikosti $n$ odhadneme vzorcem
+
+$$SE = \sqrt{\frac{p(1 - p)}{n}}$$
+
+a interval spočítáme jako podíl ± 1,96 směrodatné chyby. Je to přibližný výpočet, který u malých skupin není přesný, pro orientaci v grafu ale stačí. Názvy prediktorů převedeme na faktor s českými popisky, aby byly panely grafu čitelné:
 
 ```{r}
 #| label: fig-logit-podily
@@ -438,7 +442,7 @@ analyza |>
   arrange(tep_ctvrtina)
 ```
 
-Zápis `(65,74]` označuje interval od 65 do 74, do kterého patří hodnota 74, ale hodnota 65 už ne. Podíl studentů s depresivními symptomy je ve dvou čtvrtinách s nižším tepem kolem 14 % a ve dvou s vyšším tepem kolem 12 %. Rozdíl je malý a jeho směr je možná nečekaný: vyšší tep se pojí s o něco nižším podílem. U diastolického tlaku by `cut_number()` selhala, protože tlak nabývá jen několika různých hodnot a na čtvrtiny jej rozdělit nelze; vrátíme se k němu v diagnostice.
+Zápis `(65,74]` označuje interval od 65 do 74, do kterého patří hodnota 74, ale hodnota 65 už ne. Podíl studentů s depresivními symptomy je ve dvou čtvrtinách s nižším tepem kolem 14 % a ve dvou s vyšším tepem kolem 12 %. Rozdíl je malý a jeho směr je možná nečekaný: při vyšším tepu je podíl o něco nižší. U diastolického tlaku by `cut_number()` selhala, protože tlak nabývá jen několika různých hodnot a na čtvrtiny jej rozdělit nelze; vrátíme se k němu v diagnostice.
 
 ## Pravděpodobnost, šance a poměr šancí {#sec-logit-sance}
 
@@ -461,9 +465,13 @@ V řádcích jsou studenti bez potíží se zapamatováním a s nimi, ve sloupc�
 
 **Pravděpodobnost** odhadujeme podílem: počet studentů s depresivními symptomy dělíme počtem všech studentů ve skupině. U studentů bez potíží se zapamatováním je to 356 / 2939 = 0,121, u studentů s potížemi 39 / 62 = 0,629.
 
-**Šance** (*odds*) porovnává, kolikrát častěji jev nastal, než nenastal: počet studentů s depresivními symptomy dělíme počtem studentů *bez nich*. U studentů bez potíží se zapamatováním je šance 356 / 2583 = 0,138, tedy na jednoho studenta s depresivními symptomy připadá asi sedm studentů bez nich. U studentů s potížemi je šance 39 / 23 = 1,70: studentů s depresivními symptomy je mezi nimi 1,7krát více než studentů bez nich.
+**Šance** (*odds*) říká, kolikrát častěji jev nastal, než nenastal: počet studentů s depresivními symptomy dělíme počtem studentů *bez nich*. U studentů bez potíží se zapamatováním je šance 356 / 2583 = 0,138, tedy na jednoho studenta s depresivními symptomy připadá asi sedm studentů bez nich. U studentů s potížemi je šance 39 / 23 = 1,70: studentů s depresivními symptomy je mezi nimi 1,7krát více než studentů bez nich.
 
-Šanci lze spočítat i z pravděpodobnosti *p* jako *p* / (1 − *p*) a tento vzorec použijeme v kódu:
+Šanci lze spočítat i z pravděpodobnosti $p$:
+
+$$\text{šance} = \frac{p}{1 - p}.$$
+
+Tento vzorec použijeme v kódu:
 
 ```{r}
 #| label: l13-sance
@@ -478,7 +486,7 @@ sance <- analyza |>
 sance
 ```
 
-Pravděpodobnost a šance jsou dva zápisy téže informace, mají ale různé škály. Pravděpodobnost leží mezi 0 a 1. Šance začíná u nuly a nemá horní mez; hodnota 1 znamená, že jev nastává stejně často, jako nenastává.
+Pravděpodobnost a šance vyjadřují tutéž informaci na různých škálách. Pravděpodobnost leží mezi 0 a 1. Šance začíná u nuly a nemá horní mez; hodnota 1 znamená, že jev nastává stejně často, jako nenastává.
 
 ::: table-responsive
 | Pravděpodobnost | Šance | Slovy |
@@ -496,7 +504,7 @@ U malých pravděpodobností jsou si obě čísla blízká (0,10 a 0,11), u velk
 
 ### Poměr šancí {#sec-logit-or}
 
-Dvě skupiny porovnáme podílem jejich šancí. Tomuto číslu se říká **poměr šancí** (*odds ratio*, OR). Pro srovnání spočítáme i poměr pravděpodobností. Hranatými závorkami vybíráme první a druhý prvek sloupce (čtvrtá lekce, oddíl [-@sec-struktury-vyber]); v tabulce `sance` je první řádek skupina bez potíží a druhý skupina s potížemi:
+Dvě skupiny porovnáme podílem jejich šancí. Tomuto číslu se říká **poměr šancí** (*odds ratio*, *OR*). Pro srovnání spočítáme i poměr pravděpodobností. Hranatými závorkami vybíráme první a druhý prvek sloupce (čtvrtá lekce, oddíl [-@sec-struktury-vyber]); v tabulce `sance` je první řádek skupina bez potíží a druhý skupina s potížemi:
 
 ```{r}
 #| label: l13-pomer-sanci
@@ -507,14 +515,14 @@ sance |>
   )
 ```
 
-Poměr šancí je 12,3: šance na depresivní symptomy je u studentů s potížemi zapamatovat si učivo 12,3krát vyšší než u studentů bez nich. Poměr pravděpodobností je přitom 5,19. Obě čísla popisují tatáž data, a přesto se liší více než dvakrát.
+Poměr šancí je 12,3: šance depresivních symptomů je u studentů s potížemi zapamatovat si učivo 12,3krát vyšší než u studentů bez nich. Poměr pravděpodobností je přitom 5,19. Obě čísla popisují tatáž data, a přesto se liší více než dvakrát.
 
 To je nejčastější zdroj chyb při čtení logistické regrese. **Poměr šancí není poměr pravděpodobností.** Věta „studenti s potížemi mají depresivní symptomy dvanáctkrát častěji“ by byla nesprávná; depresivní symptomy mají přibližně pětkrát častěji (62,9 % oproti 12,1 %). Poměr šancí je poměru pravděpodobností blízký jen tehdy, když je jev v obou skupinách vzácný, protože pak se šance od pravděpodobnosti téměř neliší (tabulka [-@tbl-logit-sance]). Jakmile je jev v některé skupině častý, poměr šancí je od jedničky vzdálen více než poměr pravděpodobností ([Davies et al., 1998](https://doi.org/10.1136/bmj.316.7136.989)).
 
 Jak poměr šancí číst:
 
--   **OR = 1** znamená stejnou šanci v obou skupinách, tedy žádnou souvislost.
--   **OR \> 1** znamená vyšší šanci ve srovnávané skupině, **OR \< 1** nižší.
+-   ***OR* = 1** znamená stejnou šanci v obou skupinách, tedy žádnou souvislost.
+-   ***OR* \> 1** znamená vyšší šanci ve srovnávané skupině, ***OR* \< 1** nižší.
 -   Hodnoty 2 a 0,5 vyjadřují stejně silnou souvislost opačného směru, podobně 10 a 0,1. Záleží jen na tom, kterou skupinu dáme do čitatele.
 
 Proč tedy s poměrem šancí pracujeme, když je méně názorný? Protože právě jej logistická regrese odhaduje, jak uvidíme v příštím oddílu. Názornost výsledkům vrátíme tím, že je budeme převádět zpět na pravděpodobnosti.
@@ -547,7 +555,7 @@ sance_uzkost |>
 
 Depresivní symptomy má 10,6 % studentů bez úzkostných symptomů (294 z 2774) a 44,5 % studentů s nimi (101 z 227). Šance jsou 0,119 a 0,802. Poměr pravděpodobností je 4,20 a poměr šancí 6,76.
 
-Správně je věta (b). Věta (a) vydává poměr šancí za poměr pravděpodobností. Správná věta s číslem 6,76 by zněla: *šance* na depresivní symptomy je u studentů s úzkostnými symptomy téměř sedmkrát vyšší. Protože je jev ve skupině s úzkostnými symptomy častý (44,5 %), obě čísla se zřetelně liší.
+Správně je věta (b). Věta (a) vydává poměr šancí za poměr pravděpodobností. Správná věta s číslem 6,76 by zněla: *šance* depresivních symptomů je u studentů s úzkostnými symptomy téměř sedmkrát vyšší. Protože je jev ve skupině s úzkostnými symptomy častý (44,5 %), obě čísla se zřetelně liší.
 :::
 
 ## Od tabulky k modelu {#sec-logit-model}
@@ -575,7 +583,7 @@ student_vse <- tibble(tep_z = 1,
 augment(model_linearni, newdata = student_vse)
 ```
 
-Predikovaná hodnota je 1,16. Jako pravděpodobnost nedává smysl, protože pravděpodobnost nemůže být vyšší než 1. Lineární model má u dichotomické závislé proměnné tři potíže:
+Predikovaná hodnota je 1,16. Jako pravděpodobnost nedává smysl, protože pravděpodobnost nemůže být vyšší než 1. Lineární model má u dichotomické závislé proměnné tři nedostatky:
 
 -   **Predikce mohou ležet mimo rozmezí 0 až 1**, protože přímka pokračuje neomezeně oběma směry.
 -   **Rezidua nemohou být normálně rozdělená ani mít shodný rozptyl.** Závislá proměnná je jen 0 nebo 1, takže při dané predikci může reziduum nabýt jen dvou hodnot a jeho rozptyl závisí na tom, jak daleko je predikce od 0 a 1.
@@ -583,17 +591,21 @@ Predikovaná hodnota je 1,16. Jako pravděpodobnost nedává smysl, protože pra
 
 ### Logit a logistická funkce {#sec-logit-logit}
 
-Logistická regrese tyto potíže řeší tím, že lineární rovnicí nemodeluje pravděpodobnost, ale **logit**: přirozený logaritmus šance,
+Logistická regrese tyto nedostatky odstraňuje tím, že lineární rovnicí nemodeluje pravděpodobnost, ale **logit**: přirozený logaritmus šance,
 
-logit(*p*) = ln(*p* / (1 − *p*)).
+$$\operatorname{logit}(p) = \ln\frac{p}{1 - p}.$$
 
 Logit může nabývat libovolné hodnoty: je záporný pro pravděpodobnosti pod 0,5, nulový pro 0,5 a kladný pro vyšší. Model má tvar
 
-logit(*p*) = *b*~0~ + *b*~1~*X*~1~ + *b*~2~*X*~2~ + …,
+$$\operatorname{logit}(p) = b_0 + b_1 X_1 + b_2 X_2 + \dots,$$
 
-kde *p* je pravděpodobnost, že jev nastane. Pravá strana rovnice je stejná jako v lineární regresi; liší se jen to, co je nalevo.
+kde $p$ je pravděpodobnost, že jev nastane. Pravá strana rovnice je stejná jako v lineární regresi; liší se jen to, co je nalevo.
 
-Z logitu se zpět k pravděpodobnosti dostaneme **logistickou funkcí** *p* = 1 / (1 + e^−logit^). V R ji počítá `plogis()`, opačný převod z pravděpodobnosti na logit `qlogis()`:
+Z logitu se zpět k pravděpodobnosti dostaneme **logistickou funkcí**
+
+$$p = \frac{1}{1 + e^{-\operatorname{logit}(p)}}.$$
+
+V R ji počítá `plogis()`, opačný převod z pravděpodobnosti na logit `qlogis()`:
 
 ```{r}
 #| label: l13-plogis
@@ -617,7 +629,7 @@ ggplot() +
   labs(x = "Logit", y = "Pravděpodobnost")
 ```
 
-@fig-logit-krivka má tvar písmene S a z něj plyne vlastnost, ke které se budeme vracet. Zvýší-li se logit o jedničku, změní se pravděpodobnost pokaždé jinak podle toho, odkud vycházíme:
+Křivka v grafu [-@fig-logit-krivka] má tvar písmene S a z něj plyne vlastnost, ke které se budeme vracet. Zvýší-li se logit o jedničku, změní se pravděpodobnost pokaždé jinak podle toho, odkud vycházíme:
 
 ```{r}
 #| label: l13-posun-logitu
@@ -651,8 +663,8 @@ exp(coef(model_zapamatovani))
 
 Dostali jsme čísla, která už známe z tabulky: 0,138 je **šance** depresivních symptomů u studentů bez potíží se zapamatováním a 12,3 je **poměr šancí**. Platí to obecně a je to nejdůležitější pravidlo pro čtení logistické regrese:
 
--   odlogaritmovaná konstanta, exp(*b*~0~), je šance pro případ, kdy jsou všechny prediktory nulové nebo v referenční kategorii;
--   odlogaritmovaný koeficient prediktoru, exp(*b*), je poměr šancí.
+-   odlogaritmovaná konstanta, $\exp(b_0)$, je šance pro případ, kdy jsou všechny prediktory nulové nebo v referenční kategorii;
+-   odlogaritmovaný koeficient prediktoru, $\exp(b)$, je poměr šancí.
 
 Koeficienty se na škále logitu sčítají, a šance se proto násobí: šance studentů s potížemi je 0,138 × 12,3 = 1,70. Z koeficientů dostaneme i obě pravděpodobnosti, když logit dosadíme do `plogis()`:
 
@@ -722,7 +734,7 @@ Výstup se podobá výstupu `lm()` (devátá lekce, oddíl [-@sec-regrese-summar
 -   Chybí *R*^2^ i *F*-test celého modelu.
 -   **`Number of Fisher Scoring iterations: 4`** uvádí, v kolika krocích R našlo odhad s maximální věrohodností. Malé číslo je v pořádku; desítky kroků bývají známkou potíží (oddíl [-@sec-logit-vlivne]).
 
-Řádek o *dispersion parameter* je u dichotomické závislé proměnné jen technická poznámka a nevyžaduje pozornost.
+Řádek o *dispersion parameter* je u dichotomické závislé proměnné jen technická poznámka a nemusíte se jím zabývat.
 
 ### Deviance a test poměrem věrohodností {#sec-logit-lr-test}
 
@@ -763,7 +775,7 @@ tidy(model_1, exponentiate = TRUE, conf.int = TRUE)
 
 Ve sloupci `estimate` jsou teď odlogaritmované koeficienty a meze intervalů jsou odlogaritmované také. Pozor na dvě věci: sloupec `std.error` zůstal na škále logitu a v řádku konstanty není poměr šancí, ale šance (0,149) studenta s průměrným tepem a tlakem.
 
-Poměr šancí pro tep je 0,855 (95% CI \[0,765; 0,956\]): u studentů s tepem o směrodatnou odchylku (11 tepů za minutu) vyšším je šance depresivních symptomů přibližně o 14 % nižší. Poměr šancí pro tlak je 1,18 (95% CI \[1,06; 1,32\]): s tlakem o směrodatnou odchylku (9 mmHg) vyšším je šance o 18 % vyšší. Žádný z intervalů neobsahuje jedničku, což odpovídá *p*-hodnotám pod 0,05; u poměru šancí je hodnotou „žádná souvislost“ jednička, ne nula.
+Poměr šancí pro tep je 0,855 (95% CI \[0,765; 0,956\]): u studentů s tepem o směrodatnou odchylku (11 tepů za minutu) vyšším je šance depresivních symptomů přibližně o 14 % nižší. Poměr šancí pro tlak je 1,18 (95% CI \[1,06; 1,32\]): s tlakem o směrodatnou odchylku (9 mmHg) vyšším je šance o 18 % vyšší. Žádný z intervalů neobsahuje jedničku, což odpovídá *p*-hodnotám pod 0,05; u poměru šancí znamená žádnou souvislost jednička, ne nula.
 
 Intervaly nejsou kolem odhadu souměrné. Je to tím, že vznikají na škále logitu a teprve potom se odlogaritmují. Funkce `tidy()` je navíc nepočítá jako odhad ± 1,96 směrodatné chyby, ale přesnějším postupem přímo z věrohodnosti modelu (profilová věrohodnost); u velkých vzorků se oba způsoby téměř neliší.
 
@@ -834,9 +846,11 @@ performance::r2_nagelkerke(model_1)
 performance::r2_nagelkerke(model_2)
 ```
 
-Model 1 má Nagelkerkeho *R*^2^ 0,008 a model 2 0,145. Dvě upozornění k interpretaci. Pseudo-*R*^2^ není podíl vysvětleného rozptylu a různé varianty dávají pro tentýž model různá čísla; vždy proto uveďte, kterou jste použili. A hodnoty bývají nižší, než na jaké jste zvyklí z lineární regrese. Nejužitečnější je pseudo-*R*^2^ pro srovnání modelů odhadnutých na stejných datech: zde potvrzuje, že téměř veškerou vypovídací hodnotu modelu nese druhý blok. Názornější ukazatele toho, jak dobře model předpovídá, probereme v oddílu [-@sec-logit-klasifikace].
+Model 1 má Nagelkerkeho *R*^2^ 0,008 a model 2 0,145. K interpretaci dvě upozornění. Za prvé, pseudo-*R*^2^ není podíl vysvětleného rozptylu a různé varianty dávají pro tentýž model různá čísla; vždy proto uveďte, kterou jste použili. Za druhé, hodnoty bývají nižší, než na jaké jste zvyklí z lineární regrese. Nejužitečnější je pseudo-*R*^2^ pro srovnání modelů odhadnutých na stejných datech: zde potvrzuje, že téměř veškerou vypovídací hodnotu modelu nese druhý blok. Názornější ukazatele toho, jak dobře model předpovídá, probereme v oddílu [-@sec-logit-klasifikace].
 
 ### Koeficienty a poměry šancí {#sec-logit-koeficienty}
+
+Poměry šancí modelu 2 vypíšeme stejně jako u modelu 1:
 
 ```{r}
 #| label: l13-model2-or
@@ -845,11 +859,11 @@ tidy(model_2, exponentiate = TRUE, conf.int = TRUE)
 
 Každý poměr šancí teď platí **při stejných hodnotách ostatních prediktorů**; říká se mu **adjustovaný poměr šancí**. Poměru šancí z tabulky nebo z modelu s jediným prediktorem se pro odlišení říká **neadjustovaný**.
 
--   **Potíže se zapamatováním učiva:** OR = 8,91 (95% CI \[5,08; 15,9\]). Mezi studenty se stejným tepem, tlakem a stejnými ostatními potížemi je šance depresivních symptomů u těch, kteří mají potíže se zapamatováním, téměř devětkrát vyšší.
--   **Finanční potíže:** OR = 6,51 (95% CI \[2,27; 19,5\]). Odhad je vysoký, ale velmi nepřesný: horní mez je téměř devětkrát větší než dolní, protože finanční potíže má jen 20 studentů.
--   **Úzkostné symptomy:** OR = 6,21 (95% CI \[4,56; 8,42\]). Interval je mnohem užší, protože úzkostné symptomy má 227 studentů.
--   **Nepravidelný rytmus jídel:** OR = 1,26 (95% CI \[1,00; 1,60\]), *p* = 0,048. Dolní mez intervalu leží těsně u jedničky; data jsou slučitelná se zanedbatelnou souvislostí i se šancí vyšší o 60 %.
--   **Tep a tlak:** OR = 0,82 a 1,21 na jednu směrodatnou odchylku. Oproti modelu 1 se téměř nezměnily.
+-   **Potíže se zapamatováním učiva:** *OR* = 8,91 (95% CI \[5,08; 15,9\]). Mezi studenty se stejným tepem, tlakem a stejnými ostatními potížemi je šance depresivních symptomů u těch, kteří mají potíže se zapamatováním, téměř devětkrát vyšší.
+-   **Finanční potíže:** *OR* = 6,51 (95% CI \[2,27; 19,5\]). Odhad je vysoký, ale velmi nepřesný: horní mez je téměř devětkrát větší než dolní, protože finanční potíže má jen 20 studentů.
+-   **Úzkostné symptomy:** *OR* = 6,21 (95% CI \[4,56; 8,42\]). Interval je mnohem užší, protože úzkostné symptomy má 227 studentů.
+-   **Nepravidelný rytmus jídel:** *OR* = 1,26 (95% CI \[1,00; 1,60\]), *p* = 0,048. Dolní mez intervalu leží těsně u jedničky; data jsou slučitelná se zanedbatelnou souvislostí i se šancí vyšší o 60 %.
+-   **Tep a tlak:** *OR* = 0,82 a 1,21 na jednu směrodatnou odchylku. Oproti modelu 1 se téměř nezměnily.
 
 Konstanta má opět srozumitelný význam: odlogaritmovaná hodnota 0,098 je šance depresivních symptomů u studenta s průměrným tepem i tlakem, který nemá žádnou ze čtyř potíží. Na pravděpodobnost ji převedeme funkcí `plogis()`:
 
@@ -933,7 +947,7 @@ Neadjustovaný poměr šancí je 12,6 (95% CI \[5,14; 33,8\]), adjustovaný z mo
 
 Druhá tabulka ukazuje proč. Z 20 studentů s finančními potížemi má polovina úzkostné symptomy (oproti 7,3 % ostatních), 15 % potíže se zapamatováním (oproti 2,0 %) a polovina jí nepravidelně (oproti 33,3 %). Studenti s finančními potížemi tedy mají mnohem častěji i další potíže, které s depresivními symptomy souvisejí, a neadjustovaný poměr šancí tyto souvislosti zahrnuje.
 
-Oba intervaly jsou velmi široké a z velké části se překrývají. S dvaceti studenty lze říci, že finanční potíže s depresivními symptomy souvisejí, ale ne jak silně.
+Oba intervaly jsou velmi široké a z velké části se překrývají. Z údajů dvaceti studentů lze usoudit, že finanční potíže s depresivními symptomy souvisejí, ale ne jak silně.
 :::
 
 ## Predikované pravděpodobnosti {#sec-logit-predikce}
@@ -994,7 +1008,7 @@ Student bez potíží má predikovanou pravděpodobnost depresivních symptomů 
 
 Proč počítáme interval oklikou přes logit? Kdybychom jej spočítali přímo na škále pravděpodobnosti, vyšel by pro třetího studenta od 95,2 % do 100,4 %, tedy s horní mezí nad sto procent. Na škále logitu žádné meze nejsou a po převodu funkcí `plogis()` zůstane interval vždy mezi 0 a 1; proto také není kolem odhadu souměrný.
 
-K interpretaci dvě poznámky. Predikovaná pravděpodobnost není výrok o jednom konkrétním člověku, který depresivní symptomy buď má, nebo nemá. Je to odhad podílu studentů s depresivními symptomy mezi všemi studenty s danými charakteristikami a interval vyjadřuje nejistotu tohoto odhadu. A predikce pro třetího studenta je odvážná: model ji získal sečtením čtyř koeficientů, tedy za předpokladu, že se šance při souběhu potíží prostě násobí. Kolik studentů se všemi čtyřmi potížemi v datech skutečně je a zda tento předpoklad drží, ověříme v dalším oddílu a ve cvičení 6.
+K interpretaci dvě poznámky. Za prvé, predikovaná pravděpodobnost není výrok o jednom konkrétním člověku, který depresivní symptomy buď má, nebo nemá. Je to odhad podílu studentů s depresivními symptomy mezi všemi studenty s danými charakteristikami a interval vyjadřuje nejistotu tohoto odhadu. Za druhé, predikce pro třetího studenta je odvážná: model ji získal sečtením čtyř koeficientů, tedy za předpokladu, že se šance při souběhu potíží prostě násobí. Kolik studentů se všemi čtyřmi potížemi v datech skutečně je a zda tento předpoklad platí, ověříme v dalším oddílu a ve cvičení 6.
 
 ### Graf predikovaných pravděpodobností {#sec-logit-graf-predikci}
 
@@ -1080,7 +1094,7 @@ model_3 <- glm(deprese ~ tep_z + tlak_z + financni_potize +
 anova(model_2, model_3, test = "Chisq")
 ```
 
-Přidání interakce snížilo devianci o 5,04, χ^2^(1) = 5,04, *p* = 0,025. Model s interakcí tedy datům odpovídá lépe, i když doklad není silný. Nagelkerkeho *R*^2^ vzrostlo z 0,145 jen na 0,148 (`performance::r2_nagelkerke(model_3)`), což odpovídá tomu, že se interakce týká malé skupiny studentů.
+Přidání interakce snížilo devianci o 5,04, χ^2^(1) = 5,04, *p* = 0,025. Model s interakcí tedy datům odpovídá lépe, i když nejde o silný důkaz. Nagelkerkeho *R*^2^ vzrostlo z 0,145 jen na 0,148 (`performance::r2_nagelkerke(model_3)`), což odpovídá tomu, že se interakce týká malé skupiny studentů.
 
 ```{r}
 #| label: l13-model3-or
@@ -1091,7 +1105,7 @@ Z jedenácté a dvanácté lekce víme, že v modelu s interakcí popisují koef
 
 -   `potize_zapamatovaniano` = 12,5 (95% CI \[6,66; 24,1\]) je poměr šancí pro potíže se zapamatováním **u studentů bez úzkostných symptomů**.
 -   `uzkostano` = 6,73 (95% CI \[4,92; 9,19\]) je poměr šancí pro úzkostné symptomy **u studentů bez potíží se zapamatováním**.
--   `uzkostano:potize_zapamatovaniano` = 0,235 (95% CI \[0,072; 0,824\]) je **poměr dvou poměrů šancí**. U studentů s úzkostnými symptomy je poměr šancí pro potíže se zapamatováním 0,235krát tak velký jako u studentů bez nich, tedy 12,5 × 0,235 ≈ 2,9.
+-   `uzkostano:potize_zapamatovaniano` = 0,235 (95% CI \[0,072; 0,824\]) je **poměr dvou poměrů šancí**. Poměr šancí pro potíže se zapamatováním je u studentů s úzkostnými symptomy 0,235násobkem (tedy necelou čtvrtinou) poměru šancí u studentů bez nich: 12,5 × 0,235 ≈ 2,9.
 
 Hodnota pod jedničkou znamená, že souvislost je u studentů s úzkostnými symptomy slabší. Interval je velmi široký: sahá od poměru čtrnáctkrát menšího po poměr jen o pětinu menší. Ostatní koeficienty se oproti modelu 2 téměř nezměnily.
 
@@ -1136,6 +1150,8 @@ emm_3 |>
 U studentů bez úzkostných symptomů je pravděpodobnost depresivních symptomů s potížemi se zapamatováním vyšší o 46 procentních bodů (95% CI \[30; 62\]), u studentů s úzkostnými symptomy o 26 procentních bodů (95% CI \[3; 49\]).
 
 ### Interakce v grafu a její omezení {#sec-logit-interakce-graf}
+
+Čtyři predikované pravděpodobnosti z předchozího oddílu zakreslíme i s intervaly spolehlivosti:
 
 ```{r}
 #| label: fig-logit-interakce
@@ -1298,7 +1314,7 @@ U vzácného jevu je proto podíl správně zařazených zavádějící ukazatel
 
 ### ROC křivka a AUC {#sec-logit-roc}
 
-Hranice 0,5 není dána ničím jiným než zvykem. Snížíme-li ji, označíme více studentů: senzitivita vzroste a specificita klesne. **ROC křivka** (*receiver operating characteristic*) ukazuje tento kompromis pro všechny možné hranice najednou. Spočítá ji funkce `roc_curve()` z balíčku yardstick. Zadáme jí tabulku, argumentem `truth` skutečný stav a za ním sloupec s predikovanými pravděpodobnostmi:
+Hranice 0,5 není dána ničím jiným než zvykem. Snížíme-li ji, označíme více studentů: senzitivita vzroste a specificita klesne. **ROC křivka** (*receiver operating characteristic*) ukazuje tento vztah mezi senzitivitou a specificitou pro všechny možné hranice najednou. Spočítá ji funkce `roc_curve()` z balíčku yardstick. Zadáme jí tabulku, argumentem `truth` skutečný stav a za ním sloupec s predikovanými pravděpodobnostmi:
 
 ```{r}
 #| label: l13-roc
@@ -1326,7 +1342,7 @@ ggplot(roc, aes(x = 1 - specificity, y = sensitivity)) +
        y = "Senzitivita")
 ```
 
-Dokonalý model by měl křivku vedoucí levým horním rohem: všechny studenty s depresivními symptomy by označil dřív než kohokoli jiného. Model bez vypovídací hodnoty by sledoval úhlopříčku. Křivka v grafu [-@fig-logit-roc] zpočátku strmě stoupá, protože studenty s nejvyššími predikcemi model rozpozná dobře, potom se ale ohýbá a pokračuje jen kousek nad úhlopříčkou.
+Dokonalý model by měl křivku vedoucí levým horním rohem: všechny studenty s depresivními symptomy by označil dřív než kohokoli jiného. Model bez vypovídací hodnoty by měl křivku na úhlopříčce. Křivka v grafu [-@fig-logit-roc] zpočátku strmě stoupá, protože studenty s nejvyššími predikcemi model rozpozná dobře, potom se ale ohýbá a pokračuje jen kousek nad úhlopříčkou.
 
 Křivku shrnuje jedno číslo, plocha pod ní, označovaná **AUC** (*area under the curve*):
 
@@ -1385,6 +1401,8 @@ kalibrace <- predikce |>
 kalibrace
 ```
 
+Tabulku převedeme do grafu. Úhlopříčka v něm vyznačuje místa, kde se predikce s pozorovaným podílem přesně shoduje:
+
 ```{r}
 #| label: fig-logit-kalibrace
 #| fig-cap: "Kalibrace modelu 3: pozorovaný podíl studentů s depresivními symptomy s přibližným 95% intervalem spolehlivosti proti průměrné predikované pravděpodobnosti v deseti přibližně stejně velkých skupinách. Body na čárkované úhlopříčce znamenají dokonalou kalibraci."
@@ -1404,11 +1422,11 @@ Kalibrace je dobrá. Ve všech deseti skupinách je pozorovaný podíl blízko p
 
 @fig-logit-kalibrace zároveň ukazuje, proč model přes dobrou kalibraci rozlišuje slabě. Devět skupin z deseti má predikce mezi 6 % a 14 % a model mezi nimi dělá jen malé rozdíly. Zřetelně odděluje jedinou skupinu, desetinu studentů s nejvyššími predikcemi, mezi kterými má depresivní symptomy 44 %. Je v ní 133 z 395 studentů s depresivními symptomy; zbylé dvě třetiny jsou mezi studenty, kterým model předpovídá nejvýše 16 %.
 
-Kalibraci jsme ověřili na stejných datech, na kterých byl model odhadnut, a výsledek je proto optimistický. Skutečnou zkouškou by byla predikce pro nové studenty ([Van Calster et al., 2019](https://doi.org/10.1186/s12916-019-1466-7)).
+Kalibraci jsme ověřili na stejných datech, na kterých byl model odhadnut, a výsledek proto může být příznivější, než jaký by vyšel na nových datech. Skutečnou zkouškou by byla predikce pro nové studenty ([Van Calster et al., 2019](https://doi.org/10.1186/s12916-019-1466-7)).
 
 ### K čemu model je a k čemu ne {#sec-logit-uziti}
 
-Výsledky posledních oddílů si jen zdánlivě odporují s velkými poměry šancí z modelu 2 a 3. Silná souvislost a dobrá predikce jsou dvě různé věci. Rizikové faktory s vysokým poměrem šancí jsou v tomto vzorku vzácné: úzkostné symptomy, potíže se zapamatováním nebo finanční potíže má jen 278 studentů z 3001. Většina studentů s depresivními symptomy žádný z nich nemá, a model je proto nemá podle čeho rozpoznat.
+Výsledky posledních oddílů jsou s velkými poměry šancí z modelů 2 a 3 v rozporu jen zdánlivě. Silná souvislost a dobrá predikce jsou dvě různé věci. Rizikové faktory s vysokým poměrem šancí jsou v tomto vzorku vzácné: úzkostné symptomy, potíže se zapamatováním nebo finanční potíže má jen 278 studentů z 3001. Většina studentů s depresivními symptomy žádný z nich nemá, a model je proto nemá podle čeho rozpoznat.
 
 Model tedy dobře slouží k popisu souvislostí: říká, které charakteristiky se s depresivními symptomy pojí a jak silně. Jako nástroj k vyhledávání ohrožených studentů by neobstál. Kdyby cílem byla predikce, hledali bychom jiné prediktory a model bychom ověřovali na nových datech.
 
@@ -1436,7 +1454,7 @@ predikce |>
 
 Hranice je 0,132. Označili bychom 508 studentů a 161 z nich depresivní symptomy skutečně má. Senzitivita je 40,8 % (oproti 12,7 % při hranici 0,5), specificita 86,7 % (oproti 98,8 %) a pozitivní prediktivní hodnota 31,7 %.
 
-Podíl správně zařazených klesl z 87,5 % na 80,6 %, tedy pod úroveň, které dosáhneme tvrzením, že depresivní symptomy nemá nikdo (86,8 %). Přesto může být tato hranice užitečnější: zachytí třikrát více studentů s depresivními symptomy. Která hranice je lepší, závisí na účelu. Vadí-li víc přehlédnuté případy, je výhodnější nižší hranice; vadí-li víc falešné poplachy, vyšší. Podíl správně zařazených mezi nimi nerozhodne, protože oběma druhům chyb přikládá stejnou váhu a u vzácného jevu jej ovládá početnější skupina. Samotný model je při obou hranicích stejný; mění se jen způsob, jakým jeho predikce převádíme na rozhodnutí.
+Podíl správně zařazených klesl z 87,5 % na 80,6 %, tedy pod úroveň, které dosáhneme tvrzením, že depresivní symptomy nemá nikdo (86,8 %). Přesto může být tato hranice užitečnější: zachytí třikrát více studentů s depresivními symptomy. Která hranice je lepší, závisí na účelu. Vadí-li víc přehlédnuté případy, je výhodnější nižší hranice; vadí-li víc falešné poplachy, vyšší. Podíl správně zařazených mezi nimi nerozhodne, protože oběma druhům chyb přikládá stejnou váhu a u vzácného jevu o něm rozhoduje hlavně početnější skupina. Samotný model je při obou hranicích stejný; mění se jen způsob, jakým jeho predikce převádíme na rozhodnutí.
 :::
 
 ## Předpoklady a diagnostika {#sec-logit-diagnostika}
@@ -1557,7 +1575,11 @@ Graf má jiné využití. Ukazuje, jak jsou predikce rozloženy, které skupiny 
 
 První takové srovnání používá rozdělení do intervalů (*binning*). Studenty rozdělíme podle tepu, v každém intervalu spočítáme pozorovaný podíl studentů s depresivními symptomy a převedeme jej na logit funkcí `qlogis()`. Vedle něj postavíme logit průměrné predikce modelu.
 
-Intervaly tentokrát určíme sami funkcí `cut()`, které předáme hranice argumentem `breaks`: uprostřed po pěti tepech, na okrajích širší, aby v každém bylo dost studentů. Směrodatnou chybu logitu pozorovaného podílu odhadneme vzorcem √(1/*a* + 1/*b*), kde *a* je počet studentů s depresivními symptomy v intervalu a *b* počet studentů bez nich:
+Intervaly tentokrát určíme sami funkcí `cut()`, které předáme hranice argumentem `breaks`: uprostřed po pěti tepech, na okrajích širší, aby v každém bylo dost studentů. Směrodatnou chybu logitu pozorovaného podílu odhadneme vzorcem
+
+$$SE = \sqrt{\frac{1}{a} + \frac{1}{b}},$$
+
+kde $a$ je počet studentů s depresivními symptomy v intervalu a $b$ počet studentů bez nich:
 
 ```{r}
 #| label: l13-intervaly-tep
@@ -1627,7 +1649,7 @@ ggplot(analyza, aes(x = tep, y = deprese_01)) +
   theme(legend.position = "bottom")
 ```
 
-Graf má na svislé ose pravděpodobnost, takže ani logistická regrese v něm není přímka. Podstatné je srovnání obou křivek. V grafu [-@fig-logit-linearita-spline] se téměř překrývají: spline křivka je jen o něco plošší a celá leží uvnitř pásu logistické regrese. Kdyby byl vztah zakřivený, spline by se od logistické křivky zřetelně odklonila. Obě křivky tu popisují vztah depresivních symptomů k samotnému tepu, bez ostatních prediktorů; pro vizuální kontrolu tvaru to stačí.
+Graf má na svislé ose pravděpodobnost, takže ani logistická regrese v něm není přímka. Podstatné je srovnání obou křivek. V grafu [-@fig-logit-linearita-spline] se téměř překrývají: spline křivka je jen o něco plošší a celá leží uvnitř pásu logistické regrese. Kdyby byl vztah zakřivený, spline křivka by se od logistické křivky zřetelně odklonila. Obě křivky tu popisují vztah depresivních symptomů k samotnému tepu, bez ostatních prediktorů; pro vizuální kontrolu tvaru to stačí.
 
 Oba pohledy vedou ke stejnému závěru: nic nenasvědčuje tomu, že by vztah tepu k logitu depresivních symptomů nebyl lineární. Co dělat, kdyby tomu tak nebylo? Běžnými řešeními jsou transformace prediktoru (například logaritmus), přidání jeho druhé mocniny nebo rozdělení do věcně zdůvodněných kategorií.
 
@@ -1675,7 +1697,7 @@ ggplot(analyza, aes(x = tlak_diastolicky, y = deprese_01)) +
 
 Obě křivky se téměř překrývají, takže ani u tlaku nic nenasvědčuje nelineárnímu vztahu k logitu.
 
-Jemnější intervaly použít nelze, protože tlak byl zaznamenán v celých centimetrech rtuťového sloupce (oddíl [-@sec-logit-jednotky]). Téměř všichni studenti mají hodnotu 50, 60, 70, 80 nebo 90 mmHg, takže intervaly po pěti milimetrech by byly střídavě plné a téměř prázdné. Pět skupin z tohoto cvičení odpovídá pěti skutečně zaznamenaným hodnotám, ke kterým jsou přidány ojedinělé krajní a mezilehlé hodnoty. Ze stejného důvodu má spline křivka u tlaku málo opěrných bodů a nemůže zachytit jemné zakřivení; to, že se s logistickou křivkou shoduje, je proto slabší doklad než u tepu.
+Jemnější intervaly použít nelze, protože tlak byl zaznamenán v celých centimetrech rtuťového sloupce (oddíl [-@sec-logit-jednotky]). Téměř všichni studenti mají hodnotu 50, 60, 70, 80 nebo 90 mmHg, takže intervaly po pěti milimetrech by byly střídavě plné a téměř prázdné. Pět skupin z tohoto cvičení odpovídá pěti skutečně zaznamenaným hodnotám, ke kterým jsou přidány ojedinělé krajní a mezilehlé hodnoty. Ze stejného důvodu má spline křivka u tlaku málo opěrných bodů a nemůže zachytit jemné zakřivení; to, že se s logistickou křivkou shoduje, je proto slabším důkazem linearity než u tepu.
 :::
 
 ### Multikolinearita {#sec-logit-vif}
@@ -1701,7 +1723,7 @@ diagnostika |>
          .std.resid, .hat, .cooksd)
 ```
 
-Nejvyšší Cookova vzdálenost je 0,026, hluboko pod orientační hranicí 0,5, a žádné standardizované reziduum nepřesahuje v absolutní hodnotě 2,5. Žádný jednotlivý student tedy model neovládá. Tabulka je ale poučná jinak: všech šest studentů patří do některé z málo obsazených skupin. Čtyři mají finanční potíže a dva mají zároveň úzkostné symptomy i potíže se zapamatováním, přitom bez depresivních symptomů. O neobvyklé hodnoty tepu a tlaku z oddílu [-@sec-logit-jednotky] nejde.
+Nejvyšší Cookova vzdálenost je 0,026, hluboko pod orientační hranicí 0,5, a žádné standardizované reziduum nepřesahuje v absolutní hodnotě 2,5. Žádný jednotlivý student tedy odhady výrazně neovlivňuje. Tabulka je ale poučná jinak: všech šest studentů patří do některé z málo obsazených skupin. Čtyři mají finanční potíže a dva mají zároveň úzkostné symptomy i potíže se zapamatováním, a přitom depresivní symptomy nemají. O neobvyklé hodnoty tepu a tlaku z oddílu [-@sec-logit-jednotky] nejde.
 
 Jak moc na těchto šesti studentech výsledky závisejí, zjistíme tak, že model odhadneme bez nich a obě verze porovnáme:
 
@@ -1728,7 +1750,7 @@ bind_rows(
 
 Poměry šancí pro tep, tlak, rytmus jídel, finanční potíže, úzkostné symptomy i potíže se zapamatováním se téměř nezměnily. Jinak je tomu u interakce: její poměr šancí vzrostl z 0,235 na 0,356 a interval teď zahrnuje jedničku (95% CI \[0,10; 1,50\], *p* = 0,13).
 
-Nejde o návrh tyto studenty vyřadit. Jejich údaje jsou věrohodné a vyřazovat pozorování jen proto, že nepodporují očekávaný výsledek, by bylo chybou. Zkouška ukazuje něco jiného: odhad interakce stojí na šesti studentech, kteří mají úzkostné symptomy i potíže se zapamatováním, a přesto depresivní symptomy neuvedli. Stačilo by, aby dva z nich odpověděli jinak, a doklad interakce by zmizel. Hlavní souvislosti jsou naproti tomu stabilní.
+Neznamená to, že bychom měli tyto studenty vyřadit. Jejich údaje jsou věrohodné a vyřazovat pozorování jen proto, že nepodporují očekávaný výsledek, by bylo chybou. Zkouška ukazuje něco jiného: odhad interakce stojí na šesti studentech, kteří mají úzkostné symptomy i potíže se zapamatováním, a přesto depresivní symptomy neuvedli. Stačilo by, aby dva z nich odpověděli jinak, a interakce by statisticky významná nebyla. Hlavní souvislosti jsou naproti tomu stabilní.
 
 **Když je skupina příliš malá: separace.** Málo obsazené skupiny mohou způsobit i to, že model nelze odhadnout vůbec. Podívejme se, jak se depresivní symptomy vyskytují při kombinacích finančních potíží a potíží se zapamatováním:
 
@@ -1749,17 +1771,17 @@ model_separace <- glm(deprese ~ financni_potize * potize_zapamatovani,
 tidy(model_separace)
 ```
 
-Koeficient interakce je 10,8 se směrodatnou chybou přes 300 a *p*-hodnotou 0,97. Po odlogaritmování by šlo o poměr šancí v desítkách tisíc. Tento výsledek není odhadem čehokoli. Mají-li všichni studenti ve skupině depresivní symptomy, je jejich pozorovaná šance nekonečná a žádná konečná hodnota koeficientu datům neodpovídá nejlépe; R výpočet po určitém počtu kroků ukončí u velkého čísla. Jevu se říká **separace** ([Albert & Anderson, 1984](https://doi.org/10.1093/biomet/71.1.1)).
+Koeficient interakce je 10,8 se směrodatnou chybou přes 300 a *p*-hodnotou 0,97. Po odlogaritmování by šlo o poměr šancí v desítkách tisíc. Takové číslo nelze brát jako odhad. Mají-li všichni studenti ve skupině depresivní symptomy, je jejich pozorovaná šance nekonečná a žádná konečná hodnota koeficientu datům neodpovídá nejlépe; R výpočet po určitém počtu kroků ukončí u velkého čísla. Jevu se říká **separace** ([Albert & Anderson, 1984](https://doi.org/10.1093/biomet/71.1.1)).
 
 Separaci poznáte podle obrovského koeficientu s ještě větší směrodatnou chybou, někdy také podle varování, že predikované pravděpodobnosti vyšly 0 nebo 1. Řešením je neodhadovat to, k čemu data nestačí: člen z modelu vypustit nebo sloučit kategorie. Proto jsme před modelováním procházeli četnosti a proto se v modelu 3 omezujeme na jedinou interakci, pro kterou má každá kombinace alespoň několik studentů s depresivními symptomy i bez nich.
 
 ### Nezávislost pozorování {#sec-logit-nezavislost}
 
-Nezávislost nelze ověřit grafem; plyne z toho, jak data vznikla. Každý student je v souboru jednou, takže opakovaná měření téže osoby nehrozí. Dva zdroje závislosti ale vyloučit nelze. Studenti téhož oboru sdílejí prostředí a nároky studia. A prohlídky provádělo šest lékařů, z nichž každý mohl příznaky posuzovat o něco přísněji nebo mírněji; kdo kterého studenta vyšetřoval, data neuvádějí. Taková závislost zpravidla vede k tomu, že intervaly spolehlivosti vycházejí užší, než by měly. Modely, které se shluky pozorování počítají (smíšené modely), přesahují rámec této lekce; výsledky proto uvádíme s tímto omezením.
+Nezávislost nelze ověřit grafem; plyne z toho, jak data vznikla. Každý student je v souboru jednou, takže opakovaná měření téže osoby nehrozí. Dva zdroje závislosti ale vyloučit nelze. Studenti téhož oboru sdílejí prostředí a nároky studia. Prohlídky navíc provádělo šest lékařů, z nichž každý mohl příznaky posuzovat o něco přísněji nebo mírněji; kdo kterého studenta vyšetřoval, data neuvádějí. Taková závislost zpravidla vede k tomu, že intervaly spolehlivosti vycházejí užší, než by měly. Modely, které se shluky pozorování počítají (smíšené modely), přesahují rámec této lekce; výsledky proto uvádíme s tímto omezením.
 
 ### Nepovinně: Boxův–Tidwellův test {#sec-logit-box-tidwell}
 
-Linearitu v logitu lze ověřit i testem. **Boxův–Tidwellův test** ([Box & Tidwell, 1962](https://doi.org/10.1080/00401706.1962.10490038)) přidá do modelu ke každému spojitému prediktoru *X* člen *X* × ln(*X*). Je-li vztah k logitu lineární, nemají tyto členy co vysvětlovat a jejich koeficienty se od nuly neliší. Prediktory musejí být kladné, a proto použijeme tep a tlak v původních jednotkách, ne z-skóry. Součin zapíšeme dvojtečkou:
+Linearitu v logitu lze ověřit i testem. **Boxův–Tidwellův test** ([Box & Tidwell, 1962](https://doi.org/10.1080/00401706.1962.10490038)) přidá do modelu ke každému spojitému prediktoru $X$ člen $X \times \ln(X)$. Je-li vztah k logitu lineární, nemají tyto členy co vysvětlovat a jejich koeficienty se od nuly neliší. Prediktory musejí být kladné, a proto použijeme tep a tlak v původních jednotkách, ne z-skóry. Součin zapíšeme dvojtečkou:
 
 ```{r}
 #| label: l13-box-tidwell
@@ -1776,11 +1798,11 @@ tidy(model_bt) |>
 
 Oba přidané členy mají koeficienty blízké nule a *p*-hodnoty 0,99 a 0,94. Test tedy linearitu nezpochybňuje, což odpovídá grafům.
 
-Test berte jako doplněk grafů, ne jako jejich náhradu. Ve velkých vzorcích označí za statisticky významné i odchylky, které jsou věcně zanedbatelné, v malých naopak přehlédne i odchylky velké. A odhalí jen určitý druh zakřivení; vztah ve tvaru písmene U mu může uniknout. Graf ukáže, jak vztah vypadá a jak velká případná odchylka je.
+Test berte jako doplněk grafů, ne jako jejich náhradu. Ve velkých vzorcích označí za statisticky významné i odchylky, které jsou věcně zanedbatelné, v malých naopak přehlédne i odchylky velké. Kromě toho odhalí jen určitý druh zakřivení; vztah ve tvaru písmene U mu může uniknout. Graf ukáže, jak vztah vypadá a jak velká případná odchylka je.
 
 ## Analýza citlivosti {#sec-logit-citlivost}
 
-Zbývá otázka z oddílu o chybějících hodnotách: nezkreslilo výsledky vyřazení 1183 studentů bez údaje o tepu nebo tlaku? U tepu a tlaku to ověřit nelze, protože právě tyto údaje vyřazeným studentům chybějí. Ostatní prediktory ale známe u všech. Odhadneme proto model bez tepu a tlaku dvakrát: na analytickém vzorku a na všech 4184 studentech. První srovnání ukáže, co udělá vypuštění obou fyziologických prediktorů, druhé, co udělá přidání vyřazených studentů:
+Zbývá otázka z oddílu o chybějících hodnotách: nezkreslilo výsledky vyřazení 1183 studentů bez údaje o tepu nebo tlaku? U tepu a tlaku to ověřit nelze, protože právě tyto údaje vyřazeným studentům chybějí. Ostatní prediktory ale známe u všech. Odhadneme proto model bez tepu a tlaku dvakrát: na analytickém vzorku a na všech 4184 studentech. První srovnání ukáže, jak se projeví vypuštění obou fyziologických prediktorů, druhé, jak se projeví přidání vyřazených studentů:
 
 ```{r}
 #| label: l13-citlivost
@@ -1825,13 +1847,13 @@ Vychází 13,7, o něco více než 12,3 z analytického vzorku. Stejnou hodnotu 
 
 Ve zprávě o logistické regresi uvádíme, kolik pozorování do analýzy vstoupilo a proč, jak byly proměnné kódovány, testy bloků, poměry šancí s intervaly spolehlivosti, predikované pravděpodobnosti pro srozumitelné případy, ukazatele kvality predikce a výsledky kontrol. Vzorový zápis v češtině podle stylu APA:
 
-> **Analýza.** Ze 4184 studentů jsme analyzovali 3001 (71,7 %) s úplnými údaji o tepové frekvenci a diastolickém krevním tlaku; depresivní symptomy mělo 395 z nich (13,2 %). Krevní tlak jsme převedli z centimetrů na milimetry rtuťového sloupce. Pozitivní screening depresivních symptomů jsme modelovali logistickou regresí ve třech krocích: (1) tep a diastolický tlak převedené na z-skóry, (2) finanční potíže, potíže zapamatovat si učivo, nepravidelný rytmus jídel a úzkostné symptomy, (3) interakce úzkostných symptomů a potíží se zapamatováním. Kroky jsme porovnali testem poměrem věrohodností. Uvádíme poměry šancí (OR) s 95% intervaly spolehlivosti z profilové věrohodnosti a pravděpodobnosti predikované pro studenty s průměrným tepem a tlakem, bez finančních potíží a s pravidelným rytmem jídel. Linearitu v logitu jsme ověřili srovnáním predikcí s pozorovanými podíly v intervalech a spline křivkou; vliv vyřazení neúplných případů modelem bez tepu a tlaku odhadnutým na všech studentech.
+> **Analýza.** Ze 4184 studentů jsme analyzovali 3001 (71,7 %) s úplnými údaji o tepové frekvenci a diastolickém krevním tlaku; depresivní symptomy mělo 395 z nich (13,2 %). Krevní tlak jsme převedli z centimetrů na milimetry rtuťového sloupce. Pozitivní screening depresivních symptomů jsme modelovali logistickou regresí ve třech krocích: (1) tep a diastolický tlak převedené na z-skóry, (2) finanční potíže, potíže zapamatovat si učivo, nepravidelný rytmus jídel a úzkostné symptomy, (3) interakce úzkostných symptomů a potíží se zapamatováním. Kroky jsme porovnali testem poměrem věrohodností. Uvádíme poměry šancí (*OR*) s 95% intervaly spolehlivosti z profilové věrohodnosti a pravděpodobnosti predikované pro studenty s průměrným tepem a tlakem, bez finančních potíží a s pravidelným rytmem jídel. Linearitu v logitu jsme ověřili srovnáním predikcí s pozorovanými podíly v intervalech a spline křivkou; vliv vyřazení neúplných případů modelem bez tepu a tlaku odhadnutým na všech studentech.
 >
-> **Výsledky.** Tep a tlak zlepšily model oproti modelu bez prediktorů, χ^2^(2) = 13,31, *p* = 0,001, Nagelkerkeho *R*^2^ = 0,008. Přidání druhého bloku jej zlepšilo výrazně, χ^2^(4) = 232,48, *p* \< 0,001, *R*^2^ = 0,145, a přidání interakce mírně, χ^2^(1) = 5,04, *p* = 0,025, *R*^2^ = 0,148. Ve výsledném modelu byla šance depresivních symptomů nižší u studentů s vyšším tepem (OR = 0,82 na směrodatnou odchylku, 95% CI \[0,73; 0,92\]) a vyšší u studentů s vyšším diastolickým tlakem (OR = 1,20, 95% CI \[1,07; 1,35\]) a s finančními potížemi (OR = 6,51, 95% CI \[2,27; 19,6\]); u nepravidelného rytmu jídel interval zahrnoval jedničku (OR = 1,26, 95% CI \[0,99; 1,59\]). U studentů bez úzkostných symptomů byla šance depresivních symptomů při potížích se zapamatováním vyšší (OR = 12,5, 95% CI \[6,62; 23,7\]) než u studentů s úzkostnými symptomy (OR = 2,95, 95% CI \[1,06; 8,19\]). Predikovaná pravděpodobnost depresivních symptomů byla 8,9 % u studentů bez obou potíží, 54,9 % jen s potížemi se zapamatováním, 39,6 % jen s úzkostnými symptomy a 65,8 % s obojím. Model studenty rozlišoval slabě (AUC = 0,69; při hranici 0,5 senzitivita 12,7 % a specificita 98,8 %), predikované pravděpodobnosti ale odpovídaly pozorovaným podílům. Odchylky od linearity v logitu jsme nezjistili a VIF nepřesáhl 1,08. Po vyřazení šesti nejvlivnějších pozorování nebyla interakce statisticky významná (OR = 0,36, 95% CI \[0,10; 1,50\]); ostatní odhady se nezměnily. Model bez tepu a tlaku odhadnutý na všech 4184 studentech vedl ke stejným závěrům.
+> **Výsledky.** Tep a tlak zlepšily model oproti modelu bez prediktorů, χ^2^(2) = 13,31, *p* = 0,001, Nagelkerkeho *R*^2^ = 0,008. Přidání druhého bloku jej zlepšilo výrazně, χ^2^(4) = 232,48, *p* \< 0,001, *R*^2^ = 0,145, a přidání interakce mírně, χ^2^(1) = 5,04, *p* = 0,025, *R*^2^ = 0,148. Ve výsledném modelu byla šance depresivních symptomů nižší u studentů s vyšším tepem (*OR* = 0,82 na směrodatnou odchylku, 95% CI \[0,73; 0,92\]) a vyšší u studentů s vyšším diastolickým tlakem (*OR* = 1,20, 95% CI \[1,07; 1,35\]) a s finančními potížemi (*OR* = 6,51, 95% CI \[2,27; 19,6\]); u nepravidelného rytmu jídel interval zahrnoval jedničku (*OR* = 1,26, 95% CI \[0,99; 1,59\]). U studentů bez úzkostných symptomů byla šance depresivních symptomů při potížích se zapamatováním vyšší (*OR* = 12,5, 95% CI \[6,62; 23,7\]) než u studentů s úzkostnými symptomy (*OR* = 2,95, 95% CI \[1,06; 8,19\]). Predikovaná pravděpodobnost depresivních symptomů byla 8,9 % u studentů bez obou potíží, 54,9 % jen s potížemi se zapamatováním, 39,6 % jen s úzkostnými symptomy a 65,8 % s obojím. Model studenty rozlišoval slabě (AUC = 0,69; při hranici 0,5 senzitivita 12,7 % a specificita 98,8 %), predikované pravděpodobnosti ale odpovídaly pozorovaným podílům. Odchylky od linearity v logitu jsme nezjistili a VIF nepřesáhl 1,08. Po vyřazení šesti nejvlivnějších pozorování nebyla interakce statisticky významná (*OR* = 0,36, 95% CI \[0,10; 1,50\]); ostatní odhady se nezměnily. Model bez tepu a tlaku odhadnutý na všech 4184 studentech vedl ke stejným závěrům.
 
 **Závěr** odpovídá na výzkumné otázky, uvádí velikost souvislostí a omezení:
 
-> Depresivní symptomy u studentů souvisely především s úzkostnými symptomy, s potížemi zapamatovat si učivo a s finančními potížemi: šance depresivních symptomů byla u studentů s těmito potížemi šestkrát až dvanáctkrát vyšší, což odpovídá pravděpodobnostem kolem 40 až 55 % oproti 9 % u studentů bez potíží. Odhady pro finanční potíže a potíže se zapamatováním jsou nepřesné, protože se týkají jen několika desítek studentů. Souvislosti s tepem a krevním tlakem byly slabé a jejich směr u tepu byl nečekaný, se souvislostí s nepravidelným rytmem jídel jsou data slučitelná jen okrajově. Výsledky naznačují, že souběh úzkostných symptomů a potíží se zapamatováním zvyšuje pravděpodobnost depresivních symptomů méně, než kolik by odpovídalo oběma souvislostem dohromady; tento závěr ale stojí na dvaceti studentech a nepřestál vyřazení několika vlivných pozorování. Přes silné souvislosti model jednotlivé studenty s depresivními symptomy od ostatních téměř nerozliší, protože většina z nich žádnou ze sledovaných potíží nemá. Data jsou průřezová, takže z nich nelze vyvodit, zda potíže depresivním symptomům předcházejí, nebo jsou jejich důsledkem. Depresivní i úzkostné symptomy byly zjištěny krátkým screeningem při preventivní prohlídce, ne diagnostickým vyšetřením, a čtvrtina studentů byla z analýzy vyřazena pro chybějící údaje o tepu nebo tlaku.
+> Depresivní symptomy u studentů souvisely především s úzkostnými symptomy, s potížemi zapamatovat si učivo a s finančními potížemi: šance depresivních symptomů byla u studentů s těmito potížemi šestkrát až dvanáctkrát vyšší, což odpovídá pravděpodobnostem kolem 40 až 55 % oproti 9 % u studentů bez potíží. Odhady pro finanční potíže a potíže se zapamatováním jsou nepřesné, protože se týkají jen několika desítek studentů. Souvislosti s tepem a krevním tlakem byly slabé a jejich směr u tepu byl nečekaný, souvislost s nepravidelným rytmem jídel data spolehlivě nedokládají. Výsledky naznačují, že souběh úzkostných symptomů a potíží se zapamatováním zvyšuje pravděpodobnost depresivních symptomů méně, než kolik by odpovídalo oběma souvislostem dohromady; tento závěr ale stojí na dvaceti studentech a neobstál po vyřazení několika vlivných pozorování. Přes silné souvislosti model jednotlivé studenty s depresivními symptomy od ostatních téměř nerozliší, protože většina z nich žádnou ze sledovaných potíží nemá. Data jsou průřezová, takže z nich nelze vyvodit, zda potíže depresivním symptomům předcházejí, nebo jsou jejich důsledkem. Depresivní i úzkostné symptomy byly zjištěny krátkým screeningem při preventivní prohlídce, ne diagnostickým vyšetřením, a čtvrtina studentů byla z analýzy vyřazena pro chybějící údaje o tepu nebo tlaku.
 
 Závěr neopakuje celý výstup. Převádí poměry šancí na pravděpodobnosti, odlišuje stabilní výsledky od křehkých a říká, co z průřezových dat vyvodit nelze.
 
@@ -1902,7 +1924,7 @@ V analytickém vzorku je 3001 studentů a úzkostné symptomy má 227 z nich (7,
 
 Model A odpovídá datům lépe než model bez prediktorů, χ^2^(3) = 41,20, *p* \< 0,001, a přidání tří potíží jej dále zlepšilo, χ^2^(3) = 56,95, *p* \< 0,001. Nagelkerkeho *R*^2^ vzrostlo z 0,033 na 0,078, i tak je ale nízké.
 
-V modelu B mají ženy 2,68krát vyšší šanci úzkostných symptomů než muži se stejnými hodnotami ostatních prediktorů (95% CI \[1,92; 3,79\]). Silně souvisejí také finanční potíže (OR = 13,6, 95% CI \[5,18; 35,5\]; velmi široký interval odráží 20 studentů) a potíže se zapamatováním (OR = 5,76, 95% CI \[3,17; 10,1\]). Tep (OR = 1,08, 95% CI \[0,93; 1,25\]), diastolický tlak (OR = 0,97, 95% CI \[0,84; 1,13\]) ani nepravidelný rytmus jídel (OR = 0,98, 95% CI \[0,73; 1,32\]) s úzkostnými symptomy podle těchto dat nesouvisejí: intervaly leží kolem jedničky a jsou poměrně úzké, takže data svědčí proti jakékoli silnější souvislosti. V tom se úzkostné symptomy liší od depresivních, u kterých tep i tlak slabou souvislost vykazovaly.
+V modelu B mají ženy 2,68krát vyšší šanci úzkostných symptomů než muži se stejnými hodnotami ostatních prediktorů (95% CI \[1,92; 3,79\]). Silně souvisejí také finanční potíže (*OR* = 13,6, 95% CI \[5,18; 35,5\]; velmi široký interval je důsledkem toho, že finanční potíže má jen 20 studentů) a potíže se zapamatováním (*OR* = 5,76, 95% CI \[3,17; 10,1\]). Tep (*OR* = 1,08, 95% CI \[0,93; 1,25\]), diastolický tlak (*OR* = 0,97, 95% CI \[0,84; 1,13\]) ani nepravidelný rytmus jídel (*OR* = 0,98, 95% CI \[0,73; 1,32\]) s úzkostnými symptomy podle těchto dat nesouvisejí: intervaly leží kolem jedničky a jsou poměrně úzké, takže data svědčí proti jakékoli silnější souvislosti. V tom se úzkostné symptomy liší od depresivních, u kterých tep i tlak slabou souvislost vykazovaly.
 
 Predikovaná pravděpodobnost úzkostných symptomů u studentů s průměrným tepem a tlakem a bez potíží je 3,6 % u mužů (95% CI \[2,7 %; 4,9 %\]) a 9,1 % u žen (95% CI \[7,6 %; 10,8 %\]). Poměr šancí 2,68 tedy odpovídá rozdílu 5,5 procentního bodu.
 
@@ -1918,7 +1940,7 @@ Závěr: Úzkostné symptomy uvádějí ženy zhruba dvaapůlkrát častěji ne�
 |:-----------------------------------|:-----------------------------------|
 | Diastolický tlak jsme vynásobili deseti. | Hodnoty 4 až 11 neodpovídají milimetrům rtuťového sloupce; tlak byl zapsán v centimetrech. |
 | Neobvykle nízké a vysoké hodnoty tepu a tlaku jsme ponechali. | Jsou možné a nemáme důvod považovat je za chybu; jejich vliv jsme ověřili Cookovou vzdáleností. |
-| Všechny modely jsme odhadli na studentech s úplnými údaji o tepu a tlaku. | Vnořené modely lze porovnat jen na stejných datech; `glm()` by jinak v každém modelu tiše vyřadila jiné řádky. |
+| Všechny modely jsme odhadli na studentech s úplnými údaji o tepu a tlaku. | Vnořené modely lze porovnat jen na stejných datech; `glm()` by jinak v každém modelu bez upozornění vyřadila jiné řádky. |
 | Chybějící hodnoty jsme nejprve prozkoumali a k vyřazeným studentům jsme se vrátili v analýze citlivosti. | Analýza úplných případů může zkreslovat, pokud chybění souvisí se závislou proměnnou. |
 | Tep a tlak vstupují do modelu jako z-skóry spočítané po vyřazení neúplných případů. | Poměr šancí se vztahuje ke srozumitelnému rozdílu jedné směrodatné odchylky a konstanta k průměrnému studentovi. |
 | Před odhadem jsme zkontrolovali pořadí úrovní závislé proměnné. | `glm()` modeluje pravděpodobnost druhé úrovně faktoru. |
@@ -1964,7 +1986,7 @@ Závěr: Úzkostné symptomy uvádějí ženy zhruba dvaapůlkrát častěji ne�
 
 ## Co si odnést {#sec-logit-shrnuti}
 
-Logistická regrese modeluje pravděpodobnost jevu se dvěma možnými výsledky. Lineární rovnicí nepopisuje pravděpodobnost, ale logit, tedy logaritmus šance; koeficienty jsou proto v logitech a po odlogaritmování z nich vznikají poměry šancí. Poměr šancí není poměr pravděpodobností a čím je jev častější, tím více se obě čísla liší. Výsledky proto vždy doplňte predikovanými pravděpodobnostmi pro srozumitelné případy a počítejte s tím, že stejný poměr šancí znamená různý rozdíl pravděpodobností podle toho, jaké hodnoty mají ostatní prediktory. Intervaly spolehlivosti počítejte na škále logitu a teprve potom je převádějte. Před modelováním prozkoumejte chybějící hodnoty a četnosti kategorií: `glm()` neúplné řádky vyřazuje bez upozornění a málo obsazené skupiny vedou k nepřesným, případně nesmyslným odhadům. Bloky prediktorů porovnávejte testem poměrem věrohodností na stejných datech. Silné souvislosti neznamenají dobrou predikci: model se vzácnými rizikovými faktory může mít vysoké poměry šancí, a přesto studenty téměř nerozlišit. Kvalitu predikcí proto posuzujte senzitivitou, specificitou, ROC křivkou a kalibrací a u vzácného jevu nevěřte samotnému podílu správně zařazených. Z předpokladů ověřujte hlavně linearitu v logitu, a to srovnáním modelu s daty po intervalech nebo spline křivkou; graf predikovaných logitů proti prediktoru k tomu nestačí. A stejně jako v lineární regresi ukažte, které závěry obstojí bez nejvlivnějších pozorování a po zařazení dříve vyřazených osob, a nevyvozujte příčiny z průřezových dat.
+Logistická regrese modeluje pravděpodobnost jevu se dvěma možnými výsledky. Lineární rovnicí nepopisuje pravděpodobnost, ale logit, tedy logaritmus šance; koeficienty jsou proto v logitech a po odlogaritmování z nich vznikají poměry šancí. Poměr šancí není poměr pravděpodobností a čím je jev častější, tím více se obě čísla liší. Výsledky proto vždy doplňte predikovanými pravděpodobnostmi pro srozumitelné případy a počítejte s tím, že stejný poměr šancí znamená různý rozdíl pravděpodobností podle toho, jaké hodnoty mají ostatní prediktory. Intervaly spolehlivosti počítejte na škále logitu a teprve potom je převádějte. Před modelováním prozkoumejte chybějící hodnoty a četnosti kategorií: `glm()` neúplné řádky vyřazuje bez upozornění a málo obsazené skupiny vedou k nepřesným, případně nesmyslným odhadům. Bloky prediktorů porovnávejte testem poměrem věrohodností na stejných datech. Silné souvislosti neznamenají dobrou predikci: model se vzácnými rizikovými faktory může mít vysoké poměry šancí, a přesto studenty téměř nerozlišit. Kvalitu predikcí proto posuzujte senzitivitou, specificitou, ROC křivkou a kalibrací a u vzácného jevu nespoléhejte na samotný podíl správně zařazených. Z předpokladů ověřujte hlavně linearitu v logitu, a to srovnáním modelu s daty po intervalech nebo spline křivkou; graf predikovaných logitů proti prediktoru k tomu nestačí. A stejně jako v lineární regresi ukažte, které závěry obstojí bez nejvlivnějších pozorování a po zařazení dříve vyřazených osob, a nevyvozujte příčiny z průřezových dat.
 
 ## Zdroje a další procvičení {#sec-logit-zdroje}
 
