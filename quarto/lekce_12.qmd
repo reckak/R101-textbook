@@ -123,17 +123,21 @@ Autoři vycházeli z úvahy, že protest ocení hlavně ty ženy, které diskrim
 
 Ptáme-li se, zda protest zvyšuje sympatie, zajímá nás **efekt** protestu. Ptáme-li se, zda je tento efekt u někoho větší a u někoho menší, ptáme se na **moderaci**. Proměnná, na jejíž hodnotě efekt závisí, se nazývá **moderátor**; zde jím je vnímaný sexismus. Proměnné, jejíž efekt nás zajímá především, budeme říkat **hlavní prediktor**; zde jím je experimentální skupina.
 
-V regresním modelu se moderace zapisuje jako **interakce**, kterou znáte z jedenácté lekce: do rovnice přibude součin prediktoru a moderátoru. Pro jeden prediktor *X* a moderátor *M* má model tvar
+V regresním modelu se moderace zapisuje jako **interakce**, kterou znáte z jedenácté lekce: do rovnice přibude součin prediktoru a moderátoru. Pro jeden prediktor $X$ a moderátor $M$ má model tvar
 
-*Y* = *b*~0~ + *b*~1~*X* + *b*~2~*M* + *b*~3~*XM* + chyba.
+$$Y = b_0 + b_1 X + b_2 M + b_3 XM + \text{chyba}.$$
 
-Úpravou dostaneme *Y* = *b*~0~ + (*b*~1~ + *b*~3~*M*)*X* + *b*~2~*M* + chyba. Směrnice prediktoru *X* tedy není jedno číslo, ale výraz *b*~1~ + *b*~3~*M*, který se mění s hodnotou moderátoru. Koeficient součinu *b*~3~ říká, o kolik se efekt *X* změní, když moderátor vzroste o jednu jednotku. Je-li *b*~3~ nulové, je efekt *X* pro všechny hodnoty moderátoru stejný a o moderaci nejde.
+Úpravou dostaneme
+
+$$Y = b_0 + (b_1 + b_3 M) X + b_2 M + \text{chyba}.$$
+
+Směrnice prediktoru $X$ tedy není jedno číslo, ale výraz $b_1 + b_3 M$, který se mění s hodnotou moderátoru. Koeficient součinu $b_3$ říká, o kolik se efekt $X$ změní, když moderátor vzroste o jednu jednotku. Je-li $b_3$ nulové, je efekt $X$ pro všechny hodnoty moderátoru stejný a o moderaci nejde.
 
 Tři poznámky, ke kterým se budeme vracet:
 
--   **Interakce je symetrická.** Stejnou rovnici lze upravit a chápat i tak, že se směrnice *M* mění s hodnotou *X*. Model nerozlišuje, která proměnná je moderátorem; to plyne z výzkumné otázky a z designu.
+-   **Interakce je symetrická.** Stejnou rovnici lze upravit a chápat i tak, že se směrnice $M$ mění s hodnotou $X$. Model nerozlišuje, která proměnná je moderátorem; to plyne z výzkumné otázky a z designu.
 -   **Moderace není mediace.** Moderátor říká, *kdy* nebo *u koho* efekt nastává. Mediátor by vysvětloval, *jakým mechanismem* efekt vzniká, a analyzuje se jiným způsobem.
--   **Koeficient *b*~1~ přestává být „efektem *X*“.** V modelu s interakcí je to efekt *X* pro *M* = 0. Proto bude záležet na tom, co nula u moderátoru znamená (oddíl [-@sec-moderace-centrovani]).
+-   **Koeficient $\boldsymbol{b_1}$ přestává být „efektem $\boldsymbol{X}$“.** V modelu s interakcí je to efekt $X$ pro $M = 0$. Proto bude záležet na tom, co nula u moderátoru znamená (oddíl [-@sec-moderace-centrovani]).
 
 ### Design a výzkumné otázky {#sec-moderace-design}
 
