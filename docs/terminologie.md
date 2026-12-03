@@ -1,6 +1,6 @@
 # Terminologie učebnice R101
 
-Slovník shrnuje termíny, které kapitoly učebnice (`index.qmd`, `quarto/lekce_01.qmd` až `quarto/lekce_12.qmd`) zavádějí a vysvětlují, aby je další kapitoly používaly ve stejné podobě. Když nová kapitola zavede nový termín, doplňte jej do příslušné tabulky; když změní už zavedený, upravte zde záznam i dřívější kapitoly. Učebnice termín při prvním výskytu vysvětlí česky a tam, kde to pomáhá orientaci v dokumentaci, uvede kurzivou i anglický ekvivalent.
+Slovník shrnuje termíny, které kapitoly učebnice (`index.qmd`, `quarto/lekce_01.qmd` až `quarto/lekce_13.qmd`) zavádějí a vysvětlují, aby je další kapitoly používaly ve stejné podobě. Když nová kapitola zavede nový termín, doplňte jej do příslušné tabulky; když změní už zavedený, upravte zde záznam i dřívější kapitoly. Učebnice termín při prvním výskytu vysvětlí česky a tam, kde to pomáhá orientaci v dokumentaci, uvede kurzivou i anglický ekvivalent.
 
 Jak číst tabulky:
 
@@ -264,6 +264,43 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | standardizace vybraných proměnných | selective standardization | L12 · sec-moderace-beta-vyber | Standardizují se jen spojité proměnné (zde závislá proměnná a moderátor) a součin se vytvoří až z nich; kódy kontrastů a kategorie zůstávají v původních jednotkách. Funkce `betaselectr::lm_betaselect()`. |
 | model polohy a měřítka | location-scale model | L12 · sec-moderace-variabilita-cteni | Model, který odhaduje zároveň průměr i rozptyl závislé proměnné, každý s vlastními prediktory (například GAMLSS); v knize jen zmíněn v nepovinném oddílu. |
 
+## Logistická regrese
+
+| Termín | Anglicky | Zavedeno | Poznámka |
+|:---|:---|:---|:---|
+| logistická regrese | logistic regression | L13 · sec-logit-logit | Model pro závislou proměnnou se dvěma hodnotami; odhaduje ji `glm()` s `family = binomial` (L13 · sec-logit-glm). |
+| dichotomická proměnná | dichotomous (binary) variable | L13 · sec-logit-design | Proměnná se dvěma hodnotami. Nikoli „binární“. |
+| depresivní symptomy, úzkostné symptomy | depressive symptoms, anxiety symptoms | L13 · sec-logit-studie | Pozitivní screening, ne diagnóza; kniha proto nepíše „deprese“ ani „úzkostná porucha“. Úrovně faktorů `ne` a `ano`. |
+| analýza úplných případů | complete-case analysis | L13 · sec-logit-chybejici-souvislosti | Vyřazení pozorování s chybějící hodnotou některé proměnné modelu; zbylí tvoří „analytický vzorek“ (L13 · sec-logit-analyza). Vícenásobná imputace je jen zmíněna. |
+| šance | odds | L13 · sec-logit-vypocet | Podíl *p* / (1 − *p*). Nezaměňovat s pravděpodobností; v L13 se slovo používá jen v tomto technickém významu. |
+| poměr šancí | odds ratio | L13 · sec-logit-or | Zkratka OR. Protějškem je „poměr pravděpodobností“ (*risk ratio*), který kniha počítá jen pro srovnání. |
+| adjustovaný poměr šancí | adjusted odds ratio | L13 · sec-logit-koeficienty | Při stejných hodnotách ostatních prediktorů; „neadjustovaný“ je z tabulky nebo z modelu s jediným prediktorem. Nikoli „upravený“ (stejně jako adjustované *R*²). |
+| logit | logit, log-odds | L13 · sec-logit-logit | Přirozený logaritmus šance; škála, na které je model lineární. |
+| logistická funkce | logistic function | L13 · sec-logit-logit | Převod logitu na pravděpodobnost, v R `plogis()`; opačný převod `qlogis()`. |
+| metoda maximální věrohodnosti | maximum likelihood | L13 · sec-logit-logit | |
+| zobecněný lineární model | generalized linear model (GLM) | L13 · sec-logit-glm | Jen jako vysvětlení názvu funkce `glm()`. |
+| Waldův test | Wald test | L13 · sec-logit-summary | Test jednoho koeficientu (sloupec `z value`). |
+| deviance | deviance | L13 · sec-logit-lr-test | Obdoba reziduálního součtu čtverců; ve výstupu *Null deviance* a *Residual deviance*. |
+| test poměrem věrohodností | likelihood-ratio test | L13 · sec-logit-lr-test | Srovnání vnořených modelů funkcí `anova()` s `test = "Chisq"`; zapisuje se jako χ²(*df*). Nikoli „test poměru věrohodností“. |
+| profilová věrohodnost | profile likelihood | L13 · sec-logit-tidy | Způsob výpočtu intervalů spolehlivosti v `tidy()`; jen zmíněna. |
+| pseudo-*R*² | pseudo-*R*² | L13 · sec-logit-r2 | Souhrnné označení; kniha používá „Nagelkerkeho *R*²“ a „Tjurovo *R*²“ (koeficient diskriminace, L13 · sec-logit-rozlozeni). |
+| predikovaná pravděpodobnost | predicted probability | L13 · sec-logit-skaly | Predikce převedená z logitu; intervaly se počítají v logitech (L13 · sec-logit-studenti). |
+| klasifikační hranice | cut-off, threshold | L13 · sec-logit-klasifikacni-tabulka | Krátce „hranice“. |
+| klasifikační tabulka | classification table, confusion matrix | L13 · sec-logit-klasifikacni-tabulka | Buňky: správně a falešně pozitivní, správně a falešně negativní. |
+| senzitivita, specificita | sensitivity, specificity | L13 · sec-logit-klasifikacni-tabulka | |
+| podíl správně zařazených | accuracy | L13 · sec-logit-klasifikacni-tabulka | Nikoli „přesnost“, která v knize označuje přesnost odhadu. |
+| pozitivní prediktivní hodnota | positive predictive value | L13 · sec-logit-hranice | |
+| ROC křivka | receiver operating characteristic curve | L13 · sec-logit-roc | Na vodorovné ose „podíl falešně pozitivních“ (1 − specificita). |
+| AUC | area under the curve | L13 · sec-logit-roc | Zkratka ponechána anglicky; „plocha pod křivkou“. |
+| kalibrace | calibration | L13 · sec-logit-kalibrace | Shoda predikovaných pravděpodobností s pozorovanými podíly; odlišena od „rozlišení“ (*discrimination*). |
+| deviační reziduum | deviance residual | L13 · sec-logit-rezidua | Sloupec `.resid` z `augment()` u modelu z `glm()`. |
+| rezidua po intervalech | binned residuals | L13 · sec-logit-binned | Průměrný rozdíl mezi skutečností a predikovanou pravděpodobností ve skupinách. |
+| linearita v logitu | linearity in the logit | L13 · sec-logit-predpoklady | Ověření: L13 · sec-logit-linearita-intervaly a L13 · sec-logit-linearita-spline. |
+| rozdělení do intervalů | binning | L13 · sec-logit-linearita-intervaly | Poprvé u tepu v L13 · sec-logit-podily (`cut_number()`). |
+| spline | spline | L13 · sec-logit-linearita-spline | Ponecháno anglicky („spline křivka“); odhaduje ji „zobecněný aditivní model“ (GAM), který kniha jen jmenuje. |
+| separace | separation | L13 · sec-logit-vlivne | Skupina, ve které mají všichni stejnou hodnotu závislé proměnné; koeficient nelze odhadnout. |
+| Boxův–Tidwellův test | Box–Tidwell test | L13 · sec-logit-box-tidwell | Nepovinný oddíl. |
+
 ## Zápis a ustálené konvence
 
 Konvence jsou odvozené z kapitol; u příkladů je uvedeno, odkud pocházejí.
@@ -298,7 +335,7 @@ Konvence jsou odvozené z kapitol; u příkladů je uvedeno, odkud pocházejí.
 
 **Identifikátory a odkazy**
 
-- Id oddílů se skládají z předpony `sec`, tématu kapitoly a označení oddílu, spojených spojovníkem. Témata: grafy (lekce 2), upravy (3), struktury (4), import (5), skory (6), testy (7), cteni (8), regrese (9), datacamp (10), anova (11). Opakující se oddíly mají ustálená zakončení, například `sec-regrese-cile`, `sec-regrese-priprava`, `sec-regrese-data`, `sec-regrese-url`, `sec-regrese-samostatne`, `sec-regrese-rozhodnuti`, `sec-regrese-potize`, `sec-regrese-shrnuti` a `sec-regrese-zdroje`.
+- Id oddílů se skládají z předpony `sec`, tématu kapitoly a označení oddílu, spojených spojovníkem. Témata: grafy (lekce 2), upravy (3), struktury (4), import (5), skory (6), testy (7), cteni (8), regrese (9), datacamp (10), anova (11), moderace (12), logit (13). Opakující se oddíly mají ustálená zakončení, například `sec-regrese-cile`, `sec-regrese-priprava`, `sec-regrese-data`, `sec-regrese-url`, `sec-regrese-samostatne`, `sec-regrese-rozhodnuti`, `sec-regrese-potize`, `sec-regrese-shrnuti` a `sec-regrese-zdroje`.
 - Výjimky: první lekce má id bez tématu (`sec-projekt`, `sec-skript`, `sec-argumenty`, `sec-balicky`, `sec-samostatny-skript`), dvě id bez předpony (`specialni-znaky`, `nadpisy-skriptu`) a několik oddílů bez id. Ve druhé lekci nese téma jen část id (`sec-grafy-cile`, ale `sec-bodovy-graf`, `sec-vrstvy`, `sec-boxplot`).
 - Popisky bloků kódu: v lekcích 1 a 2 popisné bez předpony (`prvni-prikaz`, `kontrola-dat`), od lekce 3 s číslem lekce (`l03-instalace`, `l03-balicky`, `l09-nacteni`, `l09-url-rds`); bloky řešení mají v popisku slovo reseni (`l03-reseni-houston`).
 - Popisky bloků s grafem začínají předponou `fig` a každý graf má český titulek a alternativní text: `fig-prvni-body` (lekce 2), `fig-l03-hodiny`, `fig-l04-narocnost`, od lekce 6 s tématem kapitoly (`fig-skory-bodovy`, `fig-testy-vek`, `fig-regrese-rvf`, `fig-anova-raincloud`). Tabulky s titulkem mají id s předponou `tbl` (`tbl-regrese-promenne`, `tbl-anova-promenne`).

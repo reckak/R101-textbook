@@ -14,6 +14,7 @@ project:
     - data/clean/vztahy_zavazek.rds
     - data/clean/cykliste.rds
     - data/raw/Garcia_v5_2026.csv
+    - data/clean/zdravi_studentu.rds
 book:
   title: "R101: Praktický úvod do R"
   page-footer:
@@ -32,6 +33,7 @@ book:
     - quarto/lekce_10.qmd
     - quarto/lekce_11.qmd
     - quarto/lekce_12.qmd
+    - quarto/lekce_13.qmd
 lang: cs
 language:
   code-copy-button-tooltip: "Zkopírovat"
