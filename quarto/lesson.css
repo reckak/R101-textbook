@@ -5,6 +5,11 @@ h2 { margin-top: 2.5rem; }
 .subtitle { color: #536770; }
 /* Long literal URLs (including DOIs) must fit narrow text columns. */
 main a.uri { overflow-wrap: anywhere; }
+/* Long inline code must wrap on narrow screens instead of widening the page. */
+@media (max-width: 767.98px) {
+  main :is(p, li) > code,
+  main :is(p, li) :not(pre) > code { white-space: pre-wrap; }
+}
 .quarto-title { border-bottom: 3px solid var(--lesson-accent); padding-bottom: 1rem; }
 /* Italic symbols lean right; keep exponents such as R^2 from touching them. */
 em + sup { margin-left: .12em; }

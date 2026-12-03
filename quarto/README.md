@@ -28,6 +28,11 @@ Všech 111 grafů má stejnou šířku jako PNG (výška se liší nejvýše o 2
 i prohlédnuto; liší se jen metrika písma. Lightbox a jeho zvětšení byly vyzkoušeny na vysokém, užším
 a hustém grafu při šířce 1440 px, zobrazení a lightbox i při 390 px.
 
+Na GitHub Actions selhávala kontrola HTML už po sloučení lekce 13 (i na `main`): vložený kód
+`Number of Fisher Scoring iterations: 4` se v odrážce nezalomil (`white-space: pre`) a s širším
+písmem na Linuxu rozšířil mobilní stránku na 404 px z 390 px. Pravidlo v `quarto/lesson.css` vložený kód
+v odstavcích a odrážkách na displejích do 768 px zalamuje; bloky kódu, výstupy a tabulky nemění.
+
 ## Třináctá kapitola: logistická regrese, 3. 12. 2026
 
 Nová kapitola `quarto/lekce_13.qmd` (větev `codex/lekce-13`): jedna analýza krok za krokem na datech
