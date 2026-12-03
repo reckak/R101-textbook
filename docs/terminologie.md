@@ -273,7 +273,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | depresivní symptomy, úzkostné symptomy | depressive symptoms, anxiety symptoms | L13 · sec-logit-studie | Pozitivní screening, ne diagnóza; kniha proto nepíše „deprese“ ani „úzkostná porucha“. Úrovně faktorů `ne` a `ano`. |
 | analýza úplných případů | complete-case analysis | L13 · sec-logit-chybejici-souvislosti | Vyřazení pozorování s chybějící hodnotou některé proměnné modelu; zbylí tvoří „analytický vzorek“ (L13 · sec-logit-analyza). Vícenásobná imputace je jen zmíněna. |
 | šance | odds | L13 · sec-logit-vypocet | Podíl *p* / (1 − *p*). Nezaměňovat s pravděpodobností; v L13 se slovo používá jen v tomto technickém významu. |
-| poměr šancí | odds ratio | L13 · sec-logit-or | Zkratka OR. Protějškem je „poměr pravděpodobností“ (*risk ratio*), který kniha počítá jen pro srovnání. |
+| poměr šancí | odds ratio | L13 · sec-logit-or | Zkratka *OR*. Protějškem je „poměr pravděpodobností“ (*risk ratio*), který kniha počítá jen pro srovnání. |
 | adjustovaný poměr šancí | adjusted odds ratio | L13 · sec-logit-koeficienty | Při stejných hodnotách ostatních prediktorů; „neadjustovaný“ je z tabulky nebo z modelu s jediným prediktorem. Nikoli „upravený“ (stejně jako adjustované *R*²). |
 | logit | logit, log-odds | L13 · sec-logit-logit | Přirozený logaritmus šance; škála, na které je model lineární. |
 | logistická funkce | logistic function | L13 · sec-logit-logit | Převod logitu na pravděpodobnost, v R `plogis()`; opačný převod `qlogis()`. |
