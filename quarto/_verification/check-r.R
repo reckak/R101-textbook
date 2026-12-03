@@ -182,3 +182,11 @@ status_l12 <- system2(
   c("--vanilla", "quarto/_verification/check-lesson-12.R")
 )
 stopifnot(status_l12 == 0L)
+
+# Execute lesson 13 independently, including the three logistic models, classification, diagnostics,
+# the sensitivity analysis and the standalone solution.
+status_l13 <- system2(
+  file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"),
+  c("--vanilla", "quarto/_verification/check-lesson-13.R")
+)
+stopifnot(status_l13 == 0L)

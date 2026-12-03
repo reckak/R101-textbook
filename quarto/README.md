@@ -1,5 +1,156 @@
 # Autorská dokumentace učebnice R101
 
+## Třináctá kapitola: logistická regrese, 3. 12. 2026
+
+Nová kapitola `quarto/lekce_13.qmd` (větev `codex/lekce-13`): jedna analýza krok za krokem na datech
+o zdraví studentů univerzity v Nice. Má osm průběžných cvičení a samostatně spustitelnou závěrečnou
+úlohu; všech 9 řešení je sbalených. Kapitola má 92 bloků kódu a 14 grafů.
+
+### Podklady
+
+Všechny podklady jsou místní soubory uživatele a v Gitu nejsou:
+
+- `zdroje/logisticka_regrese_zadani.docx`: starší zadání seminárního úkolu pro JASP (osm úkolů), SHA-256
+  `131208f42088f1da0d99b1dba7d7bacc6afb2084c107a15c25be7b0412a914d4`.
+- `zdroje/Tran_et_al_2017.pdf`: článek, ze kterého data pocházejí, SHA-256
+  `62856453830428d56021b3c1144126c0f6403c600647b8cbbb0a5ed10219a83a`.
+- `scripts/lekce_13_logistická_regrese.R`: ukázky diagnostiky na jiných datech (odchody zaměstnanců),
+  SHA-256 `e3f4a46184a796d3fbabc136a8d5fee3f45f73551d33ce32088720c541aeb327`. Z něj jsou převzaty jen
+  postupy: podíly v intervalech, spline křivka přes `geom_smooth(method = "gam")`, kalibrace a rezidua
+  po intervalech.
+- `zdroje/erasmus.html`: export z JASP (rozchody během Erasmu), SHA-256
+  `b080aaa92d79323c7339d219edd535cfc690aa662e688c2359d921d6a8fe47b5`. Inspirace pro podíly podle
+  prediktorů před modelem, výklad přes predikované pravděpodobnosti, grafy podmíněných predikcí a graf
+  reziduí se dvěma pásy.
+- `data/raw/Data_French_students.xls` (4184 × 62). Veřejný výřez `data/clean/zdravi_studentu.rds`,
+  jeho mapování, licenci (CC0) a kontrolní součty popisuje `data/README.md`; vytváří jej
+  `scripts/prepare_lesson_13_data.R`.
+
+### Rozhodnutí uživatele
+
+- Připravený soubor je RDS s českými názvy a hotovými faktory. Základní příprava (názvy, překlad
+  kategorií, výběr sloupců) není součástí kapitoly; kontrola jednotek tlaku, průzkum chybějících hodnot
+  a tvorba analytického vzorku ano.
+- Kapitola ukazuje načtení přímo z URL (pevný commit `e7e13d5` s daty).
+- Explorační srovnání souvislostí u mužů a žen uživatel po úvaze vypustil. Pohlaví vystupuje jen jako
+  běžný prediktor v závěrečné úloze.
+- Graf logitu predikcí proti prediktoru, který k linearitě kreslí JASP, kapitola na dotaz uživatele
+  obsahuje, ale s vysvětlením, proč linearitu sám neověřuje (viz níže).
+
+### Analytická rozhodnutí a odchylky od zadání
+
+- **Úplné případy pro všechno.** Tep chybí u 386 a diastolický tlak u 1073 studentů; oba údaje má 3001.
+  Kontingenční tabulka, všechny tři modely i hodnocení predikcí proto pracují s týmiž 3001 studenty,
+  jinak by vnořené modely nebyly srovnatelné. Zadání pro JASP počítalo šance z tabulky všech 4184
+  studentů. Dopad: neadjustovaný poměr šancí pro potíže se zapamatováním je 12,3 místo 13,66; hodnotu
+  13,66 (shodnou s tabulkou 4 článku) kapitola uvádí v analýze citlivosti jako kontrolu přípravy dat.
+- **Chybění není zcela náhodné.** Úplné údaje má 13,2 % studentů s depresivními symptomy oproti 11,2 %
+  u vyřazených (χ²(1) = 2,84, *p* = 0,092) a podíl úplných se liší podle oboru (63,8 až 82,6 %).
+  Kapitola to ukazuje a ověřuje dopad modelem bez tepu a tlaku na všech 4184 studentech; závěry pro
+  dichotomické prediktory se nemění. Vícenásobná imputace je jen zmíněna.
+- **Jednotky tlaku.** Zdroj uvádí mmHg, hodnoty jsou v centimetrech. Kapitola násobí deseti jen
+  diastolický tlak, který vstupuje do modelu; systolický je předmětem cvičení 1. Krajní hodnoty tepu
+  a tlaku se neopravují ani nevyřazují.
+- **Tep a tlak jako z-skóry** spočítané až na analytickém vzorku (*M* = 73,6, *SD* = 11,0; *M* = 67,3,
+  *SD* = 9,4). Cvičení 4 ukazuje tentýž model s jednotkou deset tepů a deset mmHg.
+- **Interakce zápisem `uzkost * potize_zapamatovani`** místo ručně vytvořené součinové proměnné ze
+  zadání; jde o týž model.
+- **Křehkost interakce je součástí výkladu.** Test přírůstku vychází χ²(1) = 5,04, *p* = 0,025, ale odhad
+  stojí na 20 studentech s oběma potížemi. Bez šesti pozorování s nejvyšší Cookovou vzdáleností je
+  poměr šancí interakce 0,36 [0,10; 1,50], *p* = 0,13; stejně dopadne, když se u dvou z nich odpověď
+  obrátí (ověřuje `check-lesson-13.R`). Hlavní analýzou zůstává předem určený model se všemi studenty.
+- **Predikce.** Kromě hranice 0,5 ze zadání kapitola ukazuje hranici pro senzitivitu 80 % (0,088) a ve
+  cvičení 7 hranici rovnou podílu jevu (0,132), aby bylo vidět, že volba hranice není statistická otázka.
+  Termín „podíl správně zařazených“ nahrazuje „přesnost“, která je v knize vyhrazena přesnosti odhadu.
+- **Linearita v logitu ve třech krocích:** (1) graf predikovaných logitů proti prediktoru jako v JASP
+  s vysvětlením, že je lineární z definice modelu a neobsahuje závislou proměnnou; (2) logity
+  pozorovaných podílů v intervalech tepu proti logitu průměrné predikce; (3) spline křivka proti
+  logistické křivce. Boxův–Tidwellův test ze zadání je nepovinný oddíl (*p* = 0,99 a 0,94). Tvrzení
+  v kroku 1 bylo při plánování ověřeno na datech z podkladového skriptu, kde je vztah zřetelně
+  nelineární: modelové logity po decilech dávají téměř přímku (*r* = −0,99), pozorované ne (*r* = −0,61).
+- **Analýza citlivosti** má tři varianty téhož modelu s interakcí (model 3; bez tepu a tlaku na 3001;
+  bez tepu a tlaku na 4184). Schválený plán počítal s jedním modelem bez interakce; tři varianty
+  oddělují dopad vypuštění prediktorů od dopadu přidání studentů.
+- **Závěrečná úloha** opakuje analýzu s úzkostnými symptomy jako závislou proměnnou a s pohlavím mezi
+  prediktory (OR = 2,68 pro ženy; tep a tlak bez souvislosti).
+
+### Odchylky od podkladového skriptu
+
+- Data o odchodech zaměstnanců ani aditivní model (GAM) jako samostatný model kapitola nepřebírá.
+- `stat_summary(fun.data = mean_cl_normal)` a `mean_cl_boot` vyžadují balíček Hmisc; nahrazuje je
+  `summarise()` s ručně spočítanou směrodatnou chybou a `geom_pointrange()`.
+- Kalibrace a rezidua po intervalech používají `cut_number()` místo `cut_interval()`: při intervalech
+  stejné šířky by téměř všichni studenti skončili v prvním (predikce jsou většinou pod 0,2).
+  U tepu a tlaku naopak `cut_number()` selže nebo dá nevhodné hranice, proto `cut()` s `breaks`.
+- `performance::binned_residuals()` se volá s `residuals = "response"`. Výchozí deviační rezidua
+  u vzácného jevu nemají nulový průměr a funkce pak u téhož modelu hlásí špatnou shodu (jen asi
+  polovina intervalů uvnitř mezí). Graf z balíčku see má anglické popisky a u těchto dat je nepřehledný,
+  proto kapitola rezidua po intervalech počítá a kreslí sama a funkci používá jen pro srovnání verdiktu.
+- Klasifikační tabulka přes `count()` a ROC přes yardstick místo balíčku caret; 95% místo 99% intervalů;
+  orientační hranice pro „malý“ a „velký“ poměr šancí kapitola neuvádí.
+
+### Pasti, na které kapitola výslovně upozorňuje
+
+`glm()` modeluje druhou úroveň faktoru; poměr šancí není poměr pravděpodobností (12,3 oproti 5,19);
+`glm()` tiše vyřazuje neúplné řádky; interval pro pravděpodobnost se počítá v logitech (přímý výpočet
+dá pro studenta se všemi potížemi horní mez 100,4 %); emmeans bez `at` průměruje přes úrovně faktorů
+se stejnou vahou (45,7 % místo 8,9 %); yardstick bez `event_level = "second"` vrátí AUC 0,313; podíl
+správně zařazených 87,5 % je jen o necelý bod nad 86,8 % při tvrzení „nikdo“; separace u interakce
+finančních potíží a potíží se zapamatováním (koeficient 10,8, směrodatná chyba přes 300).
+
+### Co kapitola ze zadání nepřevzala
+
+Pokyny k protokolu a k ovládání JASP a ručně vytvořenou součinovou proměnnou. Všech osm okruhů zadání
+(popis dat a jednotky tlaku, šance z tabulky, modely po blocích, interakce, klasifikace a ROC, predikce
+pro konkrétního studenta, předpoklady) kapitola obsahuje.
+
+### Zdroje
+
+Popis studie (náhodný výběr studentů k prohlídce, období září 2012 až červen 2013, dotazník vyplňovaný
+se sestrou, šest lékařů, definice pozitivního screeningu deprese a úzkosti) odpovídá oddílům *Study
+population*, *Procedure* a *Measures* článku; četnosti souhlasí s jeho tabulkami. DOI všech článků
+a knih v oddílu „Zdroje“ byly ověřeny ve scite 3. 12. 2026 (Tran et al., 2017; datová sada na Dryadu;
+Hosmer et al., 2013; Gelman et al., 2020; Davies et al., 1998; Mood, 2010; Ai & Norton, 2003;
+Nagelkerke, 1991; Tjur, 2009; Van Calster et al., 2019; Peduzzi et al., 1996; Albert & Anderson, 1984;
+Box & Tidwell, 1962). Odkazy na dokumentaci balíčků a na R4DS vracely 3. 12. 2026 stav 200. Hranice
+AUC 0,7 pro „přijatelné rozlišení“ je uvedena podle Hosmera et al. (2013); kniha sama čtena nebyla,
+údaj je obecně citovaný. R4DS logistickou regresi neprobírá, cvičení jsou vlastní.
+
+### Navazující soubory
+
+`_quarto.yml` (kapitola a datový soubor), `index.qmd`, nový balíček yardstick
+v `scripts/00_instalace_balicku.R` a `.github/workflows/publish.yml`, oddíl „Lekce 13“ a zpětné odkazy
+v `docs/mapa_ucebnice.md`, oddíl „Logistická regrese“ v `docs/terminologie.md`, `docs/provoz.md`.
+Mimo tuto změnu zůstávají `tests/test_13.txt`, `osnova/obsah_13.txt` a `podklady/podklady_13.qmd`.
+
+### Ověření
+
+Nový `check-lesson-13.R` (zapojený do `check-r.R`) spouští všech 89 vykonávaných bloků včetně řešení
+v čisté relaci bez neočekávaných varování a ověřuje čísla citovaná v textu: četnosti a jednotky,
+počty a vzorce chybění, analytický vzorek, šance a poměry šancí z tabulky i z modelů, deviance a testy
+poměrem věrohodností, intervaly, pseudo-*R*², predikce s intervaly, výstupy emmeans, klasifikační
+tabulky pro tři hranice, AUC, kalibraci, rezidua po intervalech, podíly v intervalech tepu a tlaku,
+shodu spline a logistické křivky, VIF, vlivná pozorování, separaci, Boxův–Tidwellův test, analýzu
+citlivosti a závěrečnou úlohu včetně samostatného spuštění. `check-lesson-13-downloads.R` ověřil, že
+adresa připnutá na commit `e7e13d5` vrací soubor shodný s místním (MD5). Při kontrole výstupů proti
+textu bylo opraveno několik formulací: popis studie podle článku, hranice standardizovaných reziduí
+(2,5 místo 2), věta o hranici 0,088, rozsah tepu v grafu predikcí (41 až 123, ne 40 až 124), „přibližně
+stejně velké“ skupiny u `cut_number()` (106 až 192 studentů kvůli shodným predikcím), dvě hlášení
+v tabulce „Časté potíže“ podle skutečných zpráv R (*y values must be 0 <= y <= 1*, *Failed to fit
+group*) a čtyři alternativní texty grafů podle skutečných obrázků. Všech 14 grafů bylo prohlédnuto;
+u dvou grafů se spline křivkou byl popisek svislé osy rozdělen na dva řádky, protože se nevešel.
+
+Render celé knihy (Quarto 1.10.19 dodávané s RStudiem, R 4.5.1, UTF-8 locale), `check-r.R` (všechny
+kapitoly včetně `check-dokumentace.R`) a `check-html.cjs` prošly 3. 12. 2026; kontrola HTML běžela
+v nainstalovaném Chromu přes `CHROME_PATH`. `check-html.cjs` je rozšířen na třináct kapitol (seznam
+kapitol, názvů a cílů osnovy, výčet `_book/data/clean`, větev pro lekci 13 s jedním souborem ke stažení,
+klávesnicově dostupnými tabulkami a vlastními snímky). Třináctá kapitola: 9 sbalených a rozbalitelných
+řešení, kopírování 121 ukázek kódu, 14 grafů s lightboxem a alternativním textem, 842 místních cílů
+odkazů, žádná chyba JavaScriptu, mobil 390/390 px.
+
+Omezení: publikovaná stránka na GitHub Pages a běh GitHub Actions ověřeny nebyly (proběhnou až
+u pull requestu). Balíček yardstick je v CI nový. Test, obsah pro interaktivní osnovu a podklady
+k semináři k lekci 13 zatím neexistují.
 ## Dvanáctá kapitola: různorodost hodnocení, popisky grafů a „rozdílné rozptyly“, 29. 11. 2026
 
 Úpravy na podnět uživatele (větev `codex/lekce-12-variabilita`).

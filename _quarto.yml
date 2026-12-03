@@ -33,6 +33,7 @@ book:
     - quarto/lekce_10.qmd
     - quarto/lekce_11.qmd
     - quarto/lekce_12.qmd
+    - quarto/lekce_13.qmd
 lang: cs
 language:
   code-copy-button-tooltip: "Zkopírovat"

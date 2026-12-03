@@ -26,6 +26,7 @@ Jak mapu číst:
 | 10 | Kurzy DataCamp: sloučení tabulek a změna struktury dat | – | Jen odkazy na kurzy (funkce `*_join()`, `pivot_longer()`, `pivot_wider()`) |
 | 11 | Analýza rozptylu | `data/clean/cykliste.rds` | emmeans, `oneway.test()`, η² a ω² z effectsize, `car::durbinWatsonTest()`, sandwich, ggdist |
 | 12 | Moderace v lineární regresi | `data/raw/Garcia_v5_2026.csv` | interactions (`johnson_neyman()`), betaselectr (`lm_betaselect()`), `emtrends()`, `sandwich::vcovHC()`, kontrasty jako číselné proměnné |
+| 13 | Logistická regrese | `data/clean/zdravi_studentu.rds` | `glm(family = binomial)`, `plogis()`, `qlogis()`, `tidy(exponentiate = TRUE)`, yardstick (`roc_curve()`, `roc_auc()`), `performance::binned_residuals()`, spline v `geom_smooth(method = "gam")` |
 
 ## Úvod (index.qmd)
 
@@ -86,7 +87,7 @@ Jak mapu číst:
   - L03: `sec-skript`, `sec-argumenty`, `sec-balicky`.
   - L04: odkaz na kapitolu a `sec-balicky`.
   - L05: `sec-projekt`.
-  - L06, L07, L09, L11, L12: `sec-balicky` (instalace, zápis `::`, maskování).
+  - L06, L07, L09, L11, L12, L13: `sec-balicky` (instalace, zápis `::`, maskování).
 - **Odkládá na později / nepokrývá:** správu verzí a závislostí („budeme řešit později“), podrobnou práci s tabulkami a většinu speciálních znaků z tabulky klávesnice („příslušné postupy vysvětlíme při použití“).
 
 ## Lekce 02: Základy tvorby grafů v ggplot2
@@ -147,6 +148,7 @@ Jak mapu číst:
   - L06: odkaz na kapitolu, `sec-vrstvy`, `sec-bodovy-graf`, `sec-hustota`, `sec-legenda-modelu`.
   - L07: odkaz na kapitolu, `sec-boxplot`, `sec-panely`, `sec-legenda-modelu`, `sec-bodovy-graf`, `sec-podily`, `sec-vrstvy`.
   - L09: `sec-panely`.
+  - L13: `sec-vrstvy` (křivka loess), `sec-legenda-modelu`.
 - **Odkládá na později / nepokrývá:** podrobnou regresní analýzu („není cílem kapitoly“; přímka slouží jako názorná součást grafu a předpoklady modelu se neověřují), technické odlišnosti tibble a cílené úpravy tabulek (ohlášeny jako další krok).
 
 ## Lekce 03: Úpravy dat v dplyr
@@ -276,6 +278,7 @@ Jak mapu číst:
   - L09: odkaz na kapitolu, `sec-struktury-faktory`, `sec-struktury-recyklace`.
   - L12: `sec-struktury-faktory`.
   - L11: odkaz na kapitolu, `sec-struktury-faktory` (indikátorové proměnné), `sec-struktury-presnost` (`near()`).
+  - L13: `sec-struktury-prevody` (součet a průměr logických hodnot), `sec-struktury-vyber` (výběr prvku hranatými závorkami).
 - **Odkládá na později / nepokrývá:** podrobný výklad kontrastů („patří až k regresi“) a další atomické typy, například komplexní čísla.
 
 ## Lekce 05: Import dat a jejich základní příprava
@@ -349,6 +352,7 @@ Jak mapu číst:
   - L07: odkaz na kapitolu, `sec-import-spss`, `sec-import-labelled`.
   - L09: odkaz na kapitolu, `sec-import-ulozeni`, `sec-import-labels`, `sec-import-across`.
   - L12: `sec-import-csv` (`read_csv2()`).
+  - L13: `sec-import-across`.
 - **Odkládá na později / nepokrývá:** obrácení reverzních položek a výpočet celkového skóru („další transformace, kterým se budeme věnovat později“).
 
 ## Lekce 06: Práce se skóry dotazníkových škál
@@ -409,6 +413,7 @@ Jak mapu číst:
   - L07: odkaz na kapitolu, `sec-skory-skor`, `sec-skory-graf`, `sec-skory-qqplotr`, `sec-skory-reverzni`, `sec-skory-alfa`, `sec-skory-url`.
   - L08: odkaz na kapitolu, `sec-skory-graf`, `sec-skory-rozdeleni`.
   - L09: odkaz na kapitolu, `sec-skory-graf`, `sec-skory-rozdeleni`, `sec-skory-qqplotr`, `sec-skory-alfa`, `sec-skory-url`.
+  - L13: `sec-skory-skor` (`drop_na()`), `sec-skory-rozdeleni` (`stat_function()`).
 
 ## Lekce 07: Základní statistické testy
 
@@ -471,6 +476,7 @@ Jak mapu číst:
   - L10: odkaz na kapitolu, `sec-testy-skor` (`pivot_longer()`).
   - L11: odkaz na kapitolu, `sec-testy-ttest`, `sec-testy-levene`, `sec-testy-skor`, `sec-testy-shapiro`.
   - L12: `sec-testy-case-when`, `sec-testy-levene`.
+  - L13: odkaz na kapitolu, `sec-testy-skor` (`pivot_longer()`), `sec-testy-tabulka` (`tabyl()`), `sec-testy-chi`.
 - **Odkládá na později / nepokrývá:** smíšený (víceúrovňový) lineární model pro závislost pozorování uvnitř tříd a škol („nad rámec této lekce“).
 
 ## Lekce 08: Čtecí týden
@@ -561,6 +567,7 @@ Jak mapu číst:
 - **Navazuje se na ni:**
   - L11: odkaz na kapitolu, `sec-regrese-lm`, `sec-regrese-prirustek`, `sec-regrese-predpoklady`, `sec-regrese-diagnostika`, `sec-regrese-beta-hc`, `sec-regrese-balicky`, `sec-regrese-url`, `sec-regrese-r2-princip`, `sec-regrese-sr2`, `sec-regrese-rvf`, `sec-regrese-qq`, `sec-regrese-vlivne`, `sec-regrese-citlivost`.
   - L12: odkaz na kapitolu, `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky` (centrování), `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`, `sec-regrese-predpoklady`, `sec-regrese-intervaly`, `sec-regrese-beta-hc`, `sec-regrese-bootstrap`, `sec-regrese-vif`, `sec-regrese-balicky`, `sec-regrese-url`.
+  - L13: odkaz na kapitolu, `sec-regrese-lm`, `sec-regrese-summary`, `sec-regrese-broom`, `sec-regrese-intervaly`, `sec-regrese-prirustek`, `sec-regrese-zmena-koeficientu`, `sec-regrese-diagnostika`, `sec-regrese-rvf`, `sec-regrese-vif`, `sec-regrese-vlivne`, `sec-regrese-citlivost`, `sec-regrese-balicky`, `sec-regrese-url`.
 - **Odkládá na později / nepokrývá:** formální srovnání dvou závislých korelací („zde neprovádíme“); Durbinův–Watsonův test jen zmiňuje, protože pořadí řádků nemá věcný význam; interakci uvádí pouze v nepovinném rozšíření závěrečné úlohy.
 
 ## Lekce 10: Sloučení a změna struktury dat
@@ -571,7 +578,7 @@ Jak mapu číst:
   - Sloučení tabulek: Joining Data with dplyr — `sec-datacamp-joins`
   - Změna struktury dat: Reshaping Data with tidyr — `sec-datacamp-reshape`
   - Jak s kurzy pracovat — `sec-datacamp-postup`
-- **Funkce, které kapitola jen jmenuje:** `inner_join()`, `left_join()`, `right_join()`, `full_join()`, `semi_join()`, `anti_join()`, `bind_rows()`, `pivot_longer()`, `pivot_wider()`. V kódu ostatních kapitol se z nich vyskytují jen `pivot_longer()` (od L07), `bind_rows()` (L09) a `pivot_wider()` (L11); funkce `*_join()` žádná jiná kapitola nepoužívá.
+- **Funkce, které kapitola jen jmenuje:** `inner_join()`, `left_join()`, `right_join()`, `full_join()`, `semi_join()`, `anti_join()`, `bind_rows()`, `pivot_longer()`, `pivot_wider()`. V kódu ostatních kapitol se z nich vyskytují jen `pivot_longer()` (od L07), `bind_rows()` (L09, L12, L13) a `pivot_wider()` (L11, L12, L13); funkce `*_join()` žádná jiná kapitola nepoužívá.
 - **Předpokládá:** `sec-upravy-filter`, `sec-upravy-mutate`, `sec-upravy-by` (L03) a `sec-testy-skor` (L07).
 - **Navazuje se na ni:** jen odkaz z `index.qmd`; podle kapitoly na ni L11 „přímo nenavazuje“.
 
@@ -651,6 +658,7 @@ Jak mapu číst:
 - **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-prirustek`, `sec-regrese-predpoklady`, `sec-regrese-diagnostika`, `sec-regrese-beta-hc`; z L07 `sec-testy-ttest`, `sec-testy-levene`, `sec-testy-skor`; z L04 `sec-struktury-faktory`. Ze statistiky princip analýzy rozptylu (rozklad variability a *F*-test).
 - **Navazuje se na ni:**
   - L12: odkaz na kapitolu, `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-emm-surove`, `sec-anova-podminene`, `sec-anova-efekty-interpretace`, `sec-anova-nw` (argument `vcov.`), `sec-anova-balicky`.
+  - L13: odkaz na kapitolu, `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-emm-surove`, `sec-anova-podminene`, `sec-anova-efekt-helmy` (`regrid()`), `sec-anova-balicky`.
 - **Odkládá na později / nepokrývá:** smíšený (víceúrovňový) model pro závislá pozorování („přesahuje rámec této kapitoly“).
 
 ## Lekce 12: Moderace v lineární regresi
@@ -732,5 +740,104 @@ Jak mapu číst:
   8. Standardizace jen závislé proměnné.
   - Závěrečná úloha: stejná analýza se závislou proměnnou `respappr` (přiměřenost reakce) v nové relaci R.
 - **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-broom`, `sec-regrese-prirustek`, `sec-regrese-roky`, `sec-regrese-diagnostika`, `sec-regrese-vlivne`, `sec-regrese-citlivost`, `sec-regrese-beta`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-podminene`, `sec-anova-nw`; z L05 `sec-import-csv`; dále L09 `sec-regrese-predpoklady`, L07 `sec-testy-uvnitr` (`label_both`), `sec-testy-cohen` a `sec-testy-levene`, L06 `sec-skory-graf` (`position_jitter()`) a L02 `sec-boxplot` (IQR) a `sec-vrstvy` (loess). Ze statistiky vícenásobnou lineární regresi.
-- **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
+- **Navazuje se na ni:**
+  - L13: odkaz na kapitolu, `sec-moderace-efekt-protestu` (argument `at`), `sec-moderace-centrovani`, `sec-moderace-vif`.
 - **Odkládá na později / nepokrývá:** analýzu mediace („mimo rámec této lekce“); interakci dvou spojitých prediktorů a ověření, zda se efekt s moderátorem mění lineárně (jen upozornění s odkazem na Hainmueller et al., 2019).
+
+## Lekce 13: Logistická regrese
+
+- **Soubor, název, podtitul:** `quarto/lekce_13.qmd` · „Logistická regrese“ · „Šance a poměr šancí, model po blocích, predikované pravděpodobnosti, klasifikace a diagnostika na datech o depresivních symptomech vysokoškoláků“. Jedna souvislá analýza: souvisí pozitivní screening depresivních symptomů s tepem a krevním tlakem, s finančními potížemi, potížemi zapamatovat si učivo, nepravidelným rytmem jídel a úzkostnými symptomy, a je souvislost s potížemi se zapamatováním stejná u studentů s úzkostnými symptomy a bez nich?
+- **Data:** `data/clean/zdravi_studentu.rds` (4184 studentů, 16 sloupců; kategoriální proměnné jako faktory s českými úrovněmi `ne`/`ano`, krevní tlak ponechán v centimetrech rtuťového sloupce, chybějící hodnoty u tepu, obou tlaků a spokojenosti s podmínkami). Skutečná data ze studie Tran et al. (2017), zveřejněná na Dryadu (Tran et al., 2018); výřez 16 z 62 proměnných s přeloženými názvy a kategoriemi, hodnoty beze změny. Převod tlaku na mmHg a průzkum chybějících hodnot dělá student v kapitole. Analytický vzorek tvoří 3001 studentů s úplným tepem a diastolickým tlakem. Soubor lze načíst i z URL.
+- **Nově zavedené balíčky a funkce:**
+  - Balíčky: yardstick (volá se s předponou `::`); mgcv jen jako zdroj spline křivky v `geom_smooth()`.
+  - Příprava a popis: `count()` s výrazy (vzorce chybění), z-skóry ručně v `mutate()`, podíl jako `mean(podmínka)`, šance `p / (1 - p)`, `cut_number()` (z nepovinného oddílu L12) a `cut()` s argumentem `breaks`, `expand_grid()`.
+  - Model: `glm()` s `family = binomial`, `plogis()`, `qlogis()`, `exp()` na koeficienty, `tidy()` s `exponentiate = TRUE`, `anova()` s `test = "Chisq"` (test poměrem věrohodností), model jen s konstantou (`~ 1`), `performance::r2_nagelkerke()`, `performance::r2_tjur()`.
+  - Predikce: `augment()` s `type.predict = "response"` a s `type.predict = "link"`, `se_fit = TRUE` (interval v logitech převedený funkcí `plogis()`); `emmeans()` s `type = "response"` a `at` u modelu z `glm()`, `pairs()` jako poměry šancí, `regrid()` pro rozdíly pravděpodobností.
+  - Klasifikace: klasifikační tabulka přes `if_else()` a `count()`, `yardstick::roc_curve()` a `yardstick::roc_auc()` s `event_level = "second"`, kalibrace po desetinách.
+  - Diagnostika: rezidua po intervalech ručně a `performance::binned_residuals()` s `residuals = "response"`, logity pozorovaných podílů v intervalech, `geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), method.args = list(family = binomial))`, Cookova vzdálenost a `car::vif()` (z L09) u modelu z `glm()`, ukázka separace, nepovinně Boxův–Tidwellův test zápisem `tep:log(tep)`.
+  - Grafy: `scale_x_log10()`, `geom_path()`; `geom_pointrange()`, `geom_ribbon()`, `stat_function()`, `coord_equal()` a `geom_abline()` jsou připomenuty z dřívějších lekcí.
+- **Osnova:**
+  - Co se naučíte — `sec-logit-cile`
+  - Příprava projektu a dat — `sec-logit-priprava`
+    - Soubor k této lekci — `sec-logit-data`
+    - Balíčky a načtení dat — `sec-logit-balicky`
+    - Alternativa: načtení dat z URL — `sec-logit-url`
+  - Kontext výzkumu — `sec-logit-kontext`
+    - Studie o zdraví vysokoškoláků — `sec-logit-studie`
+    - Design a výzkumné otázky — `sec-logit-design`
+  - Kontrola a čištění dat — `sec-logit-kontrola`
+    - Četnosti kategoriálních proměnných — `sec-logit-cetnosti`
+    - Tep a krevní tlak: rozsah a jednotky — `sec-logit-jednotky`
+  - Chybějící hodnoty — `sec-logit-chybejici`
+    - Kolik hodnot chybí a kde — `sec-logit-chybejici-kolik`
+    - Vzorce chybění — `sec-logit-vzorce`
+    - Souvisí chybění s tím, co zkoumáme? — `sec-logit-chybejici-souvislosti`
+    - Analytický vzorek — `sec-logit-analyza`
+  - Popisné statistiky — `sec-logit-popis`
+    - Tep a diastolický tlak — `sec-logit-deskriptivy`
+    - Podíl studentů s depresivními symptomy podle prediktorů — `sec-logit-podily`
+  - Pravděpodobnost, šance a poměr šancí — `sec-logit-sance`
+    - Kontingenční tabulka — `sec-logit-tabulka`
+    - Od pravděpodobnosti k šanci — `sec-logit-vypocet`
+    - Poměr šancí — `sec-logit-or`
+  - Od tabulky k modelu — `sec-logit-model`
+    - Proč nestačí lineární regrese — `sec-logit-proc-ne-lm`
+    - Logit a logistická funkce — `sec-logit-logit`
+    - Model s jedním prediktorem — `sec-logit-glm`
+  - Model 1: tep a krevní tlak — `sec-logit-model1`
+    - Odhad a výstup `summary()` — `sec-logit-summary`
+    - Deviance a test poměrem věrohodností — `sec-logit-lr-test`
+    - Poměry šancí s intervaly spolehlivosti — `sec-logit-tidy`
+  - Model 2: potíže a úzkostné symptomy — `sec-logit-model2`
+    - Přidání prediktorů a přírůstek modelu — `sec-logit-prirustek`
+    - Pseudo-*R*² — `sec-logit-r2`
+    - Koeficienty a poměry šancí — `sec-logit-koeficienty`
+    - Adjustovaný a neadjustovaný poměr šancí — `sec-logit-adjustovane`
+    - Graf poměrů šancí — `sec-logit-graf-or`
+  - Predikované pravděpodobnosti — `sec-logit-predikce`
+    - Stejný poměr šancí, různý rozdíl pravděpodobností — `sec-logit-skaly`
+    - Pravděpodobnost pro konkrétního studenta — `sec-logit-studenti`
+    - Graf predikovaných pravděpodobností — `sec-logit-graf-predikci`
+  - Model 3: závisí souvislost na úzkostných symptomech? — `sec-logit-model3`
+    - Proč interakci zkoušet — `sec-logit-motivace`
+    - Model s interakcí — `sec-logit-interakce`
+    - Podmíněné poměry šancí a pravděpodobnosti — `sec-logit-emm`
+    - Interakce v grafu a její omezení — `sec-logit-interakce-graf`
+  - Jak dobře model předpovídá — `sec-logit-klasifikace`
+    - Predikované pravděpodobnosti podle skutečného stavu — `sec-logit-rozlozeni`
+    - Klasifikační tabulka — `sec-logit-klasifikacni-tabulka`
+    - ROC křivka a AUC — `sec-logit-roc`
+    - Jiná klasifikační hranice — `sec-logit-hranice`
+    - Kalibrace — `sec-logit-kalibrace`
+    - K čemu model je a k čemu ne — `sec-logit-uziti`
+  - Předpoklady a diagnostika — `sec-logit-diagnostika`
+    - Co logistická regrese předpokládá — `sec-logit-predpoklady`
+    - Proč nestačí běžný graf reziduí — `sec-logit-rezidua`
+    - Rezidua po intervalech — `sec-logit-binned`
+    - Linearita v logitu: graf predikcí — `sec-logit-linearita`
+    - Linearita v logitu: pozorované podíly v intervalech — `sec-logit-linearita-intervaly`
+    - Linearita v logitu: spline křivka — `sec-logit-linearita-spline`
+    - Multikolinearita — `sec-logit-vif`
+    - Vlivná pozorování a málo obsazené skupiny — `sec-logit-vlivne`
+    - Nezávislost pozorování — `sec-logit-nezavislost`
+    - Nepovinně: Boxův–Tidwellův test — `sec-logit-box-tidwell`
+  - Analýza citlivosti — `sec-logit-citlivost`
+  - Zápis výsledků a závěr — `sec-logit-zaver`
+  - Závěrečná úloha: úzkostné symptomy — `sec-logit-samostatne`
+  - Rozhodnutí a jejich důvody — `sec-logit-rozhodnuti`
+  - Časté potíže — `sec-logit-potize`
+  - Co si odnést — `sec-logit-shrnuti`
+  - Zdroje a další procvičení — `sec-logit-zdroje`
+- **Cvičení:** 8 číslovaných cvičení a závěrečná úloha (9 sbalených řešení).
+  1. Systolický tlak: převod jednotek bez přepsání tabulky a společné chybění obou tlaků.
+  2. Šance a poměr šancí pro úzkostné symptomy: poměr šancí oproti poměru pravděpodobností.
+  3. Model s nepravidelným rytmem jídel: šance, poměr šancí a pravděpodobnosti z koeficientů.
+  4. Tep a tlak po deseti jednotkách: co změna jednotek prediktoru změní a co ne.
+  5. Finanční potíže před adjustací a po ní.
+  6. Student se všemi potížemi podle dvou modelů: predikce s intervalem a extrapolace.
+  7. Hranice podle podílu v datech: senzitivita, specificita a pozitivní prediktivní hodnota.
+  8. Linearita diastolického tlaku: podíly ve skupinách a spline křivka.
+  - Závěrečná úloha: stejná analýza se závislou proměnnou `uzkost` (úzkostné symptomy) a pohlavím jako prediktorem v nové relaci R.
+- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-summary`, `sec-regrese-broom`, `sec-regrese-intervaly`, `sec-regrese-prirustek`, `sec-regrese-zmena-koeficientu`, `sec-regrese-diagnostika`, `sec-regrese-rvf`, `sec-regrese-vif`, `sec-regrese-vlivne`, `sec-regrese-citlivost`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-emm-surove`, `sec-anova-podminene`, `sec-anova-efekt-helmy`; z L12 `sec-moderace-efekt-protestu`, `sec-moderace-centrovani`, `sec-moderace-vif`; z L07 `sec-testy-skor`, `sec-testy-tabulka`, `sec-testy-chi`; dále L06 `sec-skory-skor` a `sec-skory-rozdeleni`, L05 `sec-import-across`, L04 `sec-struktury-prevody` a `sec-struktury-vyber`, L02 `sec-vrstvy` a `sec-legenda-modelu`, L01 `sec-balicky`. Ze statistiky lineární regresi a pojem pravděpodobnosti.
+- **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
+- **Odkládá na později / nepokrývá:** vícenásobnou imputaci chybějících hodnot a smíšené modely pro shluky pozorování (obojí „mimo rámec této lekce“); ověření predikcí na nových datech jen zmiňuje; modely pro závislou proměnnou s více než dvěma kategoriemi neuvádí.
