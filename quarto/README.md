@@ -187,6 +187,12 @@ odkazů, žádná chyba JavaScriptu, mobil 390/390 px.
 Omezení: publikovaná stránka na GitHub Pages a běh GitHub Actions ověřeny nebyly (proběhnou až
 u pull requestu). Balíček yardstick je v CI nový. Test, obsah pro interaktivní osnovu a podklady
 k semináři k lekci 13 zatím neexistují.
+## Dvanáctá kapitola: sazba rovnic, 3. 12. 2026
+
+Obě rovnice modelu s interakcí (oddíl `sec-moderace-pojem`) jsou vysázeny jako samostatné vycentrované rovnice
+v LaTeXu, stejně jako v kapitolách 6, 7 a 9; symboly v okolním výkladu mají týž řez písma.
+Obsah rovnic, kód ani výsledky se nemění.
+
 ## Dvanáctá kapitola: různorodost hodnocení, popisky grafů a „rozdílné rozptyly“, 29. 11. 2026
 
 Úpravy na podnět uživatele (větev `codex/lekce-12-variabilita`).
