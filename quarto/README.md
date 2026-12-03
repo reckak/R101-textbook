@@ -1,5 +1,33 @@
 # Autorská dokumentace učebnice R101
 
+## Grafy z R ve formátu SVG, 3. 12. 2026
+
+Na žádost uživatele kniha vykresluje grafy z R do SVG místo PNG (větev `codex/grafy-svg`). Text
+a kód kapitol se nezměnil; snímky RStudia zůstávají v PNG.
+
+- **Změna:** `fig-format: svg` v `_quarto.yml` a filtr `quarto/svg-plots.lua`.
+- **Proč filtr:** R zapisuje SVG v měřítku 72 bodů na palec. Při samotném přepnutí formátu se graf
+  v textu zmenšil ze 747 na 504 px a lightbox jej při šířce okna 1440 px nezvětšil (504 px místo
+  1254 px). Filtr nastavuje šířku 120 px na palec v textu a dvojnásobnou vlastní velikost SVG, tedy
+  stejné hodnoty, jaké mělo PNG (`fig-dpi: 120`, retina). Zachovává i rozdílné šířky podle
+  `fig-width` a další zvětšení kliknutím v lightboxu. Řešení v CSS by vyžadovalo výjimky pro užší
+  grafy a přišlo by o zvětšení kliknutím.
+- **Zařízení:** `svg()` základního R ukládá písmo jako křivky, takže čeština vypadá všude stejně.
+  Vyzkoušený `svglite` dává zhruba třetinové soubory, ale písmo závisí na fontech v počítači
+  čtenáře a balíček by přibyl mezi závislosti.
+- **Velikost:** 111 grafů zabírá 20,4 MB (PNG 3,3 MB), po kompresi gzip přibližně 2,8 MB. Největší je
+  `fig-logit-linearita-predikce` (2,3 MB).
+- **Beze změny:** `podklady/` a `opakovani/` mají vlastní nastavení a zůstávají u PNG.
+- **Kontrola:** `check-html.cjs` nově ověřuje, že jsou všechny grafy v SVG, že jejich vlastní velikost
+  je dvojnásobkem šířky v textu a že lightbox první graf kapitoly zvětší.
+
+Ověřeno místně (Windows, R 4.5.1, Quarto 1.10.19): render celé knihy a kontroly `check-r.R`
+a `check-html.cjs`. HTML kapitol 2 až 12 s grafy se od verze s PNG liší jen příponou obrázků; kapitola
+13 navíc dvěma místy textu, protože předchozí místní render byl starší než poslední úprava lekce.
+Všech 111 grafů má stejnou šířku jako PNG (výška se liší nejvýše o 2 px) a bylo porovnáno s PNG
+i prohlédnuto; liší se jen metrika písma. Lightbox a jeho zvětšení byly vyzkoušeny na vysokém, užším
+a hustém grafu při šířce 1440 px, zobrazení a lightbox i při 390 px.
+
 ## Třináctá kapitola: logistická regrese, 3. 12. 2026
 
 Nová kapitola `quarto/lekce_13.qmd` (větev `codex/lekce-13`): jedna analýza krok za krokem na datech

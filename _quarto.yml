@@ -54,8 +54,11 @@ format:
     code-overflow: scroll
     fig-width: 7
     fig-height: 4.6
+    fig-format: svg
     fig-dpi: 120
     lightbox: auto
+    filters:
+      - quarto/svg-plots.lua
 execute:
   echo: true
   warning: true
