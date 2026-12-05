@@ -302,7 +302,10 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         await screenshot('html-table', '#sec-logit-tidy > .cell:first-of-type');
         await screenshot('html-or', '#fig-logit-or');
         await screenshot('html-graph', '#fig-logit-interakce');
+        await screenshot('html-rozlozeni', '#fig-logit-rozlozeni');
         await screenshot('html-roc', '#fig-logit-roc');
+        await screenshot('html-rezidua', '#fig-logit-rezidua');
+        await screenshot('html-linearita', '#fig-logit-linearita-predikce');
         await screenshot('html-spline', '#fig-logit-linearita-spline');
         await screenshot('html-solution', '#sec-logit-samostatne .callout');
         const downloads = page.locator('main a[download]');

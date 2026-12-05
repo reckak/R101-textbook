@@ -1,0 +1,99 @@
+::Srovnání modelů na různých datech::Tabulka zdravi obsahuje 4184 studentů; tep nebo diastolický tlak chybí u 1183 z nich. Studentka odhadne model_0 <- glm(deprese ~ 1, family = binomial, data = zdravi) a model_1 <- glm(deprese ~ tep + tlak_diastolicky, family = binomial, data = zdravi). Příkaz anova(model_0, model_1, test = "Chisq") skončí chybou. Proč?
+ :r1 Funkce anova() umí porovnávat jen modely odhadnuté funkcí lm(), nikoli modely z glm().
+ :r2 Funkce glm() vyřadila u model_1 neúplné řádky, takže modely mají různý počet studentů.
+ :r3 Model jen s konstantou nelze odhadnout, protože neobsahuje žádný prediktor.
+ :r4 Funkce glm() nahradila chybějící hodnoty nulami, a model_1 proto nelze s ničím srovnat.
+:r1 0 Funkce anova() porovnává i vnořené modely z glm(); s argumentem test = "Chisq" provede test poměru věrohodností. Chyba vzniká jinde.
+:r2 ok Funkce glm() bez varování vyřadí řádky s chybějící hodnotou některého prediktoru, takže model_1 vychází z 3001 studentů a model_0 ze 4184. Funkce anova() takové srovnání odmítne, protože by bylo zavádějící. Řešením je vytvořit analytický vzorek funkcí drop_na() ještě před odhadem všech modelů.
+:r3 0 Model deprese ~ 1 odhadnout lze; jeho jediný koeficient je logit podílu studentů s depresivními symptomy v celém vzorku. Slouží jako výchozí bod pro srovnání.
+:r4 0 Chybějící hodnoty glm() nenahrazuje, ale celé neúplné řádky vyřazuje. Právě proto mají oba modely různý počet pozorování.
+--
+::Poměr šancí a poměr pravděpodobností::Depresivní symptomy má 12,1 % studentů bez potíží se zapamatováním a 62,9 % studentů s nimi. Šance jsou 0,138 a 1,70, poměr šancí je tedy 12,3. Která věta výsledek popisuje správně?
+ :r1 Studenti s potížemi se zapamatováním mají depresivní symptomy přibližně dvanáctkrát častěji.
+ :r2 Pravděpodobnost depresivních symptomů je u studentů s potížemi o 12,3 procentního bodu vyšší.
+ :r3 Šance je u studentů s potížemi 12,3krát vyšší, pravděpodobnost přibližně 5,2krát vyšší.
+ :r4 Poměr šancí a poměr pravděpodobností se liší jen zaokrouhlením, oba jsou přibližně 12.
+:r1 0 Tato věta zaměňuje poměr šancí za poměr pravděpodobností. Depresivní symptomy mají studenti s potížemi přibližně pětkrát častěji (62,9 % oproti 12,1 %).
+:r2 0 Rozdíl pravděpodobností je 62,9 − 12,1 = 50,8 procentního bodu. Poměr šancí není rozdíl a v procentních bodech se neudává.
+:r3 ok Poměr šancí 1,70 / 0,138 = 12,3 se týká šancí. Poměr pravděpodobností (relativní riziko) je 0,629 / 0,121 = 5,19. Obě čísla popisují tatáž data, ale u častého jevu se výrazně liší.
+:r4 0 Poměr šancí je blízký poměru pravděpodobností jen tehdy, když je jev v obou skupinách vzácný. Zde má symptomy 62,9 % studentů s potížemi, takže se obě čísla liší více než dvojnásobně (12,3 a 5,19).
+--
+::Pořadí úrovní závislé proměnné::Faktor deprese má omylem úrovně v pořadí "ano", "ne". Studentka odhadne glm(deprese ~ potize_zapamatovani, family = binomial, data = analyza). Co model předpovídá?
+ :r1 Pravděpodobnost úrovně „ne“; koeficient potíží se zapamatováním vyjde záporný.
+ :r2 Pravděpodobnost úrovně „ano“, protože glm() si úrovně sama seřadí podle abecedy.
+ :r3 Nic, R ohlásí chybu, protože závislá proměnná musí být zapsána jako čísla 0 a 1.
+ :r4 Pravděpodobnost té úrovně, která je v datech vzácnější, tedy úrovně „ano“.
+:r1 ok Funkce glm() modeluje pravděpodobnost druhé úrovně faktoru, tady tedy nepřítomnost depresivních symptomů. Koeficienty vyjdou s opačnými znaménky (2,51 se změní na −2,51) a poměr šancí bude 0,081 místo 12,3. Pořadí úrovní proto před odhadem kontrolujeme funkcí levels().
+:r2 0 Funkce glm() pořadí úrovní nemění a bere je tak, jak jsou ve faktoru uložené. Za jev, který nastal, považuje druhou úroveň.
+:r3 0 Závislou proměnnou lze zadat jako faktor se dvěma úrovněmi i jako čísla 0 a 1. Chyba nevznikne, model jen předpovídá opačný jev.
+:r4 0 Četnost úrovní roli nehraje. Rozhoduje pořadí: modeluje se pravděpodobnost druhé úrovně faktoru.
+--
+::Poměr šancí pro tep v z-skórech::V modelu 3 je tep převeden na z-skór; jeho směrodatná odchylka je 11 tepů za minutu. Poměr šancí pro tep_z je 0,82 (95% CI 0,73 až 0,92). Jak výsledek číst?
+ :r1 S každým tepem za minutu navíc je šance symptomů o 18 % nižší, při stejných ostatních prediktorech.
+ :r2 Při tepu o 11 tepů za minutu vyšším je pravděpodobnost symptomů o 18 procentních bodů nižší.
+ :r3 Tep s depresivními symptomy nesouvisí, protože poměr šancí 0,82 je menší než jedna.
+ :r4 S každými 11 tepy za minutu navíc je šance symptomů asi o 18 % nižší, při stejných ostatních prediktorech.
+:r1 0 Jednotkou z-skóru je jedna směrodatná odchylka, tedy 11 tepů za minutu, nikoli jeden tep. Poměr šancí vždy patří k určité jednotce prediktoru.
+:r2 0 Poměr šancí popisuje násobnou změnu šance, ne rozdíl pravděpodobností v procentních bodech. O kolik se změní pravděpodobnost, závisí na hodnotách ostatních prediktorů.
+:r3 0 Žádné souvislosti odpovídá poměr šancí 1. Hodnota 0,82 znamená nižší šanci a interval 0,73 až 0,92 jedničku nezahrnuje.
+:r4 ok Odlogaritmovaný koeficient je poměr šancí pro rozdíl jedné jednotky prediktoru, zde jedné směrodatné odchylky. Šance se násobí 0,82, je tedy asi o 18 % nižší. V modelu s více prediktory jde o adjustovaný poměr šancí.
+--
+::Test poměru věrohodností::Model 2 přidává k tepu a tlaku čtyři dichotomické prediktory. Výstup anova(model_1, model_2, test = "Chisq") uvádí deviance (Resid. Dev) 2324,2 a 2091,8 a ve druhém řádku Df = 4, Deviance = 232,48 a Pr(>Chi) < 0,001. Co výsledek říká?
+ :r1 Každý ze čtyř přidaných prediktorů souvisí s depresivními symptomy statisticky významně.
+ :r2 Přidání bloku čtyř prediktorů statisticky významně zlepšilo shodu modelu s daty.
+ :r3 Model 1 odpovídá datům lépe, protože jeho deviance je vyšší.
+ :r4 Rozdíl 232,48 udává, o kolik procent model 2 vysvětluje více rozptylu než model 1.
+:r1 0 Test poměru věrohodností hodnotí celý blok najednou. O jednotlivých prediktorech vypovídají jejich vlastní poměry šancí s intervaly spolehlivosti.
+:r2 ok Rozdíl deviancí 2324,2 − 2091,8 = 232,48 se porovnává s rozdělením χ² se čtyřmi stupni volnosti, protože model 2 má o čtyři koeficienty více. Výsledek χ²(4) = 232,48, p < 0,001 znamená statisticky významné zlepšení. Srovnání je možné, protože oba modely vycházejí ze stejných 3001 studentů.
+:r3 0 Deviance vyjadřuje, jak špatně model odpovídá datům, podobně jako reziduální součet čtverců. Nižší deviance modelu 2 znamená lepší shodu.
+:r4 0 Deviance ani její rozdíl nejsou podílem vysvětleného rozptylu a v procentech se neudávají. Kvalitu modelu lze přibližně shrnout pseudo-R², které vzrostlo z 0,008 na 0,145.
+--
+::Záporná predikce z augment()::Studentka spustí augment(model_2, newdata = studenti) a ve sloupci .fitted dostane u studenta bez potíží hodnotu −2,32. Jak ji vysvětlit?
+ :r1 Model je chybný, protože pravděpodobnost nemůže být záporná.
+ :r2 Jde o šanci; pravděpodobnost získáme funkcí exp(), tedy asi 9,8 %.
+ :r3 Jde o predikci v logitech; pravděpodobnost dá plogis(-2.32), tedy asi 8,9 %.
+ :r4 Jde o reziduum studenta; predikovaná pravděpodobnost je v jiném sloupci.
+:r1 0 Model je v pořádku. Funkce augment() vrací u modelu z glm() bez dalšího nastavení predikce na škále logitu, a logit záporný být může.
+:r2 0 Funkce exp() převádí logit na šanci, nikoli na pravděpodobnost. Hodnota exp(−2,32) = 0,098 je šance; pravděpodobnost je 0,098 / 1,098 ≈ 0,089.
+:r3 ok Bez argumentu type.predict vrací augment() u modelu z glm() predikce v logitech. Logistická funkce plogis() je převede na pravděpodobnost 0,089; stejný výsledek dá přímo augment() s argumentem type.predict = "response".
+:r4 0 U nových dat (newdata) neznáme skutečný výsledek, a rezidua proto augment() nepočítá. Sloupec .fitted obsahuje predikci, jen na škále logitu.
+--
+::Interakce úzkostných symptomů a potíží se zapamatováním::V modelu 3 s interakcí uzkost * potize_zapamatovani je poměr šancí pro potíže se zapamatováním 12,5 u studentů bez úzkostných symptomů a 2,95 u studentů s nimi. Predikované pravděpodobnosti depresivních symptomů jsou 8,9 % bez obou potíží, 54,9 % jen s potížemi se zapamatováním, 39,6 % jen s úzkostnými symptomy a 65,8 % s oběma potížemi. Co z toho plyne?
+ :r1 Nejvyšší pravděpodobnost mají studenti jen s potížemi se zapamatováním, protože u nich je poměr šancí nejvyšší.
+ :r2 U studentů s úzkostnými symptomy potíže se zapamatováním s depresivními symptomy nesouvisejí.
+ :r3 Souběh obou potíží zvyšuje pravděpodobnost depresivních symptomů víc, než by odpovídalo modelu bez interakce.
+ :r4 Souvislost je silnější bez úzkostných symptomů, nejvyšší pravděpodobnost ale mají studenti s oběma potížemi.
+:r1 0 Poměr šancí popisuje násobnou změnu šance, ne výši pravděpodobnosti. Studenti jen s potížemi se zapamatováním mají 54,9 %, studenti s oběma potížemi 65,8 %.
+:r2 0 I u studentů s úzkostnými symptomy je poměr šancí 2,95 a jeho interval (1,06 až 8,19) jedničku nezahrnuje. Souvislost tedy existuje, jen je slabší.
+:r3 0 Je tomu naopak. Koeficient interakce 0,235 je menší než jedna a model bez interakce předpovídal 20 studentům s oběma potížemi v průměru 86 %, ačkoli depresivní symptomy jich mělo 70 %.
+:r4 ok Poměry šancí 12,5 a 2,95 ukazují, že potíže se zapamatováním souvisejí s depresivními symptomy silněji u studentů bez úzkostných symptomů. Studenti s úzkostnými symptomy ale vycházejí z vyšší pravděpodobnosti (39,6 %), a proto mají s oběma potížemi nejvyšší pravděpodobnost ze všech čtyř skupin.
+--
+::Podíl správně zařazených::Při klasifikační hranici 0,5 zařadí model 3 správně 87,5 % studentů. Depresivní symptomy má 13,2 % studentů, senzitivita modelu je 12,7 % a specificita 98,8 %. Jak výsledek hodnotit?
+ :r1 Je jen o málo lepší než tvrdit, že symptomy nemá nikdo, a většinu studentů se symptomy přehlédne.
+ :r2 Podíl 87,5 % ukazuje, že model studenty s depresivními symptomy spolehlivě rozpoznává.
+ :r3 Senzitivita 12,7 % znamená, že depresivní symptomy má 12,7 % studentů, které model označil.
+ :r4 Specificita 98,8 % znamená, že se model mýlí jen u 1,2 % všech studentů ve vzorku.
+:r1 ok Kdybychom o každém studentovi prohlásili, že symptomy nemá, měli bychom pravdu v 86,8 % případů. Model to zlepší na 87,5 % a ze 395 studentů s depresivními symptomy jich odhalí jen 50 (senzitivita 12,7 %). U vzácného jevu je podíl správně zařazených zavádějící ukazatel.
+:r2 0 Vysoký podíl správně zařazených je u vzácného jevu dán hlavně početnější skupinou bez symptomů. Studenty se symptomy model zachytí jen v 12,7 % případů.
+:r3 0 Takto je definována prediktivní hodnota pozitivního testu, která je 50 / 81 = 61,7 %. Senzitivita je podíl označených mezi studenty, kteří symptomy skutečně mají, tedy 50 / 395.
+:r4 0 Specificita se týká jen studentů bez symptomů: model správně neoznačí 98,8 % z nich. Celkem se model mýlí u 12,5 % studentů, hlavně u přehlédnutých studentů se symptomy.
+--
+::AUC a její interval spolehlivosti::Model 3 má plochu pod ROC křivkou AUC = 0,687 a funkce ci.auc() z balíčku pROC k ní vrátila 95% interval spolehlivosti od 0,656 do 0,718. Která interpretace je správná?
+ :r1 Model zařadí správně 68,7 % studentů při jakékoli klasifikační hranici.
+ :r2 Hodnota 0,687 platí jen pro klasifikační hranici 0,5, pro jinou hranici vyjde jinak.
+ :r3 Model rozlišuje lépe než náhoda; zda v populaci dosáhne hodnoty 0,7, nelze rozhodnout.
+ :r4 Interval je široký, a model proto studenty nerozlišuje lépe než náhoda.
+:r1 0 AUC není podíl správně zařazených (ten byl při hranici 0,5 87,5 %). Vyjadřuje pravděpodobnost, že náhodně vybraný student s depresivními symptomy dostane vyšší predikci než náhodně vybraný student bez nich.
+:r2 0 AUC shrnuje celou ROC křivku, tedy všechny možné hranice najednou. Na volbě hranice nezávisí, na rozdíl od senzitivity a specificity.
+:r3 ok Dolní mez 0,656 je zřetelně nad 0,5, která odpovídá hodu mincí. Interval ale zahrnuje 0,7, kterou Hosmer et al. uvádějí jako hranici přijatelného rozlišení, takže z těchto dat nelze rozhodnout, zda je rozlišení v populaci těsně pod ní, nebo nad ní.
+:r4 0 Lépe než náhoda model rozlišuje tehdy, když interval nezahrnuje 0,5. Celý interval od 0,656 do 0,718 leží nad 0,5.
+--
+::Ověření linearity v logitu::Studentka chce ověřit linearitu v logitu pro tep. Nakreslí logit predikovaný modelem 3 proti tepu a vidí, že body leží v několika rovnoběžných přímých pásech. Co z grafu plyne?
+ :r1 Linearita je potvrzena, protože body v každém pásu leží na přímce.
+ :r2 O linearitě graf nic neříká, protože ukazuje jen rovnici modelu, nikoli skutečné hodnoty.
+ :r3 Linearita je porušena, protože body netvoří jedinou přímku, ale několik pásů.
+ :r4 Linearitu je třeba ověřit grafem reziduí proti predikci, stejně jako v lineární regresi.
+:r1 0 Predikovaný logit vznikl dosazením do rovnice, která je pro tep lineární z definice. Přímé pásy by vznikly i tehdy, kdyby skutečný vztah byl zakřivený.
+:r2 ok V grafu chybí závislá proměnná, takže v něm není s čím model srovnat. K ověření linearity je třeba model porovnat s daty, například s logity pozorovaných podílů v intervalech tepu nebo se spline křivkou.
+:r3 0 Každý pás odpovídá jedné kombinaci dichotomických prediktorů, například úzkostných symptomů a potíží se zapamatováním. Pásy jsou důsledkem stavby modelu, ne porušení linearity.
+:r4 0 Rezidua logistické regrese tvoří dva pásy podle toho, zda student depresivní symptomy má, a z jejich grafu linearitu vyčíst nelze. Linearitu ověřujeme srovnáním s pozorovanými podíly v intervalech nebo spline křivkou.
