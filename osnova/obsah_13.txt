@@ -1,0 +1,15 @@
+Obsah
+
+* Kontrola dat, oprava jednotek krevního tlaku a průzkum vzorců chybějících hodnot.
+* Pravděpodobnost, šance a poměr šancí z kontingenční tabulky, srovnání s relativním rizikem.
+* Logit, logistická funkce a model s jedním prediktorem: `glm()`, `plogis()`, `qlogis()`.
+* Deviance, test poměru věrohodností a pseudo-R² pro bloky prediktorů: `anova(test = "Chisq")`, `r2_nagelkerke()`.
+* Adjustované poměry šancí s intervaly spolehlivosti a jejich graf: `tidy(exponentiate = TRUE)`, `scale_x_log10()`.
+* Predikované pravděpodobnosti s intervaly spočítanými v logitech: `augment(type.predict = "response")`, `expand_grid()`.
+* Interakce dichotomických prediktorů, podmíněné poměry šancí a rozdíly pravděpodobností: `emmeans()`, `pairs()`, `regrid()`.
+* Klasifikační tabulka: senzitivita, specificita, prediktivní hodnoty a podíl správně zařazených.
+* ROC křivka, AUC, nejistota ukazatelů a kalibrace: `roc_curve()`, `ci.auc()`, `cut_number()`.
+* Rezidua po intervalech, linearita v logitu, vlivná pozorování a separace: `binned_residuals()`, `geom_smooth(method = "gam")`.
+* Analýza citlivosti a zápis výsledků logistické regrese ve stylu APA.
+* Praktická úloha: logistická regrese pozitivního screeningu úzkostných symptomů.
+* Nepovinná rozšíření: Boxův–Tidwellův test linearity v logitu.

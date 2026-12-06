@@ -17,7 +17,7 @@ stopifnot(!anyDuplicated(names(chunks)),
                     c("l13-instalace", "l13-url-rds", "l13-url-download")))
 
 # Package-build notes from the local R installation are allowed only where a package is first loaded.
-loading_chunks <- c("l13-nacteni", "l13-tabulka", "l13-nagelkerke", "l13-roc", "l13-binned-residuals",
+loading_chunks <- c("l13-nacteni", "l13-tabulka", "l13-nagelkerke", "l13-roc", "l13-auc-ci", "l13-binned-residuals",
                     "fig-logit-linearita-spline", "l13-vif", "l13-reseni-samostatne")
 grDevices::pdf(file = NULL)
 for (chunk in chunks) {
@@ -112,7 +112,14 @@ stopifnot(nrow(analyza) == 3001L, !anyNA(analyza[c("tep", "tlak_diastolicky")]),
           near(tapply(analyza$tlak_diastolicky, analyza$deprese, mean), c(67.2, 68.4), 0.05),
           near((73.8 - 72.6) / 11.0, 0.1, 0.02), near((68.4 - 67.2) / 9.4, 0.1, 0.03),
           near(cor(analyza$tep, analyza$tlak_diastolicky), 0.24),
-          identical(analyza$deprese_01, as.numeric(analyza$deprese == "ano")))
+          identical(analyza$deprese_01, as.integer(analyza$deprese == "ano")))
+
+# Groups by anxiety symptoms and memory difficulties used to colour the plots.
+kombinace_deprese <- table(analyza$kombinace, analyza$deprese)
+stopifnot(identical(levels(analyza$kombinace), names(barvy_kombinace)),
+          identical(as.integer(table(analyza$kombinace)), c(2732L, 42L, 207L, 20L)),
+          identical(as.integer(kombinace_deprese[, "ano"]), c(269L, 25L, 87L, 14L)),
+          sum(kombinace_deprese[-1, "ano"]) == 126L, sum(kombinace_deprese[-1, "ne"]) == 143L)
 
 # Exercise 1: systolic pressure.
 syst <- surova$tlak_systolicky * 10
@@ -136,6 +143,18 @@ stopifnot(identical(p_ano$prediktor, c("financni_potize", "nepravidelne_jidlo", 
           "(65,74]" %in% names(ctvrtiny), near(ctvrtiny, c(0.14, 0.14, 0.12, 0.12)),
           inherits(try(ggplot2::cut_number(analyza$tlak_diastolicky, n = 4), silent = TRUE), "try-error"))
 
+# Diastolic pressure rounded to tens.
+tlak_desitky <- round(analyza$tlak_diastolicky, digits = -1)
+n_desitky <- table(tlak_desitky)
+p_desitky <- tapply(analyza$deprese == "ano", tlak_desitky, mean)
+stretd <- c("50", "60", "70", "80", "90")
+stopifnot(identical(names(n_desitky), c("40", "50", "60", "70", "80", "90", "100", "110")),
+          identical(as.integer(n_desitky[stretd]), c(225L, 1058L, 1069L, 587L, 54L)),
+          near(p_desitky[stretd], c(0.111, 0.116, 0.138, 0.150, 0.167), 0.0006),
+          near(p_desitky[["90"]] - p_desitky[["50"]], 0.06, 0.005),
+          all(n_desitky[c("40", "100", "110")] %in% 2:3),
+          near(p_desitky[c("40", "100", "110")], c(1 / 3, 2 / 3, 0), 1e-8))
+
 # Probability, odds and odds ratio from the contingency table; exercise 2.
 tab <- table(analyza$potize_zapamatovani, analyza$deprese)
 tab_u <- table(analyza$uzkost, analyza$deprese)
@@ -148,6 +167,7 @@ stopifnot(identical(c(tab), c(2583L, 23L, 356L, 39L)), identical(as.integer(rowS
           near(c(0.1, 0.2, 0.5, 0.8, 0.9) / (1 - c(0.1, 0.2, 0.5, 0.8, 0.9)), c(0.11, 0.25, 1, 4, 9)),
           identical(c(tab_u), c(2480L, 126L, 294L, 101L)), near(su, c(0.106, 0.445), 0.0005),
           near(su / (1 - su), c(0.119, 0.802), 0.0005), near(su[2] / su[1], 4.20),
+          near(c(2583 / 2939, 356 / 2939, 23 / 62, 39 / 62, 395 / 3001), c(0.879, 0.121, 0.371, 0.629, 0.132), 0.0005),
           near((su[2] / (1 - su[2])) / (su[1] / (1 - su[1])), 6.76),
           isTRUE(all.equal(sance_uzkost$sance, unname(su / (1 - su)))))
 
@@ -167,6 +187,19 @@ stopifnot(near(predict(model_linearni, newdata = student_vse), 1.16),
 # Model 1: coefficients, deviance, likelihood-ratio test, odds ratios and exercise 4.
 s1 <- summary(model_1)
 lr1 <- lr(model_0, model_1)
+student <- function(i) prispevky[prispevky$id == i, ]
+znamenko <- ifelse(prispevky$deprese == "ano", 1, -1)
+stopifnot(all(c(1, 12, 211, 3, 3068, 511) %in% prispevky$id),
+          near(c(student(211)$.fitted, student(211)$p_skutecneho, student(211)$prispevek), c(0.073, 0.927, 0.15), 0.006),
+          student(211)$deprese == "ne", student(211)$tep > quantile(analyza$tep, 0.9),
+          student(511)$deprese == "ano",
+          near(c(student(511)$.fitted, student(511)$prispevek), c(0.080, 5.05), c(0.0006, 0.006)),
+          student(511)$prispevek / student(211)$prispevek > 30,
+          near(max(prispevky$.fitted[prispevky$deprese == "ano"]), 0.20, 0.0015),
+          near(sum(prispevky$prispevek), deviance(model_1), 1e-6),
+          near(sum(-2 * log(ifelse(analyza$deprese == "ano", p_vzorek, 1 - p_vzorek))), model_1$null.deviance, 1e-6),
+          near(znamenko * sqrt(prispevky$prispevek), unname(residuals(model_1, type = "deviance")), 1e-8),
+          near(model_1$null.deviance - deviance(model_1), 13.3, 0.05))
 stopifnot(near(coef(model_1), c(-1.90, -0.156, 0.166), 0.0015),
           near(s1$coefficients[2:3, "Pr(>|z|)"], c(0.006, 0.003), 0.0005),
           near(c(s1$null.deviance, s1$deviance), c(2337.5, 2324.2), 0.05), model_1$iter == 4L,
@@ -310,6 +343,27 @@ stopifnot(near(prumery, c(0.116, 0.234), 0.0006), near(mediany, c(0.098, 0.119),
           near(161 / 508, 0.317, 0.0005), near(mean(nad_podilem == (predikce$deprese == "ano")), 0.806, 0.0005),
           near(0.408 / 0.127, 3, 0.25))
 
+# Groups in the histogram, predictive values, chosen ROC thresholds and uncertainty of the indicators.
+seda <- predikce$kombinace == "bez obou potíží"
+ci_podil <- function(x, n) as.numeric(binom.test(x, n)$conf.int)
+ci_auc <- as.numeric(pROC::ci.auc(deprese ~ .fitted, data = predikce, levels = c("ne", "ano"), direction = "<"))
+citlivost_h <- vapply(seq(0.1, 0.5, by = 0.1),
+                      function(h) mean(predikce$.fitted[predikce$deprese == "ano"] >= h), numeric(1))
+stopifnot(sum(seda & predikce$.fitted > 0.2) == 10L, mean(predikce$.fitted[seda] < 0.2) > 0.99,
+          min(predikce$.fitted[!seda]) > 0.25, sum(predikce$.fitted > 0.2 & predikce$.fitted < 0.3) == 7L,
+          near(range(predikce$.fitted[!seda & predikce$deprese == "ano"]), c(0.30, 0.96), 0.005),
+          nrow(stredni_hodnoty) == 4L,
+          near(sort(stredni_hodnoty$hodnota), sort(c(prumery, mediany)), 1e-12),
+          near(c(50 / 81, 2575 / 2920), c(0.617, 0.882), 0.0005), near(0.617 / 0.132, 5, 0.35),
+          identical(vybrane_hranice$hranice, c(0.1, 0.2, 0.3, 0.4, 0.5)),
+          near(vybrane_hranice$specificity, c(0.531, 0.943, 0.945, 0.967, 0.988), 0.0005),
+          near(vybrane_hranice$sensitivity, c(0.689, 0.329, 0.324, 0.223, 0.127), 0.0005),
+          near(vybrane_hranice$sensitivity, citlivost_h, 1e-12),
+          near(1 - vybrane_hranice$specificity[1], 0.47, 0.005), 1 - vybrane_hranice$specificity[2] < 0.06,
+          near(ci_podil(50, 395), c(0.095, 0.163), 0.0005), near(ci_podil(2575, 2606), c(0.983, 0.992), 0.0005),
+          near(ci_podil(50, 81), c(0.503, 0.723), 0.0005), near(ci_podil(2575, 2920), c(0.870, 0.893), 0.0005),
+          near(ci_auc, c(0.656, 0.687, 0.718), 0.0005), near(ci_auc[2], auc, 1e-10))
+
 # Diagnostics: residual bands, binned residuals (own computation and the performance function).
 br <- as.data.frame(performance::binned_residuals(model_3, residuals = "response", n_bins = 20))
 # Deviance residuals (the default before performance 0.18.0) misreport the fit of this rare outcome.
@@ -328,7 +382,12 @@ stopifnot(all(diagnostika$.resid[diagnostika$deprese == "ano"] > 0),
           near(range(rezidua_intervaly$mez), c(0.04, 0.08)),
           all(abs(rezidua_intervaly$reziduum[-which.max(abs(rezidua_intervaly$reziduum))]) < 0.025),
           near(mean(br$group == "yes"), 0.95, 1e-8), near(br$ybar, rezidua_intervaly$reziduum, 0.006),
-          mean(br_deviance$group == "yes") < 0.8)
+          mean(br_deviance$group == "yes") < 0.8,
+          # Colours in the residual plot: students without both difficulties lie on the left.
+          all(diagnostika$.fitted[diagnostika$kombinace != "bez obou potíží"] > -1.1),
+          mean(diagnostika$.fitted[diagnostika$kombinace == "bez obou potíží"] < -1.4) > 0.99,
+          mean(diagnostika$.resid[diagnostika$kombinace == "bez obou potíží" & diagnostika$deprese == "ano"] > 1.8) > 0.97,
+          max(diagnostika$.fitted) < 3.25)
 
 # Linearity in the logit: bins of heart rate, spline against the logistic curve, exercise 8.
 it <- intervaly_tep
@@ -362,7 +421,10 @@ stopifnot(identical(it$n, c(124L, 287L, 348L, 521L, 345L, 884L, 165L, 162L, 129L
           near(abs(poz_tlak - pred_tlak)[5], 0.015, 0.0006),
           near(predict(logit_tlak, newdata = mrizka_tlak, type = "response"), c(0.09, 0.21), 0.006),
           near(plogis(predict(spline_tlak, newdata = mrizka_tlak)), c(0.10, 0.19), 0.006),
-          mean(analyza$tlak_diastolicky %in% c(50, 60, 70, 80, 90)) > 0.97)
+          mean(analyza$tlak_diastolicky %in% c(50, 60, 70, 80, 90)) > 0.97,
+          # Rug marks under the spline curve.
+          sum(analyza$tep > 100 & analyza$deprese == "ano") == 1L, max(analyza$tep[analyza$deprese == "ano"]) == 107,
+          max(analyza$tep[analyza$deprese == "ne"]) == 124)
 
 # Collinearity, influential cases, refit without them, separation and the Box-Tidwell test.
 vif2 <- car::vif(model_2)
@@ -452,6 +514,8 @@ stopifnot(is.null(attr(status, "status")) || attr(status, "status") == 0L,
 unlink(standalone)
 
 cat("PASS lesson 13: all chunks and solutions, frequencies and units, missing-value patterns, analytic sample,",
-    "odds and odds ratios, models 1 to 3 with likelihood-ratio tests, predicted probabilities, conditional effects,",
-    "classification, ROC and calibration, binned residuals, linearity in the logit, collinearity, influential cases,",
+    "pressure in tens, odds and odds ratios, deviance contributions, models 1 to 3 with likelihood-ratio tests,",
+    "predicted probabilities, conditional effects, classification with predictive values, ROC thresholds,",
+    "confidence intervals of the indicators and AUC, calibration, binned residuals, colour groups,",
+    "linearity in the logit, collinearity, influential cases,",
     "separation, Box-Tidwell test, sensitivity analysis and standalone final solution.\n")

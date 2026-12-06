@@ -1,5 +1,71 @@
 # Autorská dokumentace učebnice R101
 
+## Třináctá kapitola: redakce uživatele a připomínky, 6. 12. 2026
+
+Uživatel kapitolu jazykově redigoval a poslal 17 připomínek (větev `chapter-13`). Jeho úpravy jsou
+zachovány; opraveny v nich byly překlepy, gramatika a několik věcných nepřesností (viz níže).
+
+- **Terminologie podle volby uživatele:** *likelihood-ratio test* je v celé knize „test poměru
+  věrohodností“ (dříve „test poměrem věrohodností“, i v `docs/`); PPV a NPV jsou „prediktivní hodnota
+  pozitivního / negativního testu“ (nikoli „pozitivní prediktivní hodnota“); „nepravidelný rytmus jídel“
+  je „nepravidelné stravování“ („stravuje se nepravidelně“); poměr pravděpodobností se nově nazývá
+  i „relativní riziko“. Slovník je doplněn.
+- **Opravy v redakci uživatele:** překlepy a gramatika (například „vyzakoval“, „nárůků“, „porovat“,
+  „konrétní“, „uvazřeným“, „straují“, „spatá“, „očekávný“, „jení … spolehlivošti“, „modely modely“,
+  „Příklad zápis“, dvojí „protože“ u `cut_number()`, „by … vykazovat“ v kalibraci). Věcně: „souvisejí
+  jinými prediktory“ měnilo smysl (správně „s tímto prediktorem i se závislou proměnnou“); „než
+  předkládá náš binární logistický model“ → „než předpokládá logistický model“; popis hodnot tlaku
+  zpřesněn (jednociferné hodnoty, po převodu téměř jen 50–90 mmHg); v Zápisu výsledků přepsány rozbité
+  věty a věta o interakci, která podle uživatele zněla, jako by šance byla nejvyšší u studentů bez
+  úzkostných symptomů. Nově je výslovně řečeno, že poměr šancí pro potíže se zapamatováním je vyšší
+  u studentů bez úzkostných symptomů, ale nejvyšší pravděpodobnost (65,8 %) mají studenti s oběma
+  potížemi. V Závěru „prostému součtu obou efektů“ → vynásobení poměrů šancí v modelu bez interakce
+  a „většina žádnou ze sledovaných potíží nevykazuje“ → „nemá úzkostné symptomy ani potíže se
+  zapamatováním“ (nepravidelně se stravuje třetina studentů, tvrzení tedy neplatilo).
+- **Připomínky zapracované do textu:** podíly podle tlaku zaokrouhleného na desítky
+  (`round(digits = -1)`, blok `l13-podily-tlak`); řádková procenta kontingenční tabulky (`l13-tabulka-procenta`,
+  `adorn_*` z L07); `as.integer()` místo `as.numeric()` u `deprese_01`; přeformulováno „konstantní“
+  u koeficientů; výpočet deviance po studentech (`l13-deviance-prispevky`, `l13-deviance-soucet`; součty
+  se shodují s *Residual* a *Null deviance*, deviační reziduum jako odmocnina příspěvku); konkrétní
+  vysvětlení „nečekaného“ směru u tepu; „vypovídací hodnota modelu“ nahrazena přírůstkem pseudo-*R*²;
+  smyšlený příklad nekolabovatelnosti poměru šancí (tabulka `tbl-logit-mood`, Mood, 2010); odstavec
+  o škálování na 2 SD (Gelman, 2008) jen v textu, graf beze změny; odkaz na výstup `emm_3`; průměr
+  a medián v histogramu predikcí; prediktivní hodnoty obou testů v klasifikační tabulce a v `l13-ukazatele`;
+  body hranic 0,1–0,5 v ROC křivce (`l13-roc-hranice`, `geom_text(check_overlap = TRUE)`, protože body
+  0,2 a 0,3 splývají: predikci mezi 0,2 a 0,3 má jen 7 studentů); nový oddíl `sec-logit-nejistota`
+  s intervaly `binom.test()` a `pROC::ci.auc()` (DeLong) a poznámkou o optimismu hodnocení na
+  trénovacích datech.
+- **Barevné skupiny (na žádost uživatele):** proměnná `kombinace` (čtyři kombinace úzkostných symptomů
+  a potíží se zapamatováním, `case_when()`) a paleta Okabe–Ito se šedou pro největší skupinu
+  (`barvy_kombinace`). Barví histogram predikcí, graf reziduí (místo barvy podle depresivních symptomů;
+  pásy jsou rozlišitelné znaménkem rezidua) a graf predikovaných logitů (loess je černý a barva je jen
+  ve vrstvě bodů, aby vznikla jediná křivka). Komentáře a alternativní texty jsou přepsány podle
+  skutečných obrázků.
+- **Připomínky bez změny kódu:** `show_dots = TRUE` v `binned_residuals()` ovlivňuje jen graf `plot()`
+  z balíčku see (s 3001 body trvá asi 0,3 s), který kapitola záměrně nepoužívá (viz výše); jednotlivá
+  rezidua (±1) by navíc stlačila osu průměrů (±0,05). Místo `geom_jitter()` u spline křivky je
+  `geom_rug()` (z L12): body 0/1 by vyžadovaly osu 0–100 % a křivky by se slily.
+- **Nový balíček pROC** (místně 1.19.1) jen pro `ci.auc()`: instalační blok kapitoly,
+  `scripts/00_instalace_balicku.R` a `.github/workflows/publish.yml`.
+- **Zdroje:** Gelman (2008), DeLong et al. (1988) a Robin et al. (2011) ověřeny ve scite 6. 12. 2026
+  (scite uvádí u Gelmana rok online vydání 2007, kniha cituje ročník časopisu 2008); stránka pROC
+  vrací stav 200.
+- **Kontroly:** `check-lesson-13.R` ověřuje nově podíly podle tlaku v desítkách, řádková procenta,
+  příspěvky k devianci a jejich součty, skupiny `kombinace`, prediktivní hodnoty, body hranic ROC
+  (shoda se senzitivitou spočítanou přímo), intervaly spolehlivosti, polohu skupin v grafu reziduí
+  a krajní hodnoty tepu pod spline křivkou; `l13-auc-ci` je mezi bloky, které poprvé načítají balíček.
+  `check-html.cjs` snímá v lekci 13 navíc histogram predikcí, graf reziduí a graf predikovaných logitů.
+  Ověřeno místně 6. 12. 2026: `check-lesson-13.R` a `check-dokumentace.R` prošly, celá kniha se
+  vykreslila bez varování a `check-html.cjs` nehlásí chyby (lekce 13: 9 sbalených řešení, 132 bloků
+  kódu s funkčním „Zkopírovat“, mobilní šířka 390 px); snímky nových grafů prohlédnuty.
+- **Obsah pro interaktivní osnovu:** `osnova/obsah_13.txt` (13 odrážek) popisuje lekci v této verzi.
+- **Test:** `tests/test_13.txt` má 10 otázek (srovnání modelů na různých datech, poměr šancí a relativní
+  riziko, pořadí úrovní závislé proměnné, poměr šancí v z-skórech, test poměru věrohodností, predikce
+  v logitech z `augment()`, interakce, podíl správně zařazených, AUC s intervalem, linearita v logitu).
+  Čísla a chování kódu ověřena v čisté relaci R (mimo jiné chyba `anova()` u modelů s 4184 a 3001
+  pozorováními, `.fitted` −2,32 bez `type.predict`), struktura zkontrolována skriptem. Rozložení
+  správných odpovědí r1–r4: 2/3/3/2. Import do IS MUNI neověřen.
+
 ## Grafy z R ve formátu SVG, 3. 12. 2026
 
 Na žádost uživatele kniha vykresluje grafy z R do SVG místo PNG (větev `codex/grafy-svg`). Text
@@ -157,7 +223,8 @@ AUC 0,7 pro „přijatelné rozlišení“ je uvedena podle Hosmera et al. (2013
 `_quarto.yml` (kapitola a datový soubor), `index.qmd`, nový balíček yardstick
 v `scripts/00_instalace_balicku.R` a `.github/workflows/publish.yml`, oddíl „Lekce 13“ a zpětné odkazy
 v `docs/mapa_ucebnice.md`, oddíl „Logistická regrese“ v `docs/terminologie.md`, `docs/provoz.md`.
-Mimo tuto změnu zůstávají `tests/test_13.txt`, `osnova/obsah_13.txt` a `podklady/podklady_13.qmd`.
+Mimo tuto změnu zůstávají `tests/test_13.txt`, `osnova/obsah_13.txt` a `podklady/podklady_13.qmd`
+(test a obsah osnovy přibyly 6. 12. 2026, viz první oddíl; podklady zatím chybějí).
 
 ### Jazyková redakce, 3. 12. 2026
 
@@ -171,7 +238,7 @@ rovnice v LaTeXu a zkratka *OR* je kurzivou (i v `docs/terminologie.md`).
 Nový `check-lesson-13.R` (zapojený do `check-r.R`) spouští všech 89 vykonávaných bloků včetně řešení
 v čisté relaci bez neočekávaných varování a ověřuje čísla citovaná v textu: četnosti a jednotky,
 počty a vzorce chybění, analytický vzorek, šance a poměry šancí z tabulky i z modelů, deviance a testy
-poměrem věrohodností, intervaly, pseudo-*R*², predikce s intervaly, výstupy emmeans, klasifikační
+poměru věrohodností, intervaly, pseudo-*R*², predikce s intervaly, výstupy emmeans, klasifikační
 tabulky pro tři hranice, AUC, kalibraci, rezidua po intervalech, podíly v intervalech tepu a tlaku,
 shodu spline a logistické křivky, VIF, vlivná pozorování, separaci, Boxův–Tidwellův test, analýzu
 citlivosti a závěrečnou úlohu včetně samostatného spuštění. `check-lesson-13-downloads.R` ověřil, že

@@ -273,7 +273,8 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | depresivní symptomy, úzkostné symptomy | depressive symptoms, anxiety symptoms | L13 · sec-logit-studie | Pozitivní screening, ne diagnóza; kniha proto nepíše „deprese“ ani „úzkostná porucha“. Úrovně faktorů `ne` a `ano`. |
 | analýza úplných případů | complete-case analysis | L13 · sec-logit-chybejici-souvislosti | Vyřazení pozorování s chybějící hodnotou některé proměnné modelu; zbylí tvoří „analytický vzorek“ (L13 · sec-logit-analyza). Vícenásobná imputace je jen zmíněna. |
 | šance | odds | L13 · sec-logit-vypocet | Podíl *p* / (1 − *p*). Nezaměňovat s pravděpodobností; v L13 se slovo používá jen v tomto technickém významu. |
-| poměr šancí | odds ratio | L13 · sec-logit-or | Zkratka *OR*. Protějškem je „poměr pravděpodobností“ (*risk ratio*), který kniha počítá jen pro srovnání. |
+| poměr šancí | odds ratio | L13 · sec-logit-or | Zkratka *OR*. Protějškem je „poměr pravděpodobností“ (relativní riziko), který kniha počítá jen pro srovnání. |
+| relativní riziko | relative risk, risk ratio | L13 · sec-logit-or | Poměr pravděpodobností jevu ve dvou skupinách; v epidemiologii se pravděpodobnost jevu nazývá riziko. Zkratka *RR*. |
 | adjustovaný poměr šancí | adjusted odds ratio | L13 · sec-logit-koeficienty | Při stejných hodnotách ostatních prediktorů; „neadjustovaný“ je z tabulky nebo z modelu s jediným prediktorem. Nikoli „upravený“ (stejně jako adjustované *R*²). |
 | logit | logit, log-odds | L13 · sec-logit-logit | Přirozený logaritmus šance; škála, na které je model lineární. |
 | logistická funkce | logistic function | L13 · sec-logit-logit | Převod logitu na pravděpodobnost, v R `plogis()`; opačný převod `qlogis()`. |
@@ -281,7 +282,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | zobecněný lineární model | generalized linear model (GLM) | L13 · sec-logit-glm | Jen jako vysvětlení názvu funkce `glm()`. |
 | Waldův test | Wald test | L13 · sec-logit-summary | Test jednoho koeficientu (sloupec `z value`). |
 | deviance | deviance | L13 · sec-logit-lr-test | Obdoba reziduálního součtu čtverců; ve výstupu *Null deviance* a *Residual deviance*. |
-| test poměrem věrohodností | likelihood-ratio test | L13 · sec-logit-lr-test | Srovnání vnořených modelů funkcí `anova()` s `test = "Chisq"`; zapisuje se jako χ²(*df*). Nikoli „test poměru věrohodností“. |
+| test poměru věrohodností | likelihood-ratio test | L13 · sec-logit-lr-test | Srovnání vnořených modelů funkcí `anova()` s `test = "Chisq"`; zapisuje se jako χ²(*df*). Nikoli „test poměrem věrohodností“. |
 | profilová věrohodnost | profile likelihood | L13 · sec-logit-tidy | Způsob výpočtu intervalů spolehlivosti v `tidy()`; jen zmíněna. |
 | pseudo-*R*² | pseudo-*R*² | L13 · sec-logit-r2 | Souhrnné označení; kniha používá „Nagelkerkeho *R*²“ a „Tjurovo *R*²“ (koeficient diskriminace, L13 · sec-logit-rozlozeni). |
 | predikovaná pravděpodobnost | predicted probability | L13 · sec-logit-skaly | Predikce převedená z logitu; intervaly se počítají v logitech (L13 · sec-logit-studenti). |
@@ -289,11 +290,11 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | klasifikační tabulka | classification table, confusion matrix | L13 · sec-logit-klasifikacni-tabulka | Buňky: správně a falešně pozitivní, správně a falešně negativní. |
 | senzitivita, specificita | sensitivity, specificity | L13 · sec-logit-klasifikacni-tabulka | |
 | podíl správně zařazených | accuracy | L13 · sec-logit-klasifikacni-tabulka | Nikoli „přesnost“, která v knize označuje přesnost odhadu. |
-| pozitivní prediktivní hodnota | positive predictive value | L13 · sec-logit-hranice | |
+| prediktivní hodnota pozitivního testu, prediktivní hodnota negativního testu | positive predictive value (PPV), negative predictive value (NPV) | L13 · sec-logit-klasifikacni-tabulka | „Testem“ je označení studenta modelem. Nikoli „pozitivní/negativní prediktivní hodnota“. Intervaly spolehlivosti ukazatelů: L13 · sec-logit-nejistota. |
 | ROC křivka | receiver operating characteristic curve | L13 · sec-logit-roc | Na vodorovné ose „podíl falešně pozitivních“ (1 − specificita). |
 | AUC | area under the curve | L13 · sec-logit-roc | Zkratka ponechána anglicky; „plocha pod křivkou“. |
 | kalibrace | calibration | L13 · sec-logit-kalibrace | Shoda predikovaných pravděpodobností s pozorovanými podíly; odlišena od „rozlišení“ (*discrimination*). |
-| deviační reziduum | deviance residual | L13 · sec-logit-rezidua | Sloupec `.resid` z `augment()` u modelu z `glm()`. |
+| deviační reziduum | deviance residual | L13 · sec-logit-lr-test | Odmocnina příspěvku k devianci se znaménkem podle skutečného výsledku; sloupec `.resid` z `augment()` u modelu z `glm()` (L13 · sec-logit-rezidua). |
 | rezidua po intervalech | binned residuals | L13 · sec-logit-binned | Průměrný rozdíl mezi skutečností a predikovanou pravděpodobností ve skupinách. |
 | linearita v logitu | linearity in the logit | L13 · sec-logit-predpoklady | Ověření: L13 · sec-logit-linearita-intervaly a L13 · sec-logit-linearita-spline. |
 | rozdělení do intervalů | binning | L13 · sec-logit-linearita-intervaly | Poprvé u tepu v L13 · sec-logit-podily (`cut_number()`). |
