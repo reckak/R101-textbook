@@ -204,7 +204,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | normalita reziduí | normality of residuals | L09 · sec-regrese-predpoklady | |
 | multikolinearita | multicollinearity | L09 · sec-regrese-predpoklady | Měří ji VIF (*variance inflation factor*, ponecháno anglicky): L09 · sec-regrese-vif. |
 | diagnostické grafy | diagnostic plots | L09 · sec-regrese-diagnostika | Názvy grafů z výstupu R zůstávají anglicky kurzivou: *Residuals vs Fitted*, *Q-Q Residuals*, *Scale-Location*, *Residuals vs Leverage*. |
-| standardizované reziduum | standardized residual | L09 · sec-regrese-qq | |
+| standardizované reziduum | standardized residual | L09 · sec-regrese-qq | U logistické regrese `rstandard()` a sloupec `.std.resid` (L13 · sec-logit-vlivne, nepovinný blok v L13 · sec-logit-rezidua). |
 | odlehlé pozorování | outlier | L09 · sec-regrese-vlivne | Pozorování s velkým reziduem. |
 | leverage | leverage | L09 · sec-regrese-vlivne | Ponecháno anglicky, vysvětleno slovem „páka“. „Vliv“ je vyhrazen vlivným pozorováním. |
 | vlivné pozorování | influential observation | L09 · sec-regrese-vlivne | |
@@ -295,6 +295,10 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | AUC | area under the curve | L13 · sec-logit-roc | Zkratka ponechána anglicky; „plocha pod křivkou“. |
 | kalibrace | calibration | L13 · sec-logit-kalibrace | Shoda predikovaných pravděpodobností s pozorovanými podíly; odlišena od „rozlišení“ (*discrimination*). |
 | deviační reziduum | deviance residual | L13 · sec-logit-lr-test | Odmocnina příspěvku k devianci se znaménkem podle skutečného výsledku; sloupec `.resid` z `augment()` u modelu z `glm()` (L13 · sec-logit-rezidua). |
+| odezvové reziduum | response residual | L13 · sec-logit-rezidua | Rozdíl skutečnosti (0/1) a predikované pravděpodobnosti, `residuals(type = "response")`; v textu i „surové“. Nepovinný blok o druzích reziduí. |
+| Pearsonovo reziduum | Pearson residual | L13 · sec-logit-rezidua | Odezvové reziduum dělené $\sqrt{\hat{p}(1-\hat{p})}$; součet čtverců je Pearsonova statistika $X^2$. Nepovinný blok. |
+| pracovní reziduum | working residual | L13 · sec-logit-rezidua | Reziduum výpočtu IRLS na škále logitu; jen zmíněno. Nepovinný blok. |
+| randomizované kvantilové reziduum | randomized quantile residual | L13 · sec-logit-rezidua | Krátce „kvantilové reziduum“, `statmod::qresid()`. Nepovinný blok. |
 | rezidua po intervalech | binned residuals | L13 · sec-logit-binned | Průměrný rozdíl mezi skutečností a predikovanou pravděpodobností ve skupinách. |
 | linearita v logitu | linearity in the logit | L13 · sec-logit-predpoklady | Ověření: L13 · sec-logit-linearita-intervaly a L13 · sec-logit-linearita-spline. |
 | rozdělení do intervalů | binning | L13 · sec-logit-linearita-intervaly | Poprvé u tepu v L13 · sec-logit-podily (`cut_number()`). |

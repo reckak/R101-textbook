@@ -18,7 +18,7 @@ stopifnot(!anyDuplicated(names(chunks)),
 
 # Package-build notes from the local R installation are allowed only where a package is first loaded.
 loading_chunks <- c("l13-nacteni", "l13-tabulka", "l13-nagelkerke", "l13-roc", "l13-auc-ci", "l13-binned-residuals",
-                    "fig-logit-linearita-spline", "l13-vif", "l13-reseni-samostatne")
+                    "fig-logit-linearita-spline", "fig-logit-kvantilova-rezidua", "l13-vif", "l13-reseni-samostatne")
 grDevices::pdf(file = NULL)
 for (chunk in chunks) {
   if (chunk$skip) next
@@ -461,6 +461,24 @@ stopifnot(all(vif2 >= 1 & vif2 < 1.085), near(max(vif2), 1.08),
           exp(sep[["Estimate"]]) > 10000,
           nrow(bt) == 2L, near(bt$p.value, c(0.99, 0.94)), all(abs(bt$estimate) < 0.05))
 
+# Optional block on residual types: formulas agree with residuals(), sums of squares, chosen students.
+dr <- druhy_rezidui
+vyber <- dr[match(c(1L, 1542L, 2115L), dr$id), ]
+stopifnot(isTRUE(all.equal(dr$deviacni, dr$.resid, check.attributes = FALSE)),
+          isTRUE(all.equal(dr$standardizovane, dr$.std.resid, check.attributes = FALSE)),
+          isTRUE(all.equal(dr$pearsonovo, dr$odezvove / sqrt(dr$p * (1 - dr$p)), check.attributes = FALSE)),
+          isTRUE(all.equal(dr$pracovni, dr$odezvove / (dr$p * (1 - dr$p)), check.attributes = FALSE)),
+          near(sum(dr$deviacni^2), deviance(model_3), 1e-6), near(sum(dr$deviacni^2), 2086.7, 0.05),
+          near(sum(dr$pearsonovo^2), 2989.9, 0.05), df.residual(model_3) == 2993L,
+          sum(abs(dr$standardizovane) > 2) == 239L, all(dr$deprese[abs(dr$standardizovane) > 2] == "ano"),
+          dr$id[which.max(dr$deviacni)] == 1542L, dr$id[which.min(dr$deviacni)] == 2115L,
+          as.character(vyber$kombinace[1]) == "bez obou potíží", vyber$deprese[1] == "ne",
+          near(vyber$p, c(0.093, 0.052, 0.807), 0.0006),
+          near(vyber$pearsonovo[2:3], c(4.27, -2.05)), near(vyber$deviacni[2:3], c(2.43, -1.81)),
+          near(vyber$pracovni[2], 19.2, 0.05), near(vyber$standardizovane[3], -1.85),
+          all(abs(vyber[1, c("odezvove", "pearsonovo", "deviacni", "pracovni", "standardizovane")]) < 1.2),
+          near(range(kvantilova$reziduum), c(-3.76, 3.28)))
+
 # Sensitivity analysis: the model without heart rate and pressure on the analytic sample and on everyone.
 cit <- function(model, term) or(model, term)[1:3]
 neadj <- broom::tidy(glm(deprese ~ potize_zapamatovani, family = binomial, data = zdravi), exponentiate = TRUE)
@@ -517,5 +535,5 @@ cat("PASS lesson 13: all chunks and solutions, frequencies and units, missing-va
     "pressure in tens, odds and odds ratios, deviance contributions, models 1 to 3 with likelihood-ratio tests,",
     "predicted probabilities, conditional effects, classification with predictive values, ROC thresholds,",
     "confidence intervals of the indicators and AUC, calibration, binned residuals, colour groups,",
-    "linearity in the logit, collinearity, influential cases,",
+    "residual types and quantile residuals, linearity in the logit, collinearity, influential cases,",
     "separation, Box-Tidwell test, sensitivity analysis and standalone final solution.\n")

@@ -1679,7 +1679,115 @@ ggplot(diagnostika, aes(x = .fitted, y = .resid, color = kombinace)) +
 
 @fig-logit-rezidua vypadá úplně jinak než mrak bodů, na který jsme zvyklí. Body leží ve dvou pásech. Horní tvoří studenti s depresivními symptomy: jejich reziduum je kladné a tím větší, čím nižší pravděpodobnost jim model předpověděl. Dolní pás tvoří studenti bez depresivních symptomů. Barvy ukazují, že v obou pásech leží vlevo studenti bez úzkostných symptomů i potíží se zapamatováním a vpravo ostatní tři skupiny. Největší rezidua, kolem 2, mají studenti s depresivními symptomy, kteří nemají ani jednu z obou potíží: model jim předpovídá nízkou pravděpodobnost a jejich depresivní symptomy nedokáže vysvětlit. Tvar pásů ale neříká nic o kvalitě modelu; je nutným důsledkem toho, že závislá proměnná má jen dvě hodnoty. Trend ani rozptyl reziduí z něj vyčíst nelze.
 
-(Reziduí existuje v logistické regresi několik druhů. Ve sloupci `.resid` jsou deviační rezidua, která jsme poznali při výpočtu deviance (oddíl [-@sec-logit-lr-test]): součet jejich druhých mocnin dává devianci modelu.)
+Ve sloupci `.resid` jsou deviační rezidua, která jsme poznali při výpočtu deviance (oddíl [-@sec-logit-lr-test]): součet jejich druhých mocnin dává devianci modelu. Reziduí ale existuje v logistické regresi několik druhů. Kdo se s nimi chce seznámit podrobněji, najde přehled v následujícím nepovinném bloku; pro další postup v lekci jej znát nepotřebujete.
+
+::: {.callout-note collapse="true" title="Nepovinně: druhy reziduí v logistické regresi"}
+V lineární regresi je reziduum prostě rozdíl mezi naměřenou a predikovanou hodnotou. V logistické regresi je situace složitější: pozorovaná hodnota $y$ je jen 0 nebo 1, kdežto predikce $\hat{p}$ je pravděpodobnost mezi 0 a 1. Navíc rozptyl dichotomické proměnné není konstantní, ale závisí na pravděpodobnosti: je roven $p(1 - p)$, takže je největší při $p = 0{,}5$ a k nule klesá, když se $p$ blíží 0 nebo 1. Proto se používá několik druhů reziduí, která nesoulad mezi skutečností a predikcí vyjadřují různě. Funkce `residuals()` je u modelu z `glm()` vrací podle argumentu `type`.
+
+**Odezvová (surová) rezidua** (*response residuals*) jsou přímou obdobou reziduí z lineární regrese:
+
+$$r_i = y_i - \hat{p}_i.$$
+
+Jsou to tedy rozdíly mezi skutečností a predikovanou pravděpodobností a vrací je `residuals(model, type = "response")`. Mají nejsnazší výklad, a proto jsme je použili u reziduí po intervalech (oddíl [-@sec-logit-binned]). Jejich nevýhodou je, že nemají stejný rozptyl: u studentů s predikcí blízko 0,5 jsou typicky velká, u studentů s predikcí blízko 0 nebo 1 malá.
+
+**Pearsonova rezidua** (*Pearson residuals*) tento rozdíl odstraňují tím, že odezvové reziduum vydělí odhadnutou směrodatnou odchylkou:
+
+$$r_{P,i} = \frac{y_i - \hat{p}_i}{\sqrt{\hat{p}_i(1 - \hat{p}_i)}}.$$
+
+Čím méně model výsledek, který nastal, očekával, tím větší je absolutní hodnota rezidua. Součet jejich druhých mocnin je **Pearsonova statistika** $X^2$, stejná myšlenka jako u χ^2^ testu nezávislosti v kontingenční tabulce. V R je vrací `residuals(model, type = "pearson")`.
+
+**Deviační rezidua** (*deviance residuals*) vycházejí z příspěvku studenta k devianci (oddíl [-@sec-logit-lr-test]):
+
+$$r_{D,i} = \begin{cases} +\sqrt{-2 \ln(\hat{p}_i)}, & y_i = 1,\\ -\sqrt{-2 \ln(1 - \hat{p}_i)}, & y_i = 0. \end{cases}$$
+
+Znaménko říká, zda jev nastal, velikost, jak málo jej model čekal. Součet jejich druhých mocnin je deviance modelu. Jsou výchozím typem funkce `residuals()` u modelu z `glm()` (`type = "deviance"`) a vrací je i `augment()` ve sloupci `.resid`.
+
+**Pracovní rezidua** (*working residuals*, `type = "working"`) souvisejí s výpočtem odhadu modelu. Koeficienty logistické regrese se hledají opakovaným vážením a přepočítáváním (algoritmus IRLS, *iteratively reweighted least squares*) a pracovní rezidua jsou rezidua tohoto pomocného výpočtu na škále logitu:
+
+$$r_{W,i} = \frac{y_i - \hat{p}_i}{\hat{p}_i(1 - \hat{p}_i)}.$$
+
+Pro běžnou diagnostiku je nepotřebujeme; uvádíme je proto, abyste věděli, co znamenají, kdybyste na ně narazili v dokumentaci nebo v jiném programu.
+
+**Standardizovaná rezidua** (*standardized residuals*) upravují Pearsonova nebo deviační rezidua podle leverage $h_i$ (devátá lekce, oddíl [-@sec-regrese-vlivne]):
+
+$$r_{SD,i} = \frac{r_{D,i}}{\sqrt{1 - h_i}}.$$
+
+Student s velkou leverage si predikci „přitáhne“ k sobě, takže jeho reziduum vychází menší, než by odpovídalo jeho neobvyklosti, a standardizace to vyrovná. Vrací je `rstandard(model)`, ve výchozím nastavení z deviačních reziduí (z Pearsonových s `type = "pearson"`), a `augment()` je ukládá do sloupce `.std.resid`, který jsme vypsali u vlivných pozorování (oddíl [-@sec-logit-vlivne]).
+
+Jak se tyto druhy liší, ukážeme nejprve na smyšleném studentovi, kterému model předpověděl depresivní symptomy s pravděpodobností 0,1, a který je přesto má. Pro srovnání přidáme stejného studenta bez nich:
+
+```{r}
+#| label: l13-druhy-rezidui-priklad
+tibble(y = c(1, 0), p = 0.1) |>
+  mutate(odezvove = y - p,
+         pearsonovo = (y - p) / sqrt(p * (1 - p)),
+         deviacni = if_else(y == 1, sqrt(-2 * log(p)), -sqrt(-2 * log(1 - p))),
+         pracovni = (y - p) / (p * (1 - p)))
+```
+
+U nečekaného výsledku (první řádek) je odezvové reziduum 0,90, deviační 2,15, Pearsonovo 3,00 a pracovní dokonce 10,0. Jednotlivé druhy tedy nečekaný výsledek „trestají“ různě přísně: Pearsonova rezidua rostou s nepravděpodobností výsledku rychleji než deviační, pracovní ještě rychleji. U očekávaného výsledku (druhý řádek) jsou všechna rezidua blízko nuly a záporná.
+
+Na modelu 3 spočítáme všechny druhy pro všechny studenty. Hodnoty vypíšeme pro studenta s depresivními symptomy, kterému model předpověděl nejnižší pravděpodobnost (id 1542), studenta bez nich s nejvyšší predikcí (id 2115) a pro typického studenta bez depresivních symptomů ze skupiny bez úzkostných symptomů i potíží se zapamatováním (id 1):
+
+```{r}
+#| label: l13-druhy-rezidui-model
+druhy_rezidui <- diagnostika |>
+  mutate(p = fitted(model_3),
+         odezvove = residuals(model_3, type = "response"),
+         pearsonovo = residuals(model_3, type = "pearson"),
+         deviacni = residuals(model_3, type = "deviance"),
+         pracovni = residuals(model_3, type = "working"),
+         standardizovane = rstandard(model_3))
+
+druhy_rezidui |>
+  filter(id %in% c(1542, 2115, 1)) |>
+  select(id, deprese, p, odezvove, pearsonovo, deviacni, pracovni,
+         standardizovane)
+```
+
+Funkce `fitted()` vrací predikované pravděpodobnosti. Student 1542 má depresivní symptomy, ačkoli mu model předpověděl jen 5,2 %; jeho Pearsonovo reziduum 4,27 je téměř dvakrát větší než deviační 2,43 a pracovní reziduum 19,2 nemá s ostatními srovnatelné měřítko. Student 2115 depresivní symptomy nemá, i když mu model předpověděl 80,7 %. Jeho rezidua jsou záporná a v absolutní hodnotě menší: výsledku, který u něj nastal, přisoudil model 19,3 %, tedy víc než 5,2 % u studenta 1542. Typický student 1 depresivní symptomy nemá a model mu je předpověděl s pravděpodobností 9,3 %; všechna jeho rezidua jsou proto blízko nuly a záporná. Standardizovaná rezidua se od deviačních téměř neliší: při 3001 studentech je leverage každého z nich malá.
+
+Ověříme, že součty druhých mocnin dávají devianci a Pearsonovu statistiku, a zjistíme, kolik studentů má standardizované reziduum větší než 2 v absolutní hodnotě:
+
+```{r}
+#| label: l13-druhy-rezidui-soucty
+druhy_rezidui |>
+  summarise(soucet_deviacnich = sum(deviacni^2),
+            pearsonova_statistika = sum(pearsonovo^2),
+            pocet_std_nad_2 = sum(abs(standardizovane) > 2),
+            podil_std_nad_2 = mean(abs(standardizovane) > 2))
+
+deviance(model_3)
+df.residual(model_3)
+```
+
+Součet druhých mocnin deviačních reziduí je 2086,7, přesně deviance modelu 3. Pearsonova statistika je 2989,9. Za hranici ±2 padá 239 studentů, tedy 8,0 %, ačkoli u normálního rozdělení bychom čekali asi 5 %, a všichni mají depresivní symptomy. Hranice ±2 nebo ±3 převzaté z lineární regrese tu proto berte jen orientačně: rezidua binární proměnné normální rozdělení nemají a velkou hodnotu má automaticky každý student s nečekaným výsledkem.
+
+Vybízí se také porovnat devianci nebo Pearsonovu statistiku s počtem reziduálních stupňů volnosti (2993), jak se to dělá u testu shody modelu s daty. U dat, kde má každý student jinou kombinaci prediktorů, ale ani jedna statistika nemá rozdělení χ^2^ s těmito stupni volnosti, a to, že je $X^2$ blízko 2993 a deviance hluboko pod ním, o shodě modelu s daty nic neříká. Shodu proto posuzujeme jinými nástroji, například kalibrací nebo rezidui po intervalech.
+
+**Randomizovaná kvantilová rezidua** (*randomized quantile residuals*; [Dunn & Smyth, 1996](https://doi.org/10.1080/10618600.1996.10474708)) řeší problém dvou pásů. Pro každého studenta se náhodně vylosuje číslo $u_i$ z části intervalu od 0 do 1, která odpovídá jeho výsledku: z intervalu od 0 do $1 - \hat{p}_i$, pokud jev nenastal, a od $1 - \hat{p}_i$ do 1, pokud nastal. Toto číslo se pak převede na kvantil standardního normálního rozdělení. Je-li model správný, mají tato rezidua standardní normální rozdělení a lze je posuzovat Q-Q grafem (šestá lekce, oddíl [-@sec-skory-rozdeleni]). Počítá je funkce `qresid()` z balíčku statmod, který si případně nainstalujte příkazem `install.packages("statmod")`. Protože jde o náhodný postup, nastavíme seed:
+
+```{r}
+#| label: fig-logit-kvantilova-rezidua
+#| fig-cap: "Q-Q graf randomizovaných kvantilových reziduí modelu 3. Body jsou seřazená rezidua, přímka odpovídá standardnímu normálnímu rozdělení."
+#| fig-alt: "Q-Q graf s přibližně třemi tisíci body, které leží téměř přesně na šikmé přímce od teoretického kvantilu −3,6 do 3,6. Rezidua sahají od −3,8 do 3,3. Mezi teoretickými kvantily 2 a 2,5 leží body těsně pod přímkou a několik krajních bodů se od ní mírně odchyluje."
+#| fig-height: 4
+set.seed(2026)
+kvantilova <- tibble(reziduum = statmod::qresid(model_3))
+
+ggplot(kvantilova, aes(sample = reziduum)) +
+  geom_qq(alpha = 0.3) +
+  geom_qq_line() +
+  labs(x = "Teoretický kvantil standardního normálního rozdělení",
+       y = "Kvantilové reziduum")
+```
+
+Na rozdíl od deviačních reziduí v grafu [-@fig-logit-rezidua] netvoří kvantilová rezidua dva pásy a v grafu [-@fig-logit-kvantilova-rezidua] leží téměř přesně na přímce. Ani tento pohled tedy nenaznačuje nesoulad modelu 3 s daty; podobně jako u Q-Q grafu v lineární regresi by na něj upozornily body, které se od přímky systematicky odchylují. Při jiném seedu by se jednotlivá rezidua lišila, celkový obraz ale zůstane stejný. Stejný princip využívá balíček DHARMa (funkce `simulateResiduals()`), který rezidua získává simulací a převádí je na rovnoměrné rozdělení od 0 do 1; hodí se i pro složitější modely.
+
+**Parciální rezidua** (*partial residuals*, `type = "partial"`) znáte z grafů parciálních reziduí v deváté lekci (oddíl [-@sec-regrese-car-rezidua]); slouží k posouzení tvaru vztahu spojitého prediktoru k logitu. U dichotomické závislé proměnné jsou ale velmi rozptýlená, a proto jsme linearitu v logitu ověřovali raději pozorovanými podíly v intervalech a spline křivkou.
+
+Na závěr tři věci, které platí pro všechny druhy reziduí. Logistická regrese nepředpokládá normalitu ani shodu rozptylů reziduí (oddíl [-@sec-logit-predpoklady]). Velké reziduum neznamená, že student výrazně ovlivňuje odhady; vliv posuzuje Cookova vzdálenost. A jednotlivá rezidua dichotomické proměnné jsou málo informativní, užitečné jsou až jejich souhrny, například průměry v intervalech.
+:::
 
 ### Rezidua po intervalech {#sec-logit-binned}
 
@@ -1731,12 +1839,14 @@ Výsledek se shoduje s naším výpočtem. Argument `residuals = "response"` ř�
 
 ### Linearita v logitu: graf predikcí {#sec-logit-linearita}
 
-Nejdůležitějším předpokladem, který musíme ověřit, je linearita v logitu u tepu a tlaku. Některé statistické programy, například JASP, k tomu nabízejí graf, ve kterém je na svislé ose logit predikovaný modelem a na vodorovné ose hodnota prediktoru. Nakreslíme jej pro oba spojité prediktory a proložíme vyhlazenou křivkou loess (druhá lekce, oddíl [-@sec-vrstvy]). Body obarvíme podle kombinace potíží. Barvu zadáme jen v `aes()` vrstvy `geom_point()`: kdybychom ji uvedli v hlavní funkci `ggplot()`, převzal by ji i `geom_smooth()` a nakreslil by čtyři křivky, pro každou skupinu jednu, místo jediné křivky pro všechny studenty:
+Nejdůležitějším předpokladem, který musíme ověřit, je linearita v logitu u tepu a tlaku. Některé statistické programy, například JASP, k tomu nabízejí graf, ve kterém je na svislé ose logit predikovaný modelem a na vodorovné ose hodnota prediktoru. Nakreslíme jej pro oba spojité prediktory a proložíme vyhlazenou křivkou loess (druhá lekce, oddíl [-@sec-vrstvy]). Body obarvíme podle kombinace potíží. Barvu zadáme jen v `aes()` vrstvy `geom_point()`: kdybychom ji uvedli v hlavní funkci `ggplot()`, převzal by ji i `geom_smooth()` a nakreslil by čtyři křivky, pro každou skupinu jednu, místo jediné křivky pro všechny studenty.
+
+Tep je zaznamenán v celých číslech a tlak téměř jen v desítkách (50, 60, 70 a 80 mmHg), takže mnoho bodů leží přesně nad sebou ve svislých sloupcích. Body proto mírně rozptýlíme pomocí `position_jitter()` (šestá lekce, oddíl [-@sec-skory-graf]), a to jen vodorovně: `height = 0` zajistí, že svislá poloha bodu zůstane přesně rovna predikovanému logitu, který v grafu čteme. Jitter mění jen polohu bodů v obrázku; křivka loess se počítá z původních hodnot.
 
 ```{r}
 #| label: fig-logit-linearita-predikce
-#| fig-cap: "Logit predikovaný modelem 3 proti tepu a diastolickému tlaku. Každý bod je jeden student, barva odlišuje kombinace úzkostných symptomů a potíží se zapamatováním; černá křivka je vyhlazený průměr všech bodů (loess)."
-#| fig-alt: "Dva bodové grafy vedle sebe s legendou barev pod nimi. V levém panelu tvoří body rovnoběžné klesající pásy. Nejhustší šedé pásy studentů bez úzkostných symptomů i potíží se zapamatováním leží mezi logity −3,1 a −1,4. Modré pásy studentů jen s úzkostnými symptomy leží mezi −1 a 0,4 a několik modrých bodů ještě kolem 1,5 až 2. Oranžové body studentů jen s potížemi se zapamatováním a růžové body studentů s oběma potížemi leží převážně mezi 0 a 1,5, nejvyšší růžový bod u 3,2. Černá křivka vede šedými pásy a klesá téměř přímo z −1,6 při tepu 40 na −2,8 při tepu 124. V pravém panelu leží body ve svislých sloupcích nad hodnotami tlaku 50, 60, 70, 80 a 90, šedé dole a barevné nahoře; černá křivka celkově stoupá z −2,6 na −0,8, mezi hodnotami 60 a 80 se ale několikrát zvlní."
+#| fig-cap: "Logit predikovaný modelem 3 proti tepu a diastolickému tlaku. Každý bod je jeden student, body jsou mírně vodorovně rozptýleny (jitter), barva odlišuje kombinace úzkostných symptomů a potíží se zapamatováním; černá křivka je vyhlazený průměr všech bodů (loess)."
+#| fig-alt: "Dva bodové grafy vedle sebe s legendou barev pod nimi. V levém panelu tvoří body rovnoběžné klesající pásy. Nejhustší šedé pásy studentů bez úzkostných symptomů i potíží se zapamatováním leží mezi logity −3,1 a −1,4. Modré pásy studentů jen s úzkostnými symptomy leží mezi −1 a 0,4 a několik modrých bodů ještě kolem 1,5 až 2. Oranžové body studentů jen s potížemi se zapamatováním a růžové body studentů s oběma potížemi leží převážně mezi 0 a 1,5, nejvyšší růžový bod u 3,2. Černá křivka vede šedými pásy a klesá téměř přímo z −1,6 při tepu 40 na −2,8 při tepu 124. V pravém panelu leží body v úzkých svislých pruzích kolem hodnot tlaku 50, 60, 70, 80 a 90, šedé dole a barevné nahoře; černá křivka celkově stoupá z −2,6 na −0,8, mezi hodnotami 60 a 80 se ale několikrát zvlní."
 #| fig-width: 8
 #| fig-height: 4.8
 diagnostika |>
@@ -1747,7 +1857,8 @@ diagnostika |>
                             labels = c("tep (tepy za minutu)",
                                        "diastolický tlak (mmHg)"))) |>
   ggplot(aes(x = hodnota, y = .fitted)) +
-  geom_point(aes(color = kombinace), alpha = 0.3) +
+  geom_point(aes(color = kombinace), alpha = 0.3,
+             position = position_jitter(width = 1, height = 0, seed = 2026)) +
   geom_smooth(method = "loess", formula = y ~ x, se = FALSE,
               color = "black") +
   scale_color_manual(values = barvy_kombinace) +
@@ -1818,7 +1929,7 @@ Druhé srovnání se bez intervalů obejde. Místo přímky proložíme daty pru
 
 Křivku nakreslí přímo `geom_smooth()`: `method = "gam"` zvolí aditivní model, `formula = y ~ s(x, bs = "cs")` říká, že vztah k prediktoru má být spline, a `method.args = list(family = binomial)` předá informaci, že závislá proměnná má dvě hodnoty a chceme ji modelovat pomocí binomického rozdělení. Druhá vrstva s `method = "glm"` nakreslí pro srovnání logistickou křivku. Závislá proměnná musí být pro `geom_smooth()` číselná (0/1), proto použijeme `deprese_01`. Legendu pro dvě křivky vytvoříme tak, že jejich názvy zapíšeme do `aes()` (druhá lekce, oddíl [-@sec-legenda-modelu]).
 
-Ke křivkám přidáme i pozorované hodnoty. Body by ležely jen na úrovních 0 a 1, daleko od křivek, a svislá osa by musela sahat až k 100 %. Proto použijeme čárky u okrajů grafu, které kreslí `geom_rug()` (dvanáctá lekce, oddíl [-@sec-moderace-jn-graf]): u dolního okraje pro studenty bez depresivních symptomů, u horního pro studenty s nimi. Každá z obou vrstev dostane vlastní `data` jen s příslušnými studenty a argument `sides` určí okraj (`"b"`, *bottom*, dole a `"t"`, *top*, nahoře). Tep je zaznamenán v celých číslech, takže čárky mírně rozptýlíme pomocí `position_jitter()` a poloprůhlednost ukáže, kde se hromadí:
+Ke křivkám přidáme i pozorované hodnoty. Body by ležely jen na úrovních 0 a 1, daleko od křivek, a svislá osa by musela sahat až k 100 %. Proto použijeme čárky u okrajů grafu, které kreslí `geom_rug()` (dvanáctá lekce, oddíl [-@sec-moderace-jn-graf]): u dolního okraje pro studenty bez depresivních symptomů, u horního pro studenty s nimi. Každá z obou vrstev dostane vlastní `data` jen s příslušnými studenty a argument `sides` určí okraj (`"b"`, *bottom*, dole a `"t"`, *top*, nahoře). Tep je zaznamenán v celých číslech, takže čárky stejně jako body v grafu [-@fig-logit-linearita-predikce] mírně vodorovně rozptýlíme pomocí `position_jitter()` a poloprůhlednost ukáže, kde se hromadí:
 
 ```{r}
 #| label: fig-logit-linearita-spline
@@ -2208,5 +2319,7 @@ Logistická regrese modeluje pravděpodobnost jevu se dvěma možnými výsledky
 -   Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology, 49*(12), 1373–1379. <https://doi.org/10.1016/S0895-4356(96)00236-3>
 -   Albert, A., & Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. *Biometrika, 71*(1), 1–10. <https://doi.org/10.1093/biomet/71.1.1>
 -   Box, G. E. P., & Tidwell, P. W. (1962). Transformation of the independent variables. *Technometrics, 4*(4), 531–550. <https://doi.org/10.1080/00401706.1962.10490038>
+-   Dunn, P. K., & Smyth, G. K. (1996). Randomized quantile residuals. *Journal of Computational and Graphical Statistics, 5*(3), 236–244. <https://doi.org/10.1080/10618600.1996.10474708> Kvantilová rezidua v nepovinném přehledu druhů reziduí.
+-   Dokumentace R: [glm.summaries](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.summaries.html) (druhy reziduí v `residuals()`) a [influence.measures](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/influence.measures.html) (`rstandard()`); statmod [qresid](https://search.r-project.org/CRAN/refmans/statmod/html/qresiduals.html); [DHARMa](https://cran.r-project.org/package=DHARMa).
 -   Dokumentace balíčků: broom [tidy pro glm](https://broom.tidymodels.org/reference/tidy.glm.html) a [augment pro glm](https://broom.tidymodels.org/reference/augment.glm.html); yardstick [roc_curve](https://yardstick.tidymodels.org/reference/roc_curve.html) a [roc_auc](https://yardstick.tidymodels.org/reference/roc_auc.html); [pROC](https://xrobin.github.io/pROC/); performance [binned_residuals](https://easystats.github.io/performance/reference/binned_residuals.html), [r2_nagelkerke](https://easystats.github.io/performance/reference/r2_nagelkerke.html) a [r2_tjur](https://easystats.github.io/performance/reference/r2_tjur.html); emmeans [transformace a zpětný převod](https://rvlenth.github.io/emmeans/articles/transformations.html); tidyr [expand_grid](https://tidyr.tidyverse.org/reference/expand_grid.html); ggplot2 [geom_smooth](https://ggplot2.tidyverse.org/reference/geom_smooth.html) a [cut_number](https://ggplot2.tidyverse.org/reference/cut_interval.html).
 -   Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. *R for Data Science* (2. vydání): [Logical vectors](https://r4ds.hadley.nz/logicals.html) a [Missing values](https://r4ds.hadley.nz/missing-values.html). Kniha logistickou regresi neprobírá; všechna cvičení této lekce jsou vlastními úlohami.
