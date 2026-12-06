@@ -749,13 +749,13 @@ Jak mapu číst:
 - **Soubor, název, podtitul:** `quarto/lekce_13.qmd` · „Logistická regrese“ · „Šance a poměr šancí, model po blocích, predikované pravděpodobnosti, klasifikace a diagnostika na datech o depresivních symptomech vysokoškoláků“. Jedna souvislá analýza: souvisí pozitivní screening depresivních symptomů s tepem a krevním tlakem, s finančními potížemi, potížemi zapamatovat si učivo, nepravidelným stravováním a úzkostnými symptomy, a je souvislost s potížemi se zapamatováním stejná u studentů s úzkostnými symptomy a bez nich?
 - **Data:** `data/clean/zdravi_studentu.rds` (4184 studentů, 16 sloupců; kategoriální proměnné jako faktory s českými úrovněmi `ne`/`ano`, krevní tlak ponechán v centimetrech rtuťového sloupce, chybějící hodnoty u tepu, obou tlaků a spokojenosti s podmínkami). Skutečná data ze studie Tran et al. (2017), zveřejněná na Dryadu (Tran et al., 2018); výřez 16 z 62 proměnných s přeloženými názvy a kategoriemi, hodnoty beze změny. Převod tlaku na mmHg a průzkum chybějících hodnot dělá student v kapitole. Analytický vzorek tvoří 3001 studentů s úplným tepem a diastolickým tlakem. Soubor lze načíst i z URL.
 - **Nově zavedené balíčky a funkce:**
-  - Balíčky: yardstick (volá se s předponou `::`); pROC jen pro `pROC::ci.auc()`; mgcv jen jako zdroj spline křivky v `geom_smooth()`.
-  - Příprava a popis: `count()` s výrazy (vzorce chybění), z-skóry ručně v `mutate()`, podíl jako `mean(podmínka)`, šance `p / (1 - p)`, `round(digits = -1)` (zaokrouhlení na desítky), `cut_number()` (z nepovinného oddílu L12) a `cut()` s argumentem `breaks`, `expand_grid()`; řádková procenta přes `adorn_percentages()`, `adorn_pct_formatting()` a `adorn_ns()` (z L07); `as.integer()` pro kódování 0/1 (z L04); `case_when()` (z L07) a `factor(levels = )` pro proměnnou `kombinace` (čtyři kombinace úzkostných symptomů a potíží se zapamatováním, podle níž se barví grafy).
+  - Balíčky: yardstick (volá se s předponou `::`); pROC jen pro `pROC::ci.auc()`; mgcv jen jako zdroj spline křivky v `geom_smooth()`; statmod jen pro `statmod::qresid()` v nepovinném bloku o druzích reziduí (DHARMa jen zmíněn).
+  - Příprava a popis: `count()` s výrazy (vzorce chybění), z-skóry ručně v `mutate()`, podíl jako `mean(podmínka)`, šance `p / (1 - p)`, `cut_number()` (z nepovinného oddílu L12; v hlavním textu poprvé u kalibrace), nepovinně `round(digits = -1)` (zaokrouhlení na desítky) a `chisq.test()` (z L07) při porovnání studentů s úplnými a neúplnými údaji a `cut()` s argumentem `breaks`, `expand_grid()`; řádková procenta přes `adorn_percentages()`, `adorn_pct_formatting()` a `adorn_ns()` (z L07); `as.integer()` pro kódování 0/1 (z L04); `case_when()` (z L07) a `factor(levels = )` pro proměnnou `kombinace` (čtyři kombinace úzkostných symptomů a potíží se zapamatováním, podle níž se barví grafy).
   - Model: `glm()` s `family = binomial`, `plogis()`, `qlogis()`, `exp()` na koeficienty, `tidy()` s `exponentiate = TRUE`, příspěvky k devianci ručně (`-2 * log()` pravděpodobnosti skutečného výsledku), `anova()` s `test = "Chisq"` (test poměru věrohodností), model jen s konstantou (`~ 1`), `performance::r2_nagelkerke()`, `performance::r2_tjur()`.
   - Predikce: `augment()` s `type.predict = "response"` a s `type.predict = "link"`, `se_fit = TRUE` (interval v logitech převedený funkcí `plogis()`); `emmeans()` s `type = "response"` a `at` u modelu z `glm()`, `pairs()` jako poměry šancí, `regrid()` pro rozdíly pravděpodobností.
   - Klasifikace: klasifikační tabulka přes `if_else()` a `count()`, senzitivita, specificita a prediktivní hodnoty pozitivního a negativního testu přes `mean()` s výběrem v hranatých závorkách, `yardstick::roc_curve()` a `yardstick::roc_auc()` s `event_level = "second"`, výběr kulatých hranic přes `floor()` a `slice_min(by = )`, intervaly spolehlivosti podílů `binom.test()$conf.int` a AUC `pROC::ci.auc()` se vzorcem, `levels` a `direction`, kalibrace po desetinách.
-  - Diagnostika: rezidua po intervalech ručně a `performance::binned_residuals()` s `residuals = "response"`, logity pozorovaných podílů v intervalech, `geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), method.args = list(family = binomial))`, Cookova vzdálenost a `car::vif()` (z L09) u modelu z `glm()`, ukázka separace, nepovinně Boxův–Tidwellův test zápisem `tep:log(tep)`.
-  - Grafy: `scale_x_log10()`, `geom_path()`, `geom_text()` s `check_overlap = TRUE`, `scale_linetype_manual()`, `guides(fill = guide_legend(ncol = 2))`; pojmenovaný vektor barev `barvy_kombinace` pro `scale_fill_manual()` a `scale_color_manual()` (z L02); `geom_rug()` se `sides = "t"` a `"b"` (z L12) pro pozorované hodnoty pod spline křivkou; barva jen v `aes()` jedné vrstvy, aby `geom_smooth()` kreslil jedinou křivku; `geom_pointrange()`, `geom_ribbon()`, `stat_function()`, `coord_equal()`, `geom_abline()` a `geom_vline()` s vlastními `data` jsou připomenuty z dřívějších lekcí.
+  - Diagnostika: rezidua po intervalech ručně, nepovinně `performance::binned_residuals()` s `residuals = "response"`, logity pozorovaných podílů v intervalech, `geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), method.args = list(family = binomial))`, Cookova vzdálenost a `car::vif()` (z L09) u modelu z `glm()`, separace (výklad v hlavním textu, ukázka v nepovinném bloku), nepovinně Boxův–Tidwellův test zápisem `tep:log(tep)`. Nepovinný sbalený blok „Nepovinně: druhy reziduí v logistické regresi“ v `sec-logit-rezidua`: odezvová, Pearsonova, deviační, pracovní, standardizovaná, randomizovaná kvantilová a parciální rezidua; `residuals()` s `type = "response"`, `"pearson"`, `"deviance"`, `"working"`, `rstandard()`, `fitted()`, `deviance()`, `df.residual()`, `statmod::qresid()` se `set.seed()` a Q-Q graf (`geom_qq()`, `geom_qq_line()` z L06).
+  - Grafy: `scale_x_log10()`, `geom_path()`, `geom_text()` s `check_overlap = TRUE`, `scale_linetype_manual()`, `guides(fill = guide_legend(ncol = 2))`; pojmenovaný vektor barev `barvy_kombinace` pro `scale_fill_manual()` a `scale_color_manual()` (z L02); `geom_rug()` se `sides = "t"` a `"b"` (z L12) pro pozorované hodnoty pod spline křivkou; `position_jitter(height = 0)` (z L06) pro vodorovné rozptýlení bodů v grafu predikovaných logitů; barva jen v `aes()` jedné vrstvy, aby `geom_smooth()` kreslil jedinou křivku; `geom_pointrange()`, `geom_ribbon()`, `stat_function()`, `coord_equal()`, `geom_abline()` a `geom_vline()` s vlastními `data` jsou připomenuty z dřívějších lekcí.
 - **Osnova:**
   - Co se naučíte — `sec-logit-cile`
   - Příprava projektu a dat — `sec-logit-priprava`
@@ -771,11 +771,11 @@ Jak mapu číst:
   - Chybějící hodnoty — `sec-logit-chybejici`
     - Kolik hodnot chybí a kde — `sec-logit-chybejici-kolik`
     - Vzorce chybění — `sec-logit-vzorce`
-    - Souvisí chybění s tím, co zkoumáme? — `sec-logit-chybejici-souvislosti`
+    - Souvisí chybění s tím, co zkoumáme? — `sec-logit-chybejici-souvislosti` (analýza úplných případů; porovnání skupin a χ² test ve sbaleném bloku „Nepovinně: liší se studenti s neúplnými údaji?“)
     - Analytický vzorek — `sec-logit-analyza`
   - Popisné statistiky — `sec-logit-popis`
     - Tep a diastolický tlak — `sec-logit-deskriptivy`
-    - Podíl studentů s depresivními symptomy podle prediktorů — `sec-logit-podily`
+    - Podíl studentů s depresivními symptomy podle prediktorů — `sec-logit-podily` (podíly podle tepu a tlaku ve sbaleném bloku „Nepovinně: podíly podle tepu a tlaku“)
   - Pravděpodobnost, šance a poměr šancí — `sec-logit-sance`
     - Kontingenční tabulka — `sec-logit-tabulka`
     - Od pravděpodobnosti k šanci — `sec-logit-vypocet`
@@ -792,12 +792,12 @@ Jak mapu číst:
     - Přidání prediktorů a přírůstek modelu — `sec-logit-prirustek`
     - Pseudo-*R*² — `sec-logit-r2`
     - Koeficienty a poměry šancí — `sec-logit-koeficienty`
-    - Adjustovaný a neadjustovaný poměr šancí — `sec-logit-adjustovane`
-    - Graf poměrů šancí — `sec-logit-graf-or`
+    - Adjustovaný a neadjustovaný poměr šancí — `sec-logit-adjustovane` (blok „Nepovinně: proč se poměr šancí mění i bez zkreslení“, Mood, 2010)
+    - Graf poměrů šancí — `sec-logit-graf-or` (blok „Nepovinně: srovnání spojitých a dichotomických prediktorů“)
   - Predikované pravděpodobnosti — `sec-logit-predikce`
     - Stejný poměr šancí, různý rozdíl pravděpodobností — `sec-logit-skaly`
     - Pravděpodobnost pro konkrétního studenta — `sec-logit-studenti`
-    - Graf predikovaných pravděpodobností — `sec-logit-graf-predikci`
+    - Graf predikovaných pravděpodobností — `sec-logit-graf-predikci` (blok „Nepovinně: co udělá emmeans bez argumentu at“)
   - Model 3: závisí souvislost na úzkostných symptomech? — `sec-logit-model3`
     - Proč interakci zkoušet — `sec-logit-motivace`
     - Model s interakcí — `sec-logit-interakce`
@@ -813,16 +813,15 @@ Jak mapu číst:
     - K čemu model je a k čemu ne — `sec-logit-uziti`
   - Předpoklady a diagnostika — `sec-logit-diagnostika`
     - Co logistická regrese předpokládá — `sec-logit-predpoklady`
-    - Proč nestačí běžný graf reziduí — `sec-logit-rezidua`
-    - Rezidua po intervalech — `sec-logit-binned`
+    - Proč nestačí běžný graf reziduí — `sec-logit-rezidua` (se sbaleným blokem „Nepovinně: druhy reziduí v logistické regresi“, bez id)
+    - Rezidua po intervalech — `sec-logit-binned` (blok „Nepovinně: hotová funkce binned_residuals()“)
     - Linearita v logitu: graf predikcí — `sec-logit-linearita`
     - Linearita v logitu: pozorované podíly v intervalech — `sec-logit-linearita-intervaly`
-    - Linearita v logitu: spline křivka — `sec-logit-linearita-spline`
+    - Linearita v logitu: spline křivka — `sec-logit-linearita-spline` (blok „Nepovinně: Boxův–Tidwellův test“)
     - Multikolinearita — `sec-logit-vif`
-    - Vlivná pozorování a málo obsazené skupiny — `sec-logit-vlivne`
+    - Vlivná pozorování a málo obsazené skupiny — `sec-logit-vlivne` (blok „Nepovinně: separace“)
     - Nezávislost pozorování — `sec-logit-nezavislost`
-    - Nepovinně: Boxův–Tidwellův test — `sec-logit-box-tidwell`
-  - Analýza citlivosti — `sec-logit-citlivost`
+  - Analýza citlivosti — `sec-logit-citlivost` (závěr v hlavním textu, výpočet v bloku „Nepovinně: model na všech 4184 studentech“)
   - Zápis výsledků a závěr — `sec-logit-zaver`
   - Závěrečná úloha: úzkostné symptomy — `sec-logit-samostatne`
   - Rozhodnutí a jejich důvody — `sec-logit-rozhodnuti`
@@ -839,6 +838,6 @@ Jak mapu číst:
   7. Hranice podle podílu v datech: senzitivita, specificita a prediktivní hodnota pozitivního testu.
   8. Linearita diastolického tlaku: podíly ve skupinách a spline křivka.
   - Závěrečná úloha: stejná analýza se závislou proměnnou `uzkost` (úzkostné symptomy) a pohlavím jako prediktorem v nové relaci R.
-- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-summary`, `sec-regrese-broom`, `sec-regrese-intervaly`, `sec-regrese-prirustek`, `sec-regrese-zmena-koeficientu`, `sec-regrese-diagnostika`, `sec-regrese-rvf`, `sec-regrese-vif`, `sec-regrese-vlivne`, `sec-regrese-citlivost`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-emm-surove`, `sec-anova-podminene`, `sec-anova-efekt-helmy`; z L12 `sec-moderace-efekt-protestu`, `sec-moderace-centrovani`, `sec-moderace-vif`, `sec-moderace-jn-graf`; z L07 `sec-testy-skor`, `sec-testy-tabulka`, `sec-testy-chi`, `sec-testy-case-when`; dále L06 `sec-skory-skor` a `sec-skory-rozdeleni`, L05 `sec-import-across`, L04 `sec-struktury-prevody`, `sec-struktury-vyber` a `sec-struktury-seznamy`, L02 `sec-vrstvy` a `sec-legenda-modelu`, L01 `sec-balicky`. Ze statistiky lineární regresi a pojem pravděpodobnosti.
+- **Předpokládá:** hlavně L09: `sec-regrese-lm`, `sec-regrese-summary`, `sec-regrese-broom`, `sec-regrese-intervaly`, `sec-regrese-prirustek`, `sec-regrese-zmena-koeficientu`, `sec-regrese-diagnostika`, `sec-regrese-rvf`, `sec-regrese-vif`, `sec-regrese-vlivne`, `sec-regrese-citlivost`; z L11 `sec-anova-indikatory`, `sec-anova-model-helma`, `sec-anova-emm`, `sec-anova-emm-surove`, `sec-anova-podminene`, `sec-anova-efekt-helmy`; z L12 `sec-moderace-efekt-protestu`, `sec-moderace-centrovani`, `sec-moderace-vif`, `sec-moderace-jn-graf`; z L07 `sec-testy-skor`, `sec-testy-tabulka`, `sec-testy-chi`, `sec-testy-case-when`; dále L06 `sec-skory-skor`, `sec-skory-graf` (jitter) a `sec-skory-rozdeleni`, L09 `sec-regrese-car-rezidua` (nepovinný blok o reziduích), L05 `sec-import-across`, L04 `sec-struktury-prevody`, `sec-struktury-vyber` a `sec-struktury-seznamy`, L02 `sec-vrstvy` a `sec-legenda-modelu`, L01 `sec-balicky`. Ze statistiky lineární regresi a pojem pravděpodobnosti.
 - **Navazuje se na ni:** zatím jen odkaz z `index.qmd`.
 - **Odkládá na později / nepokrývá:** vícenásobnou imputaci chybějících hodnot a smíšené modely pro shluky pozorování (obojí „mimo rámec této lekce“); ověření predikcí na nových datech jen zmiňuje; modely pro závislou proměnnou s více než dvěma kategoriemi neuvádí.

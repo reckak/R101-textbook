@@ -57,6 +57,7 @@ jobs:
             any::betaselectr
             any::yardstick
             any::pROC
+            any::statmod
             any::knitr
             any::rmarkdown
       - name: Render complete book

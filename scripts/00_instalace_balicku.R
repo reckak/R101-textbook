@@ -6,6 +6,6 @@ install.packages(c("tidyverse", "palmerpenguins", "ggthemes", "nycflights13",
                    "rstatix", "ggh4x", "fitdistrplus",
                    "broom", "car", "performance", "see", "betaDelta", "betaSandwich", "effectsize",
                    "emmeans", "sandwich", "ggdist",
-                   "interactions", "betaselectr", "yardstick", "pROC",
+                   "interactions", "betaselectr", "yardstick", "pROC", "statmod",
                    "knitr", "rmarkdown"))
 

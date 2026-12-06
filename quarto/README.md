@@ -1,5 +1,59 @@
 # Autorská dokumentace učebnice R101
 
+## Třináctá kapitola: zkrácení hlavního textu nepovinnými bloky, 6. 12. 2026
+
+Na žádost uživatele (větev `chapter-13`) jsou méně důležité pasáže, které `tests/test_13.txt` nezkouší
+a na kterých hlavní výklad nestaví, převedeny do bloků `.callout-note collapse="true"` s titulem
+„Nepovinně: …“. Výběr schválil uživatel; Tjurovo *R*² zůstalo v hlavním textu. Kód ani výsledky se
+nemění (bloky se vykreslují a `check-lesson-13.R` je spouští), žádný objekt vytvořený v bloku hlavní text
+nepoužívá. Hlavní text před každým blokem ponechává větu se závěrem, který potřebuje.
+
+- `sec-logit-chybejici-souvislosti`: porovnání studentů s úplnými a neúplnými údaji (χ² test, obory);
+  viditelně zůstává analýza úplných případů. Vysvětlení `mean(podmínka)` se přesunulo do `sec-logit-podily`.
+- `sec-logit-podily`: podíly podle čtvrtin tepu a desítek tlaku (`cut_number()`, `round(digits = -1)`).
+  První výklad `cut_number()` a zápisu intervalů je nově v `sec-logit-kalibrace`.
+- `sec-logit-adjustovane`: smyšlený příklad podle Mood (2010) s `tbl-logit-mood`.
+- `sec-logit-graf-or`: srovnání spojitých a dichotomických prediktorů na dvě směrodatné odchylky
+  (Gelman, 2008); viditelné zůstávají jednotky a „vysoký OR ≠ důležitost pro vzorek“.
+- `sec-logit-graf-predikci`: výstup emmeans bez argumentu `at`; viditelné zůstává pravidlo.
+- `sec-logit-binned`: `performance::binned_residuals()`.
+- Boxův–Tidwellův test: dřívější oddíl `sec-logit-box-tidwell` zrušen, blok je na konci
+  `sec-logit-linearita-spline`.
+- `sec-logit-vlivne`: ukázka separace; pojem a jeho poznávací znak zůstávají v hlavním textu.
+- `sec-logit-citlivost`: výpočet na 4184 studentech a srovnání s hodnotou autorů; viditelný je závěr.
+
+Upraveny jsou `docs/mapa_ucebnice.md`, `docs/terminologie.md` a `osnova/obsah_13.txt`. Test se nemění.
+
+## Třináctá kapitola: jitter v grafu predikcí a druhy reziduí, 6. 12. 2026
+
+Na žádost uživatele (větev `chapter-13`):
+
+- **Jitter v `fig-logit-linearita-predikce`:** body jsou rozptýleny jen vodorovně,
+  `position_jitter(width = 1, height = 0, seed = 2026)`; svislá poloha zůstává přesným predikovaným
+  logitem, loess se počítá z původních hodnot. Šířka 1 byla zvolena podle vykresleného grafu: sloupce
+  tlaku (téměř jen 50–80 mmHg po desítkách) se rozšíří do úzkých pruhů a rovnoběžné pásy u tepu zůstávají
+  čitelné. Upraveny jsou `fig-cap`, `fig-alt` a věta u `geom_rug()` v oddílu o spline křivce, která
+  jitter nově jen připomíná.
+- **Nepovinný sbalený blok „Nepovinně: druhy reziduí v logistické regresi“** v `sec-logit-rezidua`
+  (nahrazuje dřívější závorku o druzích reziduí). Podkladem je přehled, který uživatel dodal jako soubor
+  Markdown (výstup konverzace s ChatGPT; odkaz na sdílenou konverzaci nešel bez přihlášení načíst).
+  Převzata je struktura a vzorce; terminologie je sjednocena s knihou („deviační“ místo „devianční“,
+  „odezvová (surová)“, „leverage“, značení $\hat{p}$). Doplněno: výpočet na smyšleném studentovi
+  ($y = 1$, $\hat{p} = 0{,}1$), srovnání druhů na třech studentech modelu 3, kontrola součtů čtverců,
+  podíl standardizovaných reziduí za ±2 (239 studentů, 8,0 %, všichni s depresivními symptomy),
+  kvantilová rezidua přes `statmod::qresid()` se seedem 2026 a jejich Q-Q graf
+  (`fig-logit-kvantilova-rezidua`), odkaz na parciální rezidua z L09. Tvrzení podkladu, že deviance ani
+  $X^2$ nemají u individuálních binárních dat rozdělení χ² s $n - p$ stupni volnosti, je ilustrováno
+  hodnotami modelu 3 ($X^2$ = 2989,9, deviance 2086,7, 2993 stupňů volnosti). Doplněny zdroje Dunn &
+  Smyth (1996) a dokumentace `glm.summaries`, `influence.measures`, statmod a DHARMa (stav 200 dne
+  6. 12. 2026).
+- **Balíček statmod** je nově v `scripts/00_instalace_balicku.R` a `.github/workflows/publish.yml`.
+- `quarto/_verification/check-html.cjs` počítá mezi sbalené bloky i ty s titulem začínajícím
+  „Nepovinně“ a u nich nevyžaduje popisek „Ukázat řešení“; `check-lesson-13.R` ověřuje nové hodnoty.
+- Navazující dokumentace: `docs/mapa_ucebnice.md`, `docs/terminologie.md` (odezvové, Pearsonovo,
+  pracovní a kvantilové reziduum; poznámka u standardizovaného rezidua), `osnova/obsah_13.txt`
+  (nepovinná rozšíření). Test `tests/test_13.txt` se nemění.
+
 ## Třináctá kapitola: redakce uživatele a připomínky, 6. 12. 2026
 
 Uživatel kapitolu jazykově redigoval a poslal 17 připomínek (větev `chapter-13`). Jeho úpravy jsou

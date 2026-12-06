@@ -43,7 +43,8 @@ function check(condition, message) { if (!condition) throw new Error(message); }
       await page.waitForLoadState('networkidle');
       check((await page.locator('h1 .chapter-number').innerText()).trim() === String(chapterNumber), 'Wrong chapter number');
       const source = fs.readFileSync(path.join(__dirname, '..', 'lekce_' + String(chapterNumber).padStart(2, '0') + '.qmd'), 'utf8');
-      const expectedSolutions = (source.match(/collapse="true" title="Ukázat řešení"/g) || []).length;
+      // Collapsed blocks are solutions or optional extensions whose title starts with "Nepovinně".
+      const expectedSolutions = (source.match(/collapse="true" title="(Ukázat řešení|Nepovinně[^"]*)"/g) || []).length;
       const toc = page.locator('#TOC');
       check(await toc.isVisible(), 'Right TOC missing');
       check((await toc.innerText()).includes('Obsah kapitoly'), 'Wrong TOC title');
@@ -69,7 +70,8 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         const target = await toggle.getAttribute('data-bs-target');
         const body = page.locator(target);
         check(!(await body.isVisible()), `Solution ${i + 1} initially visible`);
-        check((await toggle.innerText()).includes('Ukázat řešení'), 'Missing Czech solution label');
+        const label = await toggle.innerText();
+        check(label.includes('Ukázat řešení') || /(^|\n)\s*Nepovinně/.test(label), `Missing Czech solution label in chapter ${chapterNumber}, block ${i + 1}: "${label}"`);
         await toggle.click();
         await body.waitFor({ state: 'visible' });
         await page.waitForFunction(sel => !document.querySelector(sel).classList.contains('collapsing'), target);
@@ -305,6 +307,7 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         await screenshot('html-rozlozeni', '#fig-logit-rozlozeni');
         await screenshot('html-roc', '#fig-logit-roc');
         await screenshot('html-rezidua', '#fig-logit-rezidua');
+        await screenshot('html-druhy-rezidui', '#fig-logit-kvantilova-rezidua');
         await screenshot('html-linearita', '#fig-logit-linearita-predikce');
         await screenshot('html-spline', '#fig-logit-linearita-spline');
         await screenshot('html-solution', '#sec-logit-samostatne .callout');
