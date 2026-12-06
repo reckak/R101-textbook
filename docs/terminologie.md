@@ -301,10 +301,10 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | randomizované kvantilové reziduum | randomized quantile residual | L13 · sec-logit-rezidua | Krátce „kvantilové reziduum“, `statmod::qresid()`. Nepovinný blok. |
 | rezidua po intervalech | binned residuals | L13 · sec-logit-binned | Průměrný rozdíl mezi skutečností a predikovanou pravděpodobností ve skupinách. |
 | linearita v logitu | linearity in the logit | L13 · sec-logit-predpoklady | Ověření: L13 · sec-logit-linearita-intervaly a L13 · sec-logit-linearita-spline. |
-| rozdělení do intervalů | binning | L13 · sec-logit-linearita-intervaly | Poprvé u tepu v L13 · sec-logit-podily (`cut_number()`). |
+| rozdělení do intervalů | binning | L13 · sec-logit-linearita-intervaly | V hlavním textu poprvé u kalibrace (L13 · sec-logit-kalibrace, `cut_number()`); u tepu v nepovinném bloku L13 · sec-logit-podily. |
 | spline | spline | L13 · sec-logit-linearita-spline | Ponecháno anglicky („spline křivka“); odhaduje ji „zobecněný aditivní model“ (GAM), který kniha jen jmenuje. |
-| separace | separation | L13 · sec-logit-vlivne | Skupina, ve které mají všichni stejnou hodnotu závislé proměnné; koeficient nelze odhadnout. |
-| Boxův–Tidwellův test | Box–Tidwell test | L13 · sec-logit-box-tidwell | Nepovinný oddíl. |
+| separace | separation | L13 · sec-logit-vlivne | Skupina, ve které mají všichni stejnou hodnotu závislé proměnné; koeficient nelze odhadnout. Ukázka v nepovinném bloku. |
+| Boxův–Tidwellův test | Box–Tidwell test | L13 · sec-logit-linearita-spline | Nepovinný blok. |
 
 ## Zápis a ustálené konvence
 

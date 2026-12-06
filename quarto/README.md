@@ -1,5 +1,29 @@
 # Autorská dokumentace učebnice R101
 
+## Třináctá kapitola: zkrácení hlavního textu nepovinnými bloky, 6. 12. 2026
+
+Na žádost uživatele (větev `chapter-13`) jsou méně důležité pasáže, které `tests/test_13.txt` nezkouší
+a na kterých hlavní výklad nestaví, převedeny do bloků `.callout-note collapse="true"` s titulem
+„Nepovinně: …“. Výběr schválil uživatel; Tjurovo *R*² zůstalo v hlavním textu. Kód ani výsledky se
+nemění (bloky se vykreslují a `check-lesson-13.R` je spouští), žádný objekt vytvořený v bloku hlavní text
+nepoužívá. Hlavní text před každým blokem ponechává větu se závěrem, který potřebuje.
+
+- `sec-logit-chybejici-souvislosti`: porovnání studentů s úplnými a neúplnými údaji (χ² test, obory);
+  viditelně zůstává analýza úplných případů. Vysvětlení `mean(podmínka)` se přesunulo do `sec-logit-podily`.
+- `sec-logit-podily`: podíly podle čtvrtin tepu a desítek tlaku (`cut_number()`, `round(digits = -1)`).
+  První výklad `cut_number()` a zápisu intervalů je nově v `sec-logit-kalibrace`.
+- `sec-logit-adjustovane`: smyšlený příklad podle Mood (2010) s `tbl-logit-mood`.
+- `sec-logit-graf-or`: srovnání spojitých a dichotomických prediktorů na dvě směrodatné odchylky
+  (Gelman, 2008); viditelné zůstávají jednotky a „vysoký OR ≠ důležitost pro vzorek“.
+- `sec-logit-graf-predikci`: výstup emmeans bez argumentu `at`; viditelné zůstává pravidlo.
+- `sec-logit-binned`: `performance::binned_residuals()`.
+- Boxův–Tidwellův test: dřívější oddíl `sec-logit-box-tidwell` zrušen, blok je na konci
+  `sec-logit-linearita-spline`.
+- `sec-logit-vlivne`: ukázka separace; pojem a jeho poznávací znak zůstávají v hlavním textu.
+- `sec-logit-citlivost`: výpočet na 4184 studentech a srovnání s hodnotou autorů; viditelný je závěr.
+
+Upraveny jsou `docs/mapa_ucebnice.md`, `docs/terminologie.md` a `osnova/obsah_13.txt`. Test se nemění.
+
 ## Třináctá kapitola: jitter v grafu predikcí a druhy reziduí, 6. 12. 2026
 
 Na žádost uživatele (větev `chapter-13`):

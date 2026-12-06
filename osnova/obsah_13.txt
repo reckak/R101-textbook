@@ -9,7 +9,7 @@ Obsah
 * Interakce dichotomických prediktorů, podmíněné poměry šancí a rozdíly pravděpodobností: `emmeans()`, `pairs()`, `regrid()`.
 * Klasifikační tabulka: senzitivita, specificita, prediktivní hodnoty a podíl správně zařazených.
 * ROC křivka, AUC, nejistota ukazatelů a kalibrace: `roc_curve()`, `ci.auc()`, `cut_number()`.
-* Rezidua po intervalech, linearita v logitu, vlivná pozorování a separace: `binned_residuals()`, `geom_smooth(method = "gam")`.
+* Rezidua po intervalech, linearita v logitu, vlivná pozorování a separace: `cut()`, `geom_smooth(method = "gam")`.
 * Analýza citlivosti a zápis výsledků logistické regrese ve stylu APA.
 * Praktická úloha: logistická regrese pozitivního screeningu úzkostných symptomů.
-* Nepovinná rozšíření: druhy reziduí v logistické regresi a Boxův–Tidwellův test linearity v logitu.
+* Nepovinná rozšíření: studenti s neúplnými údaji, změna poměru šancí bez zkreslení, druhy reziduí, `binned_residuals()`, ukázka separace a Boxův–Tidwellův test.

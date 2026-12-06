@@ -71,7 +71,7 @@ function check(condition, message) { if (!condition) throw new Error(message); }
         const body = page.locator(target);
         check(!(await body.isVisible()), `Solution ${i + 1} initially visible`);
         const label = await toggle.innerText();
-        check(label.includes('Ukázat řešení') || label.trim().startsWith('Nepovinně'), 'Missing Czech solution label');
+        check(label.includes('Ukázat řešení') || /(^|\n)\s*Nepovinně/.test(label), `Missing Czech solution label in chapter ${chapterNumber}, block ${i + 1}: "${label}"`);
         await toggle.click();
         await body.waitFor({ state: 'visible' });
         await page.waitForFunction(sel => !document.querySelector(sel).classList.contains('collapsing'), target);
