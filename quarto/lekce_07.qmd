@@ -239,7 +239,7 @@ adolescenti |>
   summary()
 ```
 
-U všech položek je minimum 1 a maximum 4, mimo škálu tedy nic není. Počty chybějících odpovědí se pohybují od 5 do 12 (`NA's`). Průměry se liší: nejvyšší má `c05_99` (jak se ti ve škole vede, 3,41), nejnižší `c06_99` (zda máš hotové domácí úlohy, 2,33).
+U všech položek je minimum 1 a maximum 4, mimo škálu tedy nic není. Počty chybějících odpovědí se pohybují od 5 do 12 (řádek `NAs`; verze R starší než 4.6 jej označují `NA's`). Průměry se liší: nejvyšší má `c05_99` (jak se ti ve škole vede, 3,41), nejnižší `c06_99` (zda máš hotové domácí úlohy, 2,33).
 
 Rozdělení odpovědí ukáže sloupcový graf pro každou položku. Pro graf s panely potřebujeme tabulku v **dlouhém formátu**: místo devíti sloupců s odpověďmi jeden sloupec s názvem položky a jeden s odpovědí. Každá osoba pak má devět řádků. Převod zajistí `pivot_longer()` z balíčku tidyr: `cols` určí převáděné sloupce, `names_to` název nového sloupce s původními názvy sloupců, `values_to` název sloupce s hodnotami a `values_drop_na = TRUE` vynechá chybějící odpovědi. [R4DS, Pivoting](https://r4ds.hadley.nz/data-tidy.html#sec-pivoting)
 
