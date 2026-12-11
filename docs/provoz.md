@@ -146,7 +146,7 @@ Při prvním zprovoznění:
 
 Pokud jste Pages zapnuli až po sloučení, spusťte na kartě **Actions → Build and publish textbook → Run workflow** běh pro větev `main`. Ruční běh na jiné větvi pouze ověří sestavení a nepublikuje web. V nastavení repozitáře musí být povolené GitHub Actions a použité akce; dostupnost Pages pro soukromý repozitář závisí na plánu GitHubu.
 
-Pro sestavení se používá R 4.5.1 a Quarto 1.9.38. Seznam R balíčků v kroku `setup-r-dependencies` odpovídá `scripts/00_instalace_balicku.R`; při přidání závislostí aktualizujte obě místa. Verze balíčků nejsou uzamčené, takže jejich aktualizace mohou vyžadovat úpravu příkladů nebo kontrol. Instalace probíhá samostatně před vykreslením. Na web se odesílá pouze `_book/`.
+Pro sestavení se používá R 4.6.2 a Quarto 1.9.38. Seznam R balíčků v kroku `setup-r-dependencies` odpovídá `scripts/00_instalace_balicku.R`; při přidání závislostí aktualizujte obě místa. Verze balíčků nejsou uzamčené, takže jejich aktualizace mohou vyžadovat úpravu příkladů nebo kontrol. Instalace probíhá samostatně před vykreslením. Na web se odesílá pouze `_book/`.
 
 Po prvním nasazení zkontrolujte také veřejnou adresu, přechody mezi kapitolami a načítání obrázků. Lokální kontrola HTML sama neověřuje nastavení GitHub Pages ani chování pod veřejnou cestou `/R101-textbook/`.
 

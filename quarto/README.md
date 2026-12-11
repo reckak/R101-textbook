@@ -1,5 +1,36 @@
 # Autorská dokumentace učebnice R101
 
+## Přechod na R 4.6.2, 11. 12. 2026
+
+Uživatel nainstaloval R 4.6.2; balíčky ze `scripts/00_instalace_balicku.R` byly nainstalovány
+v nejnovějších verzích z CRAN (větev `codex/r-4.6`). GitHub Actions (`publish.yml`) a `docs/provoz.md`
+nyní uvádějí R 4.6.2. Výstupy nového renderu byly porovnány s renderem v R 4.5.1 z 6. 12. 2026.
+
+- **`rstandard()` u `glm` (R 4.6.0):** výchozí `type` se změnil z `"deviance"` na `"pearson"`
+  (NEWS R 4.6.0: míry vlivu u `glm` používají Pearsonova rezidua). Nepovinný blok o druzích
+  reziduí v `sec-logit-rezidua` volal `rstandard(model_3)` bez typu: sloupec „standardizovane“ pak
+  obsahoval standardizovaná Pearsonova rezidua, za ±2 padlo 266 studentů (8,9 %) místo 239 (8,0 %),
+  hodnoty se lišily od `.std.resid` z `augment()` (broom 1.0.13 počítá dál deviační) a
+  `check-lesson-13.R` selhal. Kód nyní uvádí `type = "deviance"` a text vysvětluje rozdíl mezi
+  verzemi R. Výsledky i citované hodnoty jsou stejné jako v R 4.5.1.
+- **`summary()` (R 4.6.0):** řádek chybějících hodnot se jmenuje `NAs` místo `NA's`. Text lekce 7
+  (`sec-testy-skor`) uvádí nový název a zmiňuje starší zápis.
+- **ggthemes 7.0.0:** `scale_fill_colorblind()` vypisuje varování „was deprecated in ggthemes 5.2.0“
+  (v renderu u `fig-hustoty-druhy`). `scale_fill_colourblind()` je tatáž funkce se stejným varováním
+  a ggthemes jinou náhradu nenabízí; `scale_color_colorblind()` nevaruje. Podle rozhodnutí uživatele
+  kód zůstává a lekce 2 za grafem vysvětluje, že jde o varování, nikoli o chybu.
+- **Bez dopadu na text:** emmeans tiskne malé *p*-hodnoty jako `<0.0001` (dříve `<.0001`, u
+  hraničních hodnot `0.0001`); rstatix `t_test()` uvádí metodu `Welch t-test` a v `glimpse()` *p*
+  nezaokrouhlené, `cor_test()` má navíc sloupec `df`; zmizela upozornění na balíčky sestavené pod
+  R 4.5.3. Všechny citované hodnoty zůstaly platné.
+
+Ověřeno místně (Windows, R 4.6.2, Quarto 1.10.19, UTF-8 locale): render celé knihy, `check-r.R`
+pro všechny kapitoly včetně 13 a `check-html.cjs` pro všech 13 kapitol bez chyb. Po opravě se textové
+výstupy od renderu v R 4.5.1 liší jen v bodech uvedených výše; tabulky druhů reziduí v lekci 13 jsou
+shodné. Grafy byly prohlédnuty v přehledech z kontroly HTML, česká diakritika je v pořádku. Opakovací
+dokument a podklady k lekci 11 (úpravy se jich netýkají) se v R 4.6.2 vykreslily a jejich kontroly
+prošly. Běh GitHub Actions s R 4.6.2 ověří až pull request.
+
 ## Třináctá kapitola: zkrácení hlavního textu nepovinnými bloky, 6. 12. 2026
 
 Na žádost uživatele (větev `chapter-13`) jsou méně důležité pasáže, které `tests/test_13.txt` nezkouší

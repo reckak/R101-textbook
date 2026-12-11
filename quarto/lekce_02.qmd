@@ -525,7 +525,7 @@ ggplot(penguins, aes(x = body_mass_g, color = species, fill = species)) +
        color = "Druh", fill = "Druh")
 ```
 
-Výplň má vlastní barevnou škálu, proto přidáváme vedle `scale_color_colorblind()` také `scale_fill_colorblind()`. Hustoty Adelie a Chinstrap se překrývají, Gentoo je posunuta k vyšším hmotnostem. Každá skupinová křivka se normalizuje samostatně: vyšší vrchol nemusí znamenat více tučňáků, může znamenat užší rozdělení. Velikosti skupin jsme zjistili ze sloupcového grafu četností.
+Výplň má vlastní barevnou škálu, proto přidáváme vedle `scale_color_colorblind()` také `scale_fill_colorblind()`. Novější verze ggthemes při jejím prvním použití vypíšou varování, že je funkce zastaralá (*deprecated*). Stejně jako u varování o vynechaných řádcích (oddíl [-@sec-bodovy-graf]) nejde o chybu: graf se vykreslí správně a zpráva jen upozorňuje, že autoři balíčku mohou funkci v některé budoucí verzi odstranit. Hustoty Adelie a Chinstrap se překrývají, Gentoo je posunuta k vyšším hmotnostem. Každá skupinová křivka se normalizuje samostatně: vyšší vrchol nemusí znamenat více tučňáků, může znamenat užší rozdělení. Velikosti skupin jsme zjistili ze sloupcového grafu četností.
 
 ### Cvičení 8: Průhlednost a počet pozorování {.exercise}
 

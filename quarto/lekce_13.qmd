@@ -1734,7 +1734,7 @@ Pro běžnou diagnostiku je nepotřebujeme; uvádíme je proto, abyste věděli,
 
 $$r_{SD,i} = \frac{r_{D,i}}{\sqrt{1 - h_i}}.$$
 
-Student s velkou leverage si predikci „přitáhne“ k sobě, takže jeho reziduum vychází menší, než by odpovídalo jeho neobvyklosti, a standardizace to vyrovná. Vrací je `rstandard(model)`, ve výchozím nastavení z deviačních reziduí (z Pearsonových s `type = "pearson"`), a `augment()` je ukládá do sloupce `.std.resid`, který jsme vypsali u vlivných pozorování (oddíl [-@sec-logit-vlivne]).
+Student s velkou leverage si predikci „přitáhne“ k sobě, takže jeho reziduum vychází menší, než by odpovídalo jeho neobvyklosti, a standardizace to vyrovná. Vrací je funkce `rstandard()`: s argumentem `type = "deviance"` standardizovaná deviační rezidua, s `type = "pearson"` standardizovaná Pearsonova. Typ uvádějte vždy výslovně, protože výchozí nastavení se mezi verzemi R liší: do verze 4.5 vracela `rstandard()` u modelu z `glm()` bez tohoto argumentu deviační rezidua, od verze 4.6 vrací Pearsonova. Funkce `augment()` ukládá do sloupce `.std.resid`, který jsme vypsali u vlivných pozorování (oddíl [-@sec-logit-vlivne]), standardizovaná deviační rezidua.
 
 Jak se tyto druhy liší, ukážeme nejprve na smyšleném studentovi, kterému model předpověděl depresivní symptomy s pravděpodobností 0,1, a který je přesto má. Pro srovnání přidáme stejného studenta bez nich:
 
@@ -1759,7 +1759,7 @@ druhy_rezidui <- diagnostika |>
          pearsonovo = residuals(model_3, type = "pearson"),
          deviacni = residuals(model_3, type = "deviance"),
          pracovni = residuals(model_3, type = "working"),
-         standardizovane = rstandard(model_3))
+         standardizovane = rstandard(model_3, type = "deviance"))
 
 druhy_rezidui |>
   filter(id %in% c(1542, 2115, 1)) |>

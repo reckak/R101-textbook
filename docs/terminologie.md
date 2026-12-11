@@ -204,7 +204,7 @@ Funkce a balíčky slovník nevyjmenovává; jejich první výskyt po lekcích u
 | normalita reziduí | normality of residuals | L09 · sec-regrese-predpoklady | |
 | multikolinearita | multicollinearity | L09 · sec-regrese-predpoklady | Měří ji VIF (*variance inflation factor*, ponecháno anglicky): L09 · sec-regrese-vif. |
 | diagnostické grafy | diagnostic plots | L09 · sec-regrese-diagnostika | Názvy grafů z výstupu R zůstávají anglicky kurzivou: *Residuals vs Fitted*, *Q-Q Residuals*, *Scale-Location*, *Residuals vs Leverage*. |
-| standardizované reziduum | standardized residual | L09 · sec-regrese-qq | U logistické regrese `rstandard()` a sloupec `.std.resid` (L13 · sec-logit-vlivne, nepovinný blok v L13 · sec-logit-rezidua). |
+| standardizované reziduum | standardized residual | L09 · sec-regrese-qq | U logistické regrese `rstandard(type = "deviance")` (typ vždy výslovně, výchozí se v R 4.6 změnil na Pearsonova) a sloupec `.std.resid` (L13 · sec-logit-vlivne, nepovinný blok v L13 · sec-logit-rezidua). |
 | odlehlé pozorování | outlier | L09 · sec-regrese-vlivne | Pozorování s velkým reziduem. |
 | leverage | leverage | L09 · sec-regrese-vlivne | Ponecháno anglicky, vysvětleno slovem „páka“. „Vliv“ je vyhrazen vlivným pozorováním. |
 | vlivné pozorování | influential observation | L09 · sec-regrese-vlivne | |
